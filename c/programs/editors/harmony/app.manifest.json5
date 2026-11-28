@@ -1,0 +1,26 @@
+{
+  name: "Harmony",
+  command: "harmony",
+  categories: ["Utility", "Editor", "Paint", "Graphics"],
+
+  width: 960,
+  height: 660,
+
+  maximizable: true,
+  resizable: true,
+
+decode: {
+    types: [
+      {
+        description: "Harmony image",
+        accept: {
+          "image/harmony": [".harmony"],
+		  "image/harmony": [".harmony.gz"],
+        },
+      },
+    ],
+  },
+
+  about: "./about.md",
+  document: "./index.html",
+}

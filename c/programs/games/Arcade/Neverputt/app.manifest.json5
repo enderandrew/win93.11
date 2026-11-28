@@ -1,0 +1,19 @@
+{
+  name: "Neverputt",
+  command: "neverputt",
+  description: "Hot-seat multiplayer 3D miniature golf game built on the Neverball engine.",
+  categories: ["Games", "Sports"],
+  about: "./about.md",
+
+  dialog: {
+    width: 1620,
+    height: 920,
+    resizable: true,
+    maximizable: true,
+    minimizable: true,
+    pivot: "center",
+    inset: false,
+  },
+
+  module: "./Neverputt.js",
+}

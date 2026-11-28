@@ -1,0 +1,21 @@
+// One module, several names (the second ones are the MS-DOS names)
+[
+	{
+		name: "rmdir",
+		command: "rmdir",
+		categories: ["Terminal", "Filesystem"],
+		module: "rmdir.js",
+		terminal: true,
+		multiple: true,
+		catalogable: false,
+	},
+	{
+		name: "rd",
+		command: "rd",
+		categories: ["Terminal", "Filesystem"],
+		module: "rmdir.js",
+		terminal: true,
+		multiple: true,
+		catalogable: false,
+	},
+]

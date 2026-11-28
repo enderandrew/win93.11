@@ -1,0 +1,10 @@
+{
+  users: [
+    "windows93",
+	"ender",
+	"glados",
+	"hal9000"
+  ],
+  loggedOut: "windows93",
+  activeUser: "windows93"
+}

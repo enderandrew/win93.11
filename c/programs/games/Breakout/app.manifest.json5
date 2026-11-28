@@ -1,0 +1,19 @@
+{
+  name: "Breakout",
+  command: "breakout",
+  description: "The classic brick-breaker re-envisioned with tons of power-ups, challenge modes, boss battles and a story mode!",
+  categories: ["Game", "Arcade"],
+
+  width: 1024,
+  height: 768,
+  
+  authors: [
+      {
+        name: "Enderandrew",
+        web: "https://enderandrew.com",
+      },
+    ],
+
+  about: "./about.md",
+  document: "./index.html",
+}

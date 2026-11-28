@@ -1,0 +1,19 @@
+{
+  name: "PocketZot",
+  command: "pocketzot",
+  description: "Dungeon Crawl Stone Soup WebAssembly port in search of the Orb of Zot.",
+  categories: ["Games", "RPG"],
+  about: "./about.md",
+
+  dialog: {
+    width: 1024,
+    height: 768,
+    resizable: true,
+    maximizable: true,
+    minimizable: true,
+    pivot: "center",
+    inset: false,
+  },
+
+  module: "./PocketZot.js",
+}

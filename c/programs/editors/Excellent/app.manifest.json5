@@ -1,0 +1,52 @@
+{
+  name: "Excellent 93",
+  command: "excellent",
+  categories: ["Office", "Spreadsheet"],
+  description: "The spreadsheet for people who think in TPS reports. Opens Excel, OpenDocument and CSV files. Does not calculate. Estimates.",
+
+  width: 760,
+  height: 520,
+  resizable: true,
+  maximizable: true,
+
+  about: "./about.md",
+  module: "./Excellent.js",
+
+  decode: {
+    types: [
+      {
+        description: "Excel Workbook",
+        accept: { "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": [".xlsx", ".xlsm"] },
+      },
+      {
+        description: "Excel 97-2003 Workbook",
+        accept: { "application/vnd.ms-excel": [".xls"] },
+      },
+      {
+        description: "OpenDocument Spreadsheet",
+        accept: { "application/vnd.oasis.opendocument.spreadsheet": [".ods"] },
+      },
+      {
+        description: "Comma Separated Values",
+        accept: { "text/csv": [".csv"], "text/tab-separated-values": [".tsv"] },
+      },
+    ],
+  },
+
+  encode: {
+    types: [
+      {
+        description: "Excel Workbook",
+        accept: { "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": [".xlsx"] },
+      },
+      {
+        description: "OpenDocument Spreadsheet",
+        accept: { "application/vnd.oasis.opendocument.spreadsheet": [".ods"] },
+      },
+      {
+        description: "Comma Separated Values",
+        accept: { "text/csv": [".csv"] },
+      },
+    ],
+  },
+}

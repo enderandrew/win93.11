@@ -1,0 +1,19 @@
+{
+  name: "C&C: Tiberian Dawn",
+  command: "tiberiandawn",
+  description: "Command & Conquer: Tiberian Dawn real-time strategy engine in WebAssembly.",
+  categories: ["Games", "Strategy"],
+  about: "./about.md",
+
+  dialog: {
+    width: 1024,
+    height: 768,
+    resizable: true,
+    maximizable: true,
+    minimizable: true,
+    pivot: "center",
+    inset: false,
+  },
+
+  module: "./TiberianDawn.js",
+}

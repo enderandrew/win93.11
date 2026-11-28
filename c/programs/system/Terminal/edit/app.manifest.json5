@@ -1,0 +1,9 @@
+{
+	name: "edit",
+	command: "edit",
+	categories: ["Terminal", "System"],
+	module: "edit.js",
+	terminal: true,
+	multiple: true,
+	catalogable: false,
+}

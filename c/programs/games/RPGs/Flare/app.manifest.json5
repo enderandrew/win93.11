@@ -1,0 +1,19 @@
+{
+  name: "Flare",
+  command: "flare",
+  description: "Free/Libre Action Roleplaying Engine isometric fantasy RPG in WebAssembly.",
+  categories: ["Games", "RPG"],
+  about: "./about.md",
+
+  dialog: {
+    width: 1024,
+    height: 768,
+    resizable: true,
+    maximizable: true,
+    minimizable: true,
+    pivot: "center",
+    inset: false,
+  },
+
+  module: "./Flare.js",
+}

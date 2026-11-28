@@ -1,0 +1,111 @@
+Files I added support for so far:
+	.ac3
+	.amr
+	.au
+	.avi
+	.avif
+	.dib
+	.doc
+	.docx
+	.eml
+	.epub
+	.jfif
+	.jpe
+	.mka
+	.mpg
+	.odp
+	.ods
+	.odt
+	.pdf
+	.pjp
+	.pjpeg
+	.ppt
+	.pptx
+	.voc
+	.wma
+	.xls
+	.xlsx
+
+Need to add support for:
+	.ai
+	.au
+	.dat
+	.ra
+	.xsd
+	
+Documents folder in Start Menu
+
+decker
+Typing Tutor?
+Hacker Typer
+Other Users
+
+Multiplayer Chess960
+
+https://minetest.dustlabs.io/
+https://bcb93.ziad87.net/
+
+https://github.com/FunkinCrew/funkin
+
+@opendesign/illustrator-parser-pdfcpu), which parses .ai
+
+• Character Map: A utility to view and insert extended characters, symbols, and special glyphs not found on standard keyboards.
+• Hearts
+• Disk Cleanup: A utility designed to free up space by deleting temporary files, empty recycle bin items, and internet caches.
+• System Information: A tool providing a deep dive into the computer's hardware, drivers, and system resources.
+• Backup: A native utility to back up files to floppy disks, tapes, or other external storage media.
+
+
+Character Map
+Char Trap / Wingdingo: Opens a standard 16×16 font grid, but clicking any glyph inserts an absurd, context-breaking symbol, emoji string, or ancient esoteric rune instead of what you selected.
+
+Typo Invaders / Glyph Shooter: A hidden minigame disguised as the grid view where standard alphanumeric glyphs morph into living Wingdings (pointing fingers, bombs, skull-and-crossbones) that slowly march down the grid like Space Invaders, requiring you to click or backspace them into oblivion before they fill the clipboard.
+
+Ancient Rosetta Generator: Selecting any character generates an entire fictional, absurd conspiracy backstory or unhinged occult translation of the glyph in the status bar at the bottom.
+
+Outlook Express
+Outbreak Express / Panic 98: A mail client simulation that constantly pings with authentic dial-up modem handshakes, flooding your inbox with iconic late-90s spam, chain letters ("Forward this to 10 people or Bill Gates deletes your OS"), Nigerian prince drafts, and early worm alerts like ILOVEYOU and Melissa. Opening an attachment spawns hilarious pseudo-glitches, cascading desktop dialogs, or retro popup storms.
+
+The Infinite Outbox: An unhelpful client where every outgoing draft gets stuck at "Sending 1 of 1 (99%)..." with increasingly erratic status updates ("Consulting postal astrologer...", "Waiting for carrier pigeon handshake...").
+
+ScanDisk
+ScamDisk: Recreates the blue MS-DOS surface scan grid with its familiar [ . ] cluster blocks, but plays as a playable turn-based dungeon crawler or Minesweeper clone. Bad sectors [ B ] are enemy bosses, fragmented clusters [ / ] drop health packs, and fixing a cluster awards XP.
+
+BlameDisk: A diagnostic utility that launches immediately after an improper reboot, diagnosing the disk error with passive-aggressive, overly personal accusations ("Error detected at Cluster 0x93FA: User lacked moral fiber while pulling the plug", "Hard drive integrity compromised by your questionable taste in wallpaper").
+
+Disk Cleanup
+Trash Compactor / Hoarder 98: Instead of deleting files, the utility aggressively refuses to throw anything away, offering sentimental justifications for obsolete cookies and 0-byte log files ("Do you really want to delete temp_installer_1997.tmp? It has so much sentimental value").
+
+Physical Sweeper (Broom Minigame): Launches an interactive canvas where your temporary files, browser history, and broken shortcuts appear as physical clutter scattered across a dirty pixelated room. You control an 8-bit desktop broom to physically push the garbage icons into a furnace or trash chute.
+
+System Information (MSInfo32)
+System TMI: A full tree-view explorer (Hardware Resources, Components, Software Environment) that begins with authentic specs before derailing into absurd details: CPU core temperatures listed in Fahrenheit, Kelvin, and "Mood" (e.g., Slightly Anxious), GPU hardware described as Hamster Wheel Revision 2.1, and registered owner history citing mythical 90s tech lore.
+
+Existential Information: Reports on the computer's metaphysical system state: CPU Idle Time classified as "Contemplating the Void", Available Memory labeled "Repressed Childhood Memories", and Interrupt Request (IRQ) lines showing ongoing custody battles between the sound card and printer port.
+
+Microsoft Backup
+Back Down 98: Prompts you through a verbose, multi-step wizard asking for an impossible number of 1.44MB 3.5" floppy disks to back up a single 12KB text file:
+
+"Please insert Disk 1 of 14,293 into Drive A: to continue."
+
+Time Capsule / The Forgetful Vault: Claims to successfully back up files into the cloud or a virtual cassette tape, but when you hit "Restore," it returns completely scrambled, surreal alternatives (e.g., your saved text files are restored as ASCII art of dancing babies or sound clips of 56k dial tones).
+
+DriveSpace 3
+BlackHole 98: A slider tool claiming to compress your 2GB hard drive into 500TB of space. As you crank the compression ratio up, all files and desktop shortcuts visually collapse and shrink down into a dense 1×1 pixel dot on your desktop screen.
+
+rodents-revenge (fix)
+https://github.com/Tuxemon/Tuxemon
+https://github.com/samcorcos/legatum
+
+https://enderandrew.com/sonic1/
+mario
+mariomaker
+megamario
+sm
+sopwith
+starfighter
+
+SM1R:
+	Randomly added Kaizo blacks
+	Crazy error
+	Avoid coins

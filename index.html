@@ -1,0 +1,295 @@
+<!doctype html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>WINDOWS93</title>
+
+<script>
+  // The OS picker (#splash) shows on a fresh visit. It's skipped when the
+  // address has a query or hash (?exec=…, ?reset-data, links into W93) and
+  // after Windows was picked in this tab, so W93's own reloads and reboots
+  // go straight back in.
+  document.documentElement.classList.add("js")
+  try {
+    if (location.search || location.hash || sessionStorage.getItem("w93.splash") === "windows") {
+      document.documentElement.classList.add("splash-skip")
+    }
+  } catch {}
+</script>
+
+<!--
+         ▄▄████▄▄
+  █ ▄ ▄▄██▀▄  ▄▀██
+  ▄ ▀▀▀▀██ ▀  ▀ ██
+  ▀ █▄████ ▄  ▄ ██
+  █ ▄ ▄▄██  ▀▀  ██
+  ▄ ▀▀▀▀██▄████▄██
+  ▀ █▄███▀▀    ▀▀█
+-->
+
+<link rel="preload" href="./42/themes/tribute/windows9x/fonts/tomo/Tomo.woff2" as="font" crossorigin />
+<link rel="preconnect" href="./42.tar.gz" />
+<link rel="modulepreload" href="./bios/bios.js?original" />
+<link rel="modulepreload" href="./bios/boot.js?original" />
+<link rel="modulepreload" href="./42/api/trap.js?original" />
+<link rel="modulepreload" href="./42/api/os/network/client.js" />
+
+<style id="bootStyles">
+  @font-face {
+    font-family: TomoBios;
+    src:
+      url("./42/themes/tribute/windows9x/fonts/tomo/Tomo.woff2") format("woff2"),
+      url("./42/themes/tribute/windows9x/fonts/tomo/Tomo.woff") format("woff"),
+      url("./42/themes/tribute/windows9x/fonts/tomo/Tomo.ttf") format("opentype");
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+    size-adjust: 120%;
+  }
+  :root > * { will-change: transform; }
+  body {
+    margin: 0;
+    height: 100dvh;
+  }
+  #os {
+    opacity: 0;
+    pointer-events: none;
+  }
+  #boot {
+    all: initial;
+    background: #000;
+    color: #c3ff00;
+    position: fixed;
+    z-index: 120000;
+    background: #000;
+    padding: 2ex 2ch;
+    inset: 0;
+    border: none;
+    font-family: TomoBios, monospace;
+    font-size: 10px;
+    line-height: 13.3333px;
+    overflow-y: scroll;
+    scrollbar-width: none;
+  }
+  #boot > * { white-space: pre-wrap; }
+  #boot:not(.reload)::after {
+    content: "_";
+    display: block;
+    animation: blink 1s step-start infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+  .ansi-black {color: #232634 }
+  .ansi-blackBright, .ansi-grey {color: #616673 }
+  .ansi-red {color: #ff5c57 }
+  .ansi-redBright {color: #f0562c }
+  .ansi-green {color: #5af78e }
+  .ansi-greenBright {color: #00ff9a }
+  .ansi-yellow {color: #f3f99d }
+  .ansi-yellowBright {color: #ffd751 }
+  .ansi-blue {color: #57c7ff }
+  .ansi-blueBright {color: #2a9bff }
+  .ansi-magenta {color: #ff6ac1 }
+  .ansi-magentaBright {color: #b280f6 }
+  .ansi-cyan {color: #9aedfe }
+  .ansi-cyanBright {color: #0ff }
+  .ansi-white {color: #f1f1f0 }
+  .ansi-whiteBright {color: #c3ff00 }
+  .ansi-dim { opacity: 0.7 }
+  .ansi-reset { color: #c3ff00 }
+  .ansi--link { color: inherit; text-decoration: none; }
+  .ansi--link:hover > span { text-decoration: underline; text-decoration-skip-ink: auto; }
+
+  /* MARK: OS picker */
+  #splash { display: none; }
+  .js:not(.splash-skip) #splash {
+    position: fixed;
+    inset: 0;
+    z-index: 130000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(16px, 4vh, 40px);
+    padding: 24px 16px;
+    overflow-y: auto;
+    background: #000;
+    color: #c3ff00;
+    font-family: TomoBios, monospace;
+    font-size: 14px;
+    text-align: center;
+    transition: opacity 0.45s ease;
+  }
+  #splash.leaving { opacity: 0; pointer-events: none; }
+  .splash__title, .splash__hint { margin: 0; opacity: 0.75; }
+  .splash__hint { font-size: 11px; opacity: 0.45; }
+  .splash__list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(16px, 5vw, 72px);
+    width: min(100%, 1000px);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  @media (max-width: 560px) {
+    .splash__list { grid-template-columns: 1fr; gap: 12px; }
+  }
+  .splash__os {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    padding: 12px;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-decoration: none;
+    cursor: pointer;
+    outline: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .splash__os img {
+    width: clamp(110px, 20vw, 220px);
+    height: clamp(110px, 20vw, 220px);
+    object-fit: contain;
+    /* a faint halo so black logo parts (Tux) don't vanish into the background */
+    filter: drop-shadow(0 0 6px rgb(255 255 255 / 0.18));
+    transition: transform 0.25s cubic-bezier(0.3, 1.6, 0.5, 1), filter 0.25s ease;
+  }
+  @media (max-width: 560px) {
+    .splash__os img { width: 96px; height: 96px; }
+  }
+  .splash__os:is(:hover, :focus-visible) img {
+    transform: scale(1.14);
+    filter:
+      drop-shadow(0 0 2px #fff)
+      drop-shadow(0 0 14px rgb(255 255 255 / 0.85))
+      drop-shadow(0 0 34px rgb(255 255 255 / 0.45));
+    animation: splash-glow 1.6s ease-in-out 0.25s infinite alternate;
+  }
+  @keyframes splash-glow {
+    to {
+      filter:
+        drop-shadow(0 0 2px #fff)
+        drop-shadow(0 0 8px rgb(255 255 255 / 0.6))
+        drop-shadow(0 0 22px rgb(255 255 255 / 0.25));
+    }
+  }
+  .splash__os:active img { transform: scale(1.06); }
+  .splash__caption {
+    min-height: 2.6em; /* room kept, so nothing jumps when it shows */
+    max-width: 22ch;
+    opacity: 0;
+    translate: 0 -6px;
+    transition: opacity 0.2s ease, translate 0.2s ease;
+  }
+  .splash__os:is(:hover, :focus-visible) .splash__caption { opacity: 1; translate: 0 0; }
+  /* no hover on touch screens: show the captions all the time */
+  @media (hover: none) {
+    .splash__caption { opacity: 1; translate: 0 0; }
+  }
+  .splash__os.chosen img { transform: scale(1.6); opacity: 0; transition: transform 0.45s ease-in, opacity 0.45s ease-in; }
+  @media (prefers-reduced-motion: reduce) {
+    #splash, .splash__os img, .splash__caption { transition: none; }
+    .splash__os:is(:hover, :focus-visible) img { animation: none; }
+  }
+</style>
+
+<script src="/42/core.js" data-options="{autoResume:false,skipCommon:true}"></script>
+
+<main id="splash" aria-labelledby="splash-title">
+  <p class="splash__title" id="splash-title">Please select the operating system to start:</p>
+  <ul class="splash__list">
+    <li>
+      <button type="button" class="splash__os" id="splash-windows" title="Start me up">
+        <img src="./bios/splash/windows.svg" alt="Windows 93.11" />
+        <span class="splash__caption">Start me up</span>
+      </button>
+    </li>
+    <li>
+      <a class="splash__os" href="https://linux.enderandrew.com/" title="Hack the Gibson">
+        <img src="./bios/splash/linux.svg" alt="Linux" />
+        <span class="splash__caption">Hack the Gibson</span>
+      </a>
+    </li>
+    <li>
+      <a class="splash__os" href="https://mac.enderandrew.com/" title="Think differently. VERY differently.">
+        <img src="./bios/splash/mac.svg" alt="Mac" />
+        <span class="splash__caption">Think differently. VERY differently.</span>
+      </a>
+    </li>
+  </ul>
+  <p class="splash__hint">Use the mouse, or the arrow keys and Enter. We're not picky.</p>
+</main>
+
+<div id="boot-container">
+  <output id="boot" aria-label="Loading">
+    <div id="boot-header" aria-hidden="true"></div>
+    <noscript class="ansi-red">--- FATAL ERROR ---
+JavaScript is disabled.
+PLEASE ENABLE JAVASCRIPT FOR OPTIMAL EXPERIENCE.
+    </noscript>
+  </output>
+</div>
+
+<script nomodule src="./bios/fail.js?original"></script>
+
+<script>
+  void (function () {
+    try {
+      new Function(
+        "try { import('data:text/javascript;base64,Cg==').catch(function() {}); } catch (e) {}",
+      )()
+    } catch {
+      window.NO_DYNAMIC_MODULES = true
+      const script = document.createElement("script")
+      script.src = "./bios/fail.js?dynamic=true"
+      document.head.append(script)
+    }
+  })()
+</script>
+
+<script type="module">
+  // Windows boots W93 exactly as before (same module, same URL as the
+  // modulepreload above). Linux and Mac are plain links.
+  const boot = () => import("./bios/bios.js?original")
+  const splash = document.querySelector("#splash")
+  const root = document.documentElement
+
+  if (!splash || root.classList.contains("splash-skip")) {
+    boot()
+  } else {
+    const windows = splash.querySelector("#splash-windows")
+    const options = [...splash.querySelectorAll(".splash__os")]
+    let started = false
+
+    windows.addEventListener("click", () => {
+      if (started) return
+      started = true
+      try {
+        sessionStorage.setItem("w93.splash", "windows")
+      } catch {}
+      windows.classList.add("chosen")
+      boot()
+      setTimeout(() => {
+        splash.classList.add("leaving")
+        setTimeout(() => splash.remove(), 500)
+      }, 350)
+    })
+
+    // arrow keys move between the three, Enter / Space picks
+    // (nothing has the focus at first, so no logo glows before you point at it)
+    document.addEventListener("keydown", (e) => {
+      if (!splash.isConnected || started) return
+      const i = options.indexOf(document.activeElement)
+      const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]
+      if (step) {
+        e.preventDefault()
+        options[i === -1 ? 0 : (i + step + options.length) % options.length].focus()
+      } else if (e.key === "Enter" && i === -1) {
+        windows.click() // Enter with nothing picked: Windows, like a boot menu's default
+      }
+    })
+  }
+</script>

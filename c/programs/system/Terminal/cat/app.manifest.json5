@@ -1,0 +1,21 @@
+// One module, several names (the second ones are the MS-DOS names)
+[
+	{
+		name: "cat",
+		command: "cat",
+		categories: ["Terminal", "Filesystem"],
+		module: "cat.js",
+		terminal: true,
+		multiple: true,
+		catalogable: false,
+	},
+	{
+		name: "type",
+		command: "type",
+		categories: ["Terminal", "Filesystem"],
+		module: "cat.js",
+		terminal: true,
+		multiple: true,
+		catalogable: false,
+	},
+]

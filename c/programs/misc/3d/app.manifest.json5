@@ -1,0 +1,12 @@
+{
+  name: "3d",
+  command: "3d",
+  categories: ["Amusement", "art", "3d"],
+
+  width: 1800,
+  height: 1000,
+  maximizable: true,
+  resizable: true,
+
+  document: "./index.html",
+}

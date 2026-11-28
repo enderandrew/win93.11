@@ -1,0 +1,21 @@
+// One module, several names (the second ones are the MS-DOS names)
+[
+	{
+		name: "cp",
+		command: "cp",
+		categories: ["Terminal", "Filesystem"],
+		module: "cp.js",
+		terminal: true,
+		multiple: true,
+		catalogable: false,
+	},
+	{
+		name: "copy",
+		command: "copy",
+		categories: ["Terminal", "Filesystem"],
+		module: "cp.js",
+		terminal: true,
+		multiple: true,
+		catalogable: false,
+	},
+]

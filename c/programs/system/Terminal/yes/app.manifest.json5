@@ -1,0 +1,9 @@
+{
+	name: "yes",
+	command: "yes",
+	categories: ["Terminal", "Amusement"],
+	module: "yes.js",
+	terminal: true,
+	multiple: true,
+	catalogable: false,
+}

@@ -1,0 +1,5 @@
+{
+  showCables: true,
+  showMainCables: true,
+  useStraightCables: false
+}

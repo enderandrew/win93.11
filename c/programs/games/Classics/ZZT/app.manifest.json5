@@ -1,0 +1,19 @@
+{
+  name: "ZZT",
+  command: "zzt",
+  description: "Tim Sweeney's classic 1991 ASCII action-adventure & world creation engine.",
+  categories: ["Games", "RPG", "Tools"],
+  about: "./about.md",
+
+  dialog: {
+    width: 960,
+    height: 720,
+    resizable: true,
+    maximizable: true,
+    minimizable: true,
+    pivot: "center",
+    inset: false,
+  },
+
+  module: "./ZZT.js",
+}

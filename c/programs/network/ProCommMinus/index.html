@@ -1,0 +1,272 @@
+<!doctype html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ProComm Minus</title>
+
+<style>
+  html,
+  body {
+    margin: 0;
+    height: 100%;
+    background: #000;
+    overflow: hidden;
+    font: 14px/1.25 "Lucida Console", Consolas, "Courier New", monospace;
+    color: #aaa;
+  }
+  body {
+    display: flex;
+    flex-direction: column;
+  }
+  #screen {
+    flex: 1 1 0;
+    min-height: 0;
+    display: grid;
+    place-items: center;
+    position: relative;
+    background: #000;
+    overflow: hidden;
+    outline: none;
+  }
+  #term {
+    display: block;
+    image-rendering: auto;
+  }
+  /* a bit of glass */
+  body.crt #term {
+    filter: saturate(1.15) contrast(1.05) brightness(1.05);
+    border-radius: 10px;
+  }
+  body.crt #screen::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      repeating-linear-gradient(rgb(0 0 0 / 0.22) 0 1px, transparent 1px 3px),
+      radial-gradient(ellipse at center, transparent 60%, rgb(0 0 0 / 0.45) 100%);
+  }
+
+  /* the Procomm status line */
+  #status {
+    flex: 0 0 auto;
+    display: flex;
+    background: #00aaaa;
+    color: #000;
+    white-space: pre;
+    overflow: hidden;
+    font-size: 13px;
+    line-height: 20px;
+    cursor: default;
+    user-select: none;
+  }
+  #status span {
+    padding: 0 8px;
+    border-right: 1px solid #005555;
+  }
+  #status span:last-child {
+    border: 0;
+    margin-left: auto;
+  }
+  #status .online {
+    background: #000;
+    color: #55ff55;
+  }
+  #status .elite {
+    background: #aa0000;
+    color: #ffff55;
+  }
+
+  /* DOS-style boxes (dialing directory, dialogs) */
+  .overlay {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background: rgb(0 0 0 / 0.35);
+    z-index: 5;
+  }
+  .box {
+    background: #0000aa;
+    color: #aaaaaa;
+    border: 3px double #55ffff;
+    box-shadow: 8px 8px 0 rgb(0 0 0 / 0.7);
+    padding: 6px 10px 10px;
+    max-width: calc(100% - 24px);
+    max-height: calc(100% - 24px);
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .box h1 {
+    margin: -6px -10px 8px;
+    padding: 2px 10px;
+    font-size: 14px;
+    text-align: center;
+    background: #00aaaa;
+    color: #000;
+    font-weight: normal;
+    letter-spacing: 1px;
+  }
+  .box p {
+    margin: 4px 0;
+    white-space: pre-wrap;
+  }
+  .box .hi {
+    color: #ffff55;
+  }
+  .box .white {
+    color: #fff;
+  }
+  .box .red {
+    color: #ff5555;
+  }
+  .box .green {
+    color: #55ff55;
+  }
+  .keys {
+    margin-top: 8px;
+    color: #55ffff;
+    white-space: pre-wrap;
+  }
+  .keys b {
+    color: #ffff55;
+    font-weight: normal;
+  }
+  .keys button,
+  .box .btn {
+    all: unset;
+    cursor: pointer;
+    color: #55ffff;
+    padding: 0 3px;
+  }
+  .keys button:hover,
+  .keys button:focus,
+  .box .btn:hover,
+  .box .btn:focus {
+    background: #00aaaa;
+    color: #000;
+    outline: none;
+  }
+
+  /* the dialing directory */
+  .dir {
+    width: 760px;
+  }
+  .dir table {
+    border-collapse: collapse;
+    width: 100%;
+  }
+  .dir .list {
+    overflow: auto;
+    min-height: 120px;
+    border: 1px solid #5555ff;
+  }
+  .dir th {
+    text-align: left;
+    color: #ffff55;
+    font-weight: normal;
+    padding: 1px 6px;
+    position: sticky;
+    top: 0;
+    background: #0000aa;
+    border-bottom: 1px solid #5555ff;
+  }
+  .dir td {
+    padding: 1px 6px;
+    white-space: nowrap;
+    color: #fff;
+    cursor: pointer;
+  }
+  .dir td.num,
+  .dir th.num {
+    text-align: right;
+  }
+  .dir tr.sel td {
+    background: #aaaaaa;
+    color: #0000aa;
+  }
+  .dir td.addr {
+    color: #55ffff;
+    max-width: 260px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .dir tr.sel td.addr {
+    color: #0000aa;
+  }
+  .dir .note {
+    color: #aaaaaa;
+    min-height: 1.25em;
+    margin-top: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* forms */
+  .form {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 4px 8px;
+    align-items: center;
+    min-width: 440px;
+  }
+  .form label {
+    color: #ffff55;
+  }
+  .form input,
+  .form textarea,
+  .form select {
+    all: unset;
+    background: #000;
+    color: #fff;
+    padding: 1px 4px;
+    font: inherit;
+    border: 0;
+    caret-color: #ffff55;
+  }
+  .form textarea {
+    white-space: pre;
+    min-height: 7.5em;
+    overflow: auto;
+  }
+  .form input:focus,
+  .form textarea:focus {
+    background: #000055;
+    outline: 1px solid #ffff55;
+  }
+  .hint {
+    grid-column: 1 / -1;
+    color: #aaa;
+    font-size: 12px;
+  }
+
+  .bar {
+    height: 1.2em;
+    background: #000;
+    border: 1px solid #5555ff;
+    margin: 6px 0;
+    position: relative;
+  }
+  .bar > div {
+    position: absolute;
+    inset: 0 auto 0 0;
+    background: repeating-linear-gradient(90deg, #55ffff 0 10px, #00aaaa 10px 12px);
+  }
+
+  @media (max-width: 800px) {
+    .dir {
+      width: auto;
+    }
+    .form {
+      min-width: 0;
+    }
+  }
+</style>
+
+<div id="screen" tabindex="0">
+  <canvas id="term"></canvas>
+</div>
+<div id="status"></div>
+
+<script type="module" src="./js/app.js"></script>

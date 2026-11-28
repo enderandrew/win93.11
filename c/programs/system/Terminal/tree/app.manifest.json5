@@ -1,0 +1,9 @@
+{
+	name: "tree",
+	command: "tree",
+	categories: ["Terminal", "Filesystem"],
+	module: "tree.js",
+	terminal: true,
+	multiple: true,
+	catalogable: false,
+}

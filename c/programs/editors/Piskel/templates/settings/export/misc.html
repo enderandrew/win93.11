@@ -1,0 +1,26 @@
+<script type="text/html" id="templates/settings/export/misc.html">
+  <div class="export-panel-misc">
+    <div class="export-panel-header export-info">
+      Less usual export formats. Feedback and improvements welcome.
+    </div>
+    <div class="export-panel-section">
+      <div style="padding-bottom: 5px">
+        <span class="highlight">Export as C File: </span>
+        <span class="export-info">
+          C file with frame rendered as array.
+        </span>
+      </div>
+      <button type="button" class="button button-primary c-download-button">Download C file</button>
+    </div>
+    <div class="export-panel-section">
+      <div style="padding-bottom: 5px">
+        <span class="highlight">Stream to WLED</span>
+      <span class="export-info">
+        Stream file to a WLED matrix panel
+      </span>
+      </div>
+      <input class="wled-address textfield" type="text" required>
+      <button type="button" class="button button-primary stream-wled-button">Stream</button>
+    </div>
+  </div>
+</script>

@@ -1,0 +1,19 @@
+{
+  name: "Conspiracy Theory Generator",
+  command: "conspiracy",
+  description: "Generate random conspiracy theories dynamically. These are all clearly satire.",
+  categories: ["Amusement"],
+
+  dialog: {
+    width: 1110,
+    height: 1300,
+    resizable: true,
+    maximizable: true,
+    minimizable: true,
+    pivot: "center",
+	inset: false,
+  },
+
+  about: "./about.md",
+  module: "./Conspiracy.js",
+}

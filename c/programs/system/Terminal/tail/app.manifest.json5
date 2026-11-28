@@ -1,0 +1,9 @@
+{
+	name: "tail",
+	command: "tail",
+	categories: ["Terminal", "Filesystem"],
+	module: "tail.js",
+	terminal: true,
+	multiple: true,
+	catalogable: false,
+}

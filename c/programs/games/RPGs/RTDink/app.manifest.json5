@@ -1,0 +1,19 @@
+{
+  name: "Dink Smallwood",
+  command: "rtdink",
+  description: "Dink Smallwood action-RPG engine running in WebAssembly.",
+  categories: ["Games", "RPG"],
+  about: "./about.md",
+
+  dialog: {
+    width: 960,
+    height: 720,
+    resizable: true,
+    maximizable: true,
+    minimizable: true,
+    pivot: "center",
+    inset: false,
+  },
+
+  module: "./RTDink.js",
+}

@@ -1,0 +1,19 @@
+{
+  name: "Neverball",
+  command: "neverball",
+  description: "Tilt the floor to roll the ball through obstacle courses and collect coins.",
+  categories: ["Games", "Arcade"],
+  about: "./about.md",
+
+  dialog: {
+    width: 1620,
+    height: 920,
+    resizable: true,
+    maximizable: true,
+    minimizable: true,
+    pivot: "center",
+    inset: false,
+  },
+
+  module: "./Neverball.js",
+}

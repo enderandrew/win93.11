@@ -1,0 +1,18 @@
+{
+  name: "City Devolution",
+  command: "citydevolution",
+  description: "Build a city. Watch it devolve. A parody of LinCity-NG (via City Evolution), running live from enderandrew.com.",
+  categories: ["Game", "Simulation", "Strategy"],
+
+  dialog: {
+    width: 1200,
+    height: 900,
+    resizable: true,
+    maximizable: true,
+    minimizable: true,
+    pivot: "center",
+  },
+
+  about: "./about.md",
+  module: "./CityDevolution.js",
+}

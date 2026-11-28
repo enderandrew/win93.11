@@ -1,0 +1,9 @@
+{
+	name: "cls",
+	command: "cls",
+	categories: ["Terminal", "System"],
+	module: "cls.js",
+	terminal: true,
+	multiple: true,
+	catalogable: false,
+}

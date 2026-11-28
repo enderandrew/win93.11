@@ -1,0 +1,19 @@
+{
+  name: "Quake",
+  command: "quake",
+  description: "Classic 1996 id Software 3D dark-fantasy first-person shooter in WebAssembly.",
+  categories: ["Games", "FPS"],
+  about: "./about.md",
+
+  dialog: {
+    width: 1024,
+    height: 768,
+    resizable: true,
+    maximizable: true,
+    minimizable: true,
+    pivot: "center",
+    inset: false,
+  },
+
+  module: "./Quake.js",
+}

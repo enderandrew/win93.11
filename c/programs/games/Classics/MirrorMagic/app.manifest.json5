@@ -1,0 +1,19 @@
+{
+  name: "Mirror Magic",
+  command: "mirrormagic",
+  description: "Classic Deflektor-style laser and mirror puzzle game in WebAssembly.",
+  categories: ["Games", "Puzzle"],
+  about: "./about.md",
+
+  dialog: {
+    width: 960,
+    height: 720,
+    resizable: true,
+    maximizable: true,
+    minimizable: true,
+    pivot: "center",
+    inset: false,
+  },
+
+  module: "./MirrorMagic.js",
+}

@@ -1,0 +1,4 @@
+const e=`file=CCLP5.dat
+lastlevel=144
+ruleset=lynx
+`;export{e as default};

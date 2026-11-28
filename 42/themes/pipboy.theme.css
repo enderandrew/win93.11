@@ -1,0 +1,257 @@
+/**
+ * Name: Pip-Boy 3000 Terminal
+ * Parody OS Theme: Windows 93.11
+ * Style: Vault-Tec Wrist Computer CRT & Phosphor Telemetry
+ */
+
+.theme--pipboy,
+:root:not(.themed) {
+  --theme: "pipboy";
+  --theme-light: false;
+  --theme-dark: true;
+
+  --pb-phosphor: #33ff66;
+  --pb-phosphor-soft: rgba(51, 255, 102, 0.65);
+  --pb-phosphor-dim: rgba(51, 255, 102, 0.16);
+  --pb-bg: #051108;
+  --pb-panel: #081a0d;
+  --pb-rad: #ff4433;
+
+  --main-fg: var(--pb-phosphor);
+  --main-bg: var(--pb-bg);
+  --main-accent-bg: var(--pb-phosphor);
+
+  --caret-color: var(--pb-phosphor);
+  --highlight-bg: var(--pb-phosphor);
+  --highlight-fg: var(--pb-bg);
+
+  --panel-bg: var(--pb-panel);
+  --group-button-gap: 3px;
+  --dialog-gap: 6px;
+
+  --inset-bds: solid;
+  --inset-shallow-bdw: 1px;
+  --inset-bdw: 2px;
+  --outset-bds: solid;
+  --outset-shallow-bdw: 1px;
+  --outset-bdw: 2px;
+
+  --font-sans: "Courier New", Courier, monospace;
+  --font-sans-fs: 12px;
+  --heading-ff: var(--font-sans);
+  --heading-lh: 1.15;
+  --button-ff: var(--font-sans);
+  --button-fs: 11px;
+  --icon-fs: 10px;
+  --desktop__icon-bg: rgba(5, 17, 8, 0.85);
+
+  --disabled-opacity: 0.35;
+  --control-transition: all 0.12s linear;
+  --control-focus-ol: none;
+
+  --progress__value-bg: repeating-linear-gradient(
+    90deg,
+    var(--pb-phosphor) 0px,
+    var(--pb-phosphor) 8px,
+    transparent 8px,
+    transparent 11px
+  );
+  --range__track-inactive-bg: rgba(51, 255, 102, 0.18);
+  --range__thumb-bg: var(--pb-phosphor);
+  --range__thumb-bdc: var(--pb-phosphor);
+  --range__thumb-w: 10px;
+  --range__thumb-h: 16px;
+  --range__thumb-bdr: 1px;
+
+  .ui-dialog-alert--error,
+  .ui-dialog--combat,
+  .ui-dialog[data-alert="true"] {
+    --main-fg: var(--pb-rad);
+    --bdc: var(--pb-rad);
+    --fg: var(--pb-rad);
+    --button-fg: var(--pb-bg);
+    --button-bg: var(--pb-rad);
+    --button-bdc: var(--pb-rad);
+    --inset-shallow-bdc: var(--pb-rad);
+    filter: drop-shadow(0 0 10px rgba(255, 68, 51, 0.45));
+  }
+
+  select,
+  textarea,
+  meter,
+  progress,
+  ui-pathpicker,
+  ui-reply,
+  ui-code,
+  ui-combobox,
+  input:not(
+    [type="button"],
+    [type="checkbox"],
+    [type="radio"],
+    [type="range"],
+    [type="reset"],
+    [type="submit"]),
+  .field {
+    background: var(--pb-bg);
+    border: 1px solid var(--pb-phosphor-soft);
+    border-radius: 2px;
+    color: var(--pb-phosphor);
+    text-shadow: 0 0 6px rgba(51, 255, 102, 0.45);
+  }
+
+  .button,
+  input:is([type="button"], [type="reset"], [type="submit"]),
+  button {
+    background: var(--pb-phosphor-dim);
+    border: 1px solid var(--pb-phosphor);
+    border-radius: 2px;
+    color: var(--pb-phosphor);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    padding: 3px 10px;
+    text-shadow: 0 0 5px rgba(51, 255, 102, 0.4);
+    transition: var(--control-transition);
+
+    &:hover {
+      background: var(--pb-phosphor);
+      color: var(--pb-bg);
+      text-shadow: none;
+    }
+
+    &:active {
+      background: #b8ffca;
+      color: var(--pb-bg);
+    }
+  }
+
+  .ui-dialog__button {
+    border: 1px solid var(--pb-phosphor-soft);
+    background: transparent;
+    color: var(--pb-phosphor);
+
+    &:hover {
+      background: var(--pb-phosphor) !important;
+      color: var(--pb-bg) !important;
+    }
+  }
+
+  input[type="checkbox"],
+  input[type="radio"] {
+    accent-color: var(--pb-phosphor);
+    border: 1px solid var(--pb-phosphor);
+  }
+
+  fieldset:not([role="none"]) {
+    border: 1px solid var(--pb-phosphor-soft);
+    border-radius: 2px;
+    background: rgba(51, 255, 102, 0.03);
+
+    legend {
+      color: var(--pb-phosphor);
+      text-transform: uppercase;
+      font-weight: 700;
+      padding: 0 6px;
+      background: var(--pb-bg);
+      border: 1px solid var(--pb-phosphor-soft);
+    }
+  }
+
+  --dialog-backdrop-bg: rgba(3, 10, 5, 0.72);
+
+  ui-dialog {
+    position: relative;
+    background: var(--pb-panel);
+    border: 2px solid var(--pb-phosphor);
+    border-radius: 4px;
+    box-shadow: 0 0 18px rgba(51, 255, 102, 0.22), inset 0 0 18px rgba(51, 255, 102, 0.08);
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.22) 0px,
+        rgba(0, 0, 0, 0.22) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+    }
+
+    .ui-dialog__header {
+      background: rgba(51, 255, 102, 0.14);
+      border-bottom: 1px solid var(--pb-phosphor-soft);
+      padding: 3px 8px;
+    }
+
+    .ui-dialog__title {
+      color: var(--pb-phosphor);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      text-shadow: 0 0 7px rgba(51, 255, 102, 0.65);
+    }
+  }
+
+  --tabs-gap: 2px;
+
+  .ui-tabs__tab {
+    background: var(--pb-bg);
+    border: 1px solid var(--pb-phosphor-soft);
+    color: var(--pb-phosphor-soft);
+    text-transform: uppercase;
+    font-weight: 700;
+
+    &[aria-selected="true"] {
+      background: var(--pb-phosphor);
+      color: var(--pb-bg);
+      border-color: var(--pb-phosphor);
+    }
+  }
+
+  #taskbar,
+  #notificationArea,
+  ui-command-palette {
+    background: var(--pb-bg);
+    border-top: 2px solid var(--pb-phosphor);
+    color: var(--pb-phosphor);
+  }
+
+  #clock {
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--pb-phosphor);
+    padding: 0 8px;
+    text-shadow: 0 0 6px rgba(51, 255, 102, 0.6);
+
+    &::before {
+      content: "ROBCO // ";
+      opacity: 0.75;
+    }
+  }
+
+  .rubberband {
+    stroke: var(--pb-phosphor);
+    fill: rgba(51, 255, 102, 0.15);
+    stroke-width: 1px;
+    stroke-dasharray: 4 2;
+  }
+
+  --desktop-bg:
+    repeating-linear-gradient(
+      0deg,
+      rgba(0, 0, 0, 0.28) 0px,
+      rgba(0, 0, 0, 0.28) 1px,
+      transparent 1px,
+      transparent 3px
+    ),
+    radial-gradient(circle at 50% 50%, rgba(51, 255, 102, 0.12), transparent 65%),
+    linear-gradient(180deg, #07190c 0%, #030904 100%);
+
+  --balloon-bg: var(--pb-panel);
+  --balloon-fg: var(--pb-phosphor);
+  --balloon-bdc: var(--pb-phosphor);
+}

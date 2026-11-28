@@ -1,0 +1,328 @@
+/**
+ * Name: Bob & Friends (Clippy Skeuomorphism)
+ * Parody OS: Windows93.net
+ * Style: 90s Microsoft BOB Living Room & Clippy Cartoon Skeuomorphism
+ */
+
+@import url("./assets/pixel-font-fix.css");
+
+.theme--bob,
+.theme--clippy,
+:root:not(.themed) {
+  --theme: "bob";
+
+  --theme-light: true;
+  --theme-dark: false;
+
+  /* Comic & Assistant Typography */
+  --font-sans: "Comic Sans MS", "Comic Neue", "Chalkboard SE", "Marker Felt", sans-serif;
+  --font-sans-fs: 12px;
+  --font-sans-lh: 1.35;
+
+  --font-mono: "Courier New", monospace;
+  --font-mono-fs: 11px;
+
+  /* --- Cartoon Skeuomorphic Palette --- */
+  --clippy-yellow: #fff587;
+  --clippy-yellow-dark: #f0db4f;
+  --clippy-border: #2e1f0c;
+  --clippy-ink: #1e1408;
+
+  --bob-cream: #fffdf5;
+  --bob-wood-light: #c88a4e;
+  --bob-wood-mid: #9b5e28;
+  --bob-wood-dark: #58310f;
+  --bob-brick-red: #c0392b;
+  --bob-sky-blue: #5dade2;
+
+  --main-bg: var(--bob-cream);
+  --main-fg: var(--clippy-ink);
+  --main-bdr: 8px;
+
+  --highlight-bg: var(--clippy-yellow-dark);
+  --highlight-fg: var(--clippy-ink);
+
+  --dialog-pa: 0;
+  --dialog-gap: 0;
+  --dialog-bdw: 2px;
+  --button-bdw: 2px;
+
+  /* Thick Ink Cartoon Shadows */
+  --dialog-bsh: 5px 5px 0 var(--clippy-border);
+  --menu-bsh: 4px 4px 0 var(--clippy-border);
+  --balloon-bsh: 4px 4px 0 var(--clippy-border);
+
+  /* --- Desktop: Microsoft BOB Living Room Striped Wallpaper --- */
+  --desktop-bg:
+    linear-gradient(
+      to bottom left,
+      #ecd599 0%,
+      #deb874 45%,
+      #c4974f 75%,
+      #9b6b28 100%
+    ),
+    repeating-linear-gradient(
+      90deg,
+      transparent 0px,
+      transparent 18px,
+      rgba(255, 255, 255, 0.22) 18px,
+      rgba(255, 255, 255, 0.22) 36px
+    );
+  --desktop-bg-blend-mode: overlay;
+  --desktop-fg: #ffffff;
+  --desktop__icon-bg: transparent;
+
+  /* Desktop Icons: Speech Bubble Badges */
+  .ui-icon__label {
+    border-radius: 6px;
+    padding: 2px 6px;
+    background: #ffffff;
+    color: var(--clippy-ink);
+    border: 2px solid var(--clippy-border);
+    box-shadow: 2px 2px 0 var(--clippy-border);
+    font-weight: bold;
+    text-shadow: none;
+  }
+
+  /* --- Window Chrome: Clippy Speech Balloon & Legal Pad --- */
+  ui-dialog {
+    background: var(--bob-cream);
+    border: 3px solid var(--clippy-border);
+    border-radius: 12px;
+    box-shadow: var(--dialog-bsh);
+    overflow: hidden;
+  }
+
+  .ui-dialog__header {
+    background: linear-gradient(to bottom, #ffffff 0%, var(--clippy-yellow) 40%, var(--clippy-yellow-dark) 100%);
+    border-bottom: 3px solid var(--clippy-border);
+    padding: 5px 8px;
+    height: 24px;
+    position: relative;
+  }
+
+  .ui-dialog__title {
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: bold;
+    color: var(--clippy-ink);
+    letter-spacing: 0.3px;
+    padding-left: 20px;
+
+    /* Clippy Paperclip Icon Indicator */
+    &::before {
+      content: "📎";
+      position: absolute;
+      left: 6px;
+      top: 50%;
+      translate: 0 -50%;
+      font-size: 13px;
+    }
+  }
+
+  /* Window Interior: Legal Pad Lined Texture */
+  .ui-dialog__body {
+    background:
+      repeating-linear-gradient(
+        to bottom,
+        var(--bob-cream) 0px,
+        var(--bob-cream) 19px,
+        #e3ded0 19px,
+        #e3ded0 20px
+      );
+    padding: 8px;
+  }
+
+  /* Bubble Window Gadgets */
+  .ui-dialog__button {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    margin: 1px 3px;
+    border: 2px solid var(--clippy-border);
+    background: #ffffff;
+    box-shadow: inset 1px 1px 0 #ffffff, 1px 1px 0 var(--clippy-border);
+    font-weight: bold;
+    font-size: 10px;
+
+    &:hover {
+      background: var(--bob-brick-red);
+      color: #ffffff;
+    }
+
+    &:is(:active, .active) {
+      transform: translate(1px, 1px);
+      box-shadow: none;
+    }
+  }
+
+  /* --- Buttons: Squishy Skeuomorphic Pill Buttons --- */
+  button,
+  .button,
+  input:is([type="button"], [type="reset"], [type="submit"]) {
+    font-family: var(--font-sans);
+    font-weight: bold;
+    background: linear-gradient(to bottom, #ffffff 0%, #ffefa6 25%, #ffd452 85%, #ebb72a 100%);
+    color: var(--clippy-ink);
+    border: 2px solid var(--clippy-border);
+    border-radius: 14px;
+    padding: 4px 14px;
+    box-shadow:
+      inset 0 1px 0 #ffffff,
+      inset 0 -1px 0 rgba(0, 0, 0, 0.15),
+      2px 2px 0 var(--clippy-border);
+    transition: transform 0.08s ease;
+
+    &:hover:not(:disabled) {
+      background: linear-gradient(to bottom, #ffffff 0%, #fff8cc 25%, #ffe480 85%, #f2ca4b 100%);
+      transform: translate(-1px, -1px);
+      box-shadow:
+        inset 0 1px 0 #ffffff,
+        3px 3px 0 var(--clippy-border);
+    }
+
+    &:is(:active, .active):not(:disabled) {
+      background: linear-gradient(to bottom, #ebb72a 0%, #ffd452 75%, #ffffff 100%);
+      transform: translate(2px, 2px);
+      box-shadow: none;
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      background: #e8e4db;
+      border-color: #8c8374;
+      box-shadow: none;
+      color: #7a7264;
+    }
+  }
+
+  /* --- Inputs: Yellow Sticky-Note Fields --- */
+  input:not([type="button"], [type="checkbox"], [type="radio"], [type="range"], [type="reset"], [type="submit"]),
+  textarea,
+  select {
+    font-family: var(--font-sans);
+    background: #ffffff;
+    border: 2px solid var(--clippy-border);
+    border-radius: 6px;
+    padding: 3px 6px;
+    color: var(--clippy-ink);
+    box-shadow: inset 2px 2px 2px rgba(46, 31, 12, 0.15);
+
+    &:focus {
+      outline: none;
+      background: #fffdf0;
+      border-color: var(--bob-brick-red);
+      box-shadow: inset 2px 2px 2px rgba(46, 31, 12, 0.1), 0 0 0 2px rgba(192, 57, 43, 0.25);
+    }
+  }
+
+  /* --- Checkboxes & Radios: Cartoon Bubble Ticks --- */
+  input[type="checkbox"],
+  input[type="radio"] {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 14px;
+    height: 14px;
+    border: 2px solid var(--clippy-border);
+    background: #ffffff;
+    vertical-align: middle;
+    margin-right: 4px;
+    box-shadow: 1px 1px 0 var(--clippy-border);
+
+    &:checked {
+      background: var(--bob-sky-blue);
+    }
+  }
+
+  input[type="checkbox"] {
+    border-radius: 4px;
+
+    &:checked::after {
+      content: "✔";
+      display: block;
+      font-size: 10px;
+      line-height: 11px;
+      text-align: center;
+      color: #ffffff;
+      font-weight: bold;
+    }
+  }
+
+  input[type="radio"] {
+    border-radius: 50%;
+
+    &:checked::after {
+      content: "";
+      display: block;
+      width: 6px;
+      height: 6px;
+      margin: 2px auto;
+      border-radius: 50%;
+      background: #ffffff;
+    }
+  }
+
+  /* --- Tabs: Sticky Note Index Flags --- */
+  --tabs-gap: 3px;
+
+  .ui-tabs__tab {
+    background: #ece7db;
+    border: 2px solid var(--clippy-border);
+    border-bottom: none;
+    border-radius: 8px 8px 0 0;
+    font-family: var(--font-sans);
+    font-weight: bold;
+    padding: 4px 12px;
+    margin-right: 2px;
+    box-shadow: 2px 0 0 var(--clippy-border);
+
+    &[aria-selected="true"] {
+      background: var(--bob-cream);
+      border-bottom: 2px solid var(--bob-cream);
+      box-shadow: 2px -1px 0 var(--clippy-border);
+      transform: translateY(-1px);
+    }
+  }
+
+  /* --- Taskbar: Wooden Wainscoting & Mantelpiece --- */
+  #taskbar {
+    background:
+      linear-gradient(
+        to bottom,
+        var(--bob-wood-light) 0%,
+        var(--bob-wood-mid) 40%,
+        var(--bob-wood-dark) 100%
+      );
+    border-top: 3px solid var(--clippy-border);
+    box-shadow: 0 -2px 0 var(--bob-wood-light);
+  }
+
+  ui-dock > button {
+    font-family: var(--font-sans);
+    font-weight: bold;
+    border-radius: 8px;
+    margin: 2px;
+    border: 2px solid var(--clippy-border);
+    background: linear-gradient(to bottom, #ffffff 0%, #eee8dc 100%);
+    box-shadow: 1px 1px 0 var(--clippy-border);
+
+    &[aria-pressed="true"] {
+      background: var(--clippy-yellow);
+      box-shadow: inset 1px 1px 2px rgba(46, 31, 12, 0.35);
+      border-bottom: 3px solid var(--bob-brick-red);
+    }
+  }
+
+  /* --- Tooltips: Clippy Assistance Balloons --- */
+  ui-tooltip,
+  .tooltip,
+  ui-toast {
+    background: var(--clippy-yellow);
+    border: 2px solid var(--clippy-border);
+    border-radius: 8px;
+    box-shadow: var(--balloon-bsh);
+    font-family: var(--font-sans);
+    color: var(--clippy-ink);
+    font-weight: bold;
+  }
+}

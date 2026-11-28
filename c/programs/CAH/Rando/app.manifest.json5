@@ -1,0 +1,19 @@
+{
+  name: "Random Cards Against Humanity",
+  command: "rando",
+  description: "Random Cards Against Humanity cards.",
+  categories: ["Amusement", "Graphics", "CAH"],
+
+  dialog: {
+    width: 1070,
+    height: 670,
+    resizable: true,
+    maximizable: true,
+    minimizable: true,
+    pivot: "center",
+	inset: false,
+  },
+
+  about: "./about.md",
+  document: "./index.html",
+}

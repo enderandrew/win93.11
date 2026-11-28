@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ASCII Maze 93</title>
+    <link rel="stylesheet" href="/style.css">
+    <script src="/42/core.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #c0c0c0;
+            color: #000;
+            font-family: "MS Sans Serif", Tahoma, Arial, sans-serif;
+            font-size: 11px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Windows 95/93 Menubar */
+        .menubar {
+            display: flex;
+            background: #c0c0c0;
+            border-bottom: 1px solid #808080;
+            padding: 1px 2px;
+            font-size: 11px;
+            flex-shrink: 0;
+            z-index: 1000;
+        }
+
+        .menu-item {
+            position: relative;
+            padding: 2px 6px;
+            cursor: pointer;
+        }
+
+        .menu-item:hover, .menu-item.active {
+            background: #000080;
+            color: #ffffff;
+        }
+
+        .menu-dropdown {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            background: #c0c0c0;
+            color: #000;
+            border: 2px outset #ffffff;
+            box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.35);
+            z-index: 10000;
+            min-width: 170px;
+            padding: 2px;
+        }
+
+        .menu-dropdown.show {
+            display: block;
+        }
+
+        .dropdown-entry {
+            padding: 3px 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .dropdown-entry:hover {
+            background: #000080;
+            color: #ffffff;
+        }
+
+        .dropdown-sep {
+            height: 1px;
+            background: #808080;
+            border-bottom: 1px solid #ffffff;
+            margin: 3px 2px;
+        }
+
+        .shortcut {
+            font-size: 10px;
+            opacity: 0.7;
+            padding-left: 12px;
+        }
+
+        /* Main Viewport Container */
+        #maze-container {
+            flex: 1;
+            position: relative;
+            margin: 3px;
+            border: 2px inset #ffffff;
+            background: #000000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        /* 3D ASCII Canvas */
+        #viewport {
+            font-family: "Courier New", Courier, monospace;
+            font-size: 13px;
+            line-height: 14px;
+            font-weight: bold;
+            text-align: center;
+            white-space: pre;
+            margin: auto;
+            color: #ffffff;
+            transition: color 0.15s ease;
+        }
+
+        /* Scanline Overlay (Optional) */
+        .scanlines::after {
+            content: " ";
+            display: block;
+            position: absolute;
+            top: 0; left: 0; bottom: 0; right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.45) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.03));
+            background-size: 100% 3px, 6px 100%;
+            pointer-events: none;
+            z-index: 50;
+        }
+
+        /* CRT Glow Themes */
+        .theme-w93 #viewport {
+            color: #ff88ff;
+            text-shadow: 0 0 4px #b400b4;
+        }
+        .theme-matrix #viewport {
+            color: #33ff33;
+            text-shadow: 0 0 5px #00ff00;
+        }
+        .theme-amber #viewport {
+            color: #ffb000;
+            text-shadow: 0 0 4px #ff8000;
+        }
+        .theme-cga #viewport {
+            color: #00ffff;
+            text-shadow: 0 0 4px #ff00ff;
+        }
+        .theme-bsod #viewport {
+            color: #ffffff;
+            text-shadow: none;
+        }
+        .theme-bsod {
+            background: #0000aa !important;
+        }
+        .theme-classic #viewport {
+            color: #ffffff;
+            text-shadow: none;
+        }
+
+        /* Footer Status Panel */
+        #footer {
+            height: 24px;
+            background: #c0c0c0;
+            border-top: 1px solid #808080;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 2px 6px;
+            font-size: 11px;
+            flex-shrink: 0;
+        }
+
+        #readout {
+            border: 1px inset #ffffff;
+            padding: 2px 6px;
+            background: #c0c0c0;
+            flex: 1;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        #level-badge {
+            border: 1px inset #ffffff;
+            padding: 2px 6px;
+            margin-left: 6px;
+            background: #c0c0c0;
+            font-weight: bold;
+            min-width: 90px;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Menu Bar -->
+    <div class="menubar">
+        <div class="menu-item" id="m-game">Game
+            <div class="menu-dropdown" id="dd-game">
+                <div class="dropdown-entry" id="opt-new-procedural">New Procedural Maze <span class="shortcut">F2</span></div>
+                <div class="dropdown-entry" id="opt-restart-level">Restart Current Level</div>
+                <div class="dropdown-entry" id="opt-classic-level">Classic Maze (Level 1)</div>
+                <div class="dropdown-sep"></div>
+                <div class="dropdown-entry" id="opt-cheat-map">Toggle Radar Map <span class="shortcut">Space</span></div>
+                <div class="dropdown-sep"></div>
+                <div class="dropdown-entry" id="opt-exit">Exit</div>
+            </div>
+        </div>
+
+        <div class="menu-item" id="m-enemy">Clippy
+            <div class="menu-dropdown" id="dd-enemy">
+                <div class="dropdown-entry" id="opt-diff-peaceful">Peaceful (Clippy Disabled)</div>
+                <div class="dropdown-entry" id="opt-diff-normal">Roaming Patrol [✓]</div>
+                <div class="dropdown-entry" id="opt-diff-hunter">Relentless Hunter (Fast)</div>
+            </div>
+        </div>
+
+        <div class="menu-item" id="m-view">View
+            <div class="menu-dropdown" id="dd-view">
+                <div class="dropdown-entry" id="theme-w93">W93 Magenta Gradient [✓]</div>
+                <div class="dropdown-entry" id="theme-matrix">Matrix Green Phosphor</div>
+                <div class="dropdown-entry" id="theme-amber">Amber CRT 1981</div>
+                <div class="dropdown-entry" id="theme-cga">CGA Cyberpunk Cyan</div>
+                <div class="dropdown-entry" id="theme-bsod">BSOD Cobalt Blue</div>
+                <div class="dropdown-entry" id="theme-classic">Plain White ASCII</div>
+                <div class="dropdown-sep"></div>
+                <div class="dropdown-entry" id="opt-scanlines">CRT Scanlines [✓]</div>
+            </div>
+        </div>
+
+        <div class="menu-item" id="m-parody">Maze 93
+            <div class="menu-dropdown" id="dd-parody">
+                <div class="dropdown-entry" id="opt-consult-clippy">Consult Clippy...</div>
+                <div class="dropdown-entry" id="opt-defrag">Defrag Maze Sectors...</div>
+                <div class="dropdown-entry" id="opt-bsod">Simulate Kernel Crash...</div>
+                <div class="dropdown-sep"></div>
+                <div class="dropdown-entry" id="opt-cookies">Accept Labyrinth Cookies...</div>
+            </div>
+        </div>
+
+        <div class="menu-item" id="m-help">Help
+            <div class="menu-dropdown" id="dd-help">
+                <div class="dropdown-entry" id="opt-rules">How to Play...</div>
+                <div class="dropdown-entry" id="opt-secrets">Survival Secrets...</div>
+                <div class="dropdown-sep"></div>
+                <div class="dropdown-entry" id="opt-about">About ASCII Maze 93...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3D Corridor Viewport -->
+    <div id="maze-container" class="scanlines theme-w93">
+        <div id="viewport"></div>
+    </div>
+
+    <!-- Status Bar -->
+    <div id="footer">
+        <div id="readout">Initializing labyrinth telemetry...</div>
+        <div id="level-badge">Sector 1</div>
+    </div>
+
+    <script type="module">
+        import { alert as uiAlert } from "/42/ui/layout/dialog.js";
+
+        // Native Sys42 Alert Bridge
+        async function alertModal(message, options = {}) {
+            const formatted = {
+                tag: "div",
+                style: "white-space: pre-wrap; line-height: 1.45; font-family: inherit;",
+                content: message,
+            };
+            if (uiAlert) {
+                await uiAlert(formatted, {
+                    label: options.label ?? "ASCII Maze 93",
+                    icon: options.icon ?? "info",
+                    width: options.width ?? 400,
+                });
+            } else if (window.top?.sys42?.alert) {
+                await window.top.sys42.alert(formatted, {
+                    label: options.label ?? "ASCII Maze 93",
+                    icon: options.icon ?? "info",
+                    width: options.width ?? 400,
+                });
+            } else {
+                alert(message);
+            }
+        }
+
+        const viewport = document.querySelector('#viewport');
+        const readout = document.querySelector('#readout');
+        const levelBadge = document.querySelector('#level-badge');
+        const mazeContainer = document.querySelector('#maze-container');
+
+        // Web Audio Sound FX Synthesizer
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        function playSfx(freq, type = 'square', duration = 0.08, vol = 0.08) {
+            try {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (e) {}
+        }
+
+        // --- MAP CONFIGURATION & CLASSIC MAP DATA ---
+        const ROWS = 31;
+        const COLS = 63;
+        let grid = []; // 2D array of booleans (true = wall, false = corridor)
+
+        const classicBitMap = [
+            [255, 255, 255, 255, 255, 255, 255, 255],
+            [162, 8, 3, 248, 0, 0, 0, 17],
+            [136, 162, 235, 251, 254, 237, 221, 213],
+            [187, 190, 10, 170, 162, 68, 136, 149],
+            [136, 130, 186, 170, 171, 86, 170, 181],
+            [238, 250, 130, 0, 10, 68, 136, 149],
+            [130, 130, 30, 255, 250, 238, 221, 213],
+            [186, 190, 248, 128, 2, 137, 17, 21],
+            [168, 32, 2, 42, 174, 187, 119, 117],
+            [139, 239, 235, 170, 226, 34, 68, 69],
+            [250, 40, 32, 170, 42, 190, 255, 213],
+            [130, 234, 182, 162, 170, 138, 0, 21],
+            [170, 136, 34, 62, 170, 34, 255, 253],
+            [168, 191, 168, 160, 131, 234, 162, 35],
+            [175, 160, 170, 175, 170, 14, 186, 233],
+            [168, 42, 42, 234, 170, 224, 130, 37],
+            [163, 171, 162, 0, 34, 63, 187, 181],
+            [190, 34, 63, 127, 254, 138, 160, 133],
+            [162, 234, 160, 16, 34, 40, 189, 85],
+            [138, 170, 175, 213, 226, 238, 165, 125],
+            [248, 162, 40, 84, 34, 8, 8, 37],
+            [130, 43, 171, 85, 163, 235, 251, 169],
+            [175, 234, 33, 20, 130, 9, 1, 15],
+            [160, 66, 173, 246, 174, 253, 125, 97],
+            [191, 94, 32, 162, 32, 5, 69, 45],
+            [162, 75, 234, 43, 238, 213, 21, 105],
+            [168, 106, 42, 238, 2, 17, 68, 37],
+            [175, 202, 130, 2, 171, 95, 95, 141],
+            [168, 154, 254, 190, 171, 113, 18, 213],
+            [130, 2, 0, 128, 2, 4, 70, 5],
+            [255, 255, 255, 255, 255, 255, 255, 255]
+        ];
+
+        // --- GAMEPLAY STATE ---
+        let currentLevel = 1;
+        let isProcedural = false;
+        let xpos = 1;
+        let ypos = 1;
+        let exitx = 24;
+        let exity = 57;
+        let dir = 2; // 0: North, 1: East, 2: South, 3: West
+        let steps = 0;
+        let mapon = false;
+        let gameOver = false;
+
+        // Clippy Enemy State
+        let clippyMode = "normal"; // "peaceful", "normal", "hunter"
+        let clippyX = 15;
+        let clippyY = 30;
+        let clippyTimer = null;
+
+        // --- PROCEDURAL MAZE GENERATOR (Depth-First Search) ---
+        function generateProceduralMaze() {
+            grid = Array.from({ length: ROWS }, () => Array(COLS).fill(true));
+
+            // DFS Backtracker on odd cells
+            function carve(cx, cy) {
+                grid[cx][cy] = false;
+                const directions = [
+                    [-2, 0], [2, 0], [0, -2], [0, 2]
+                ].sort(() => Math.random() - 0.5);
+
+                for (const [dx, dy] of directions) {
+                    const nx = cx + dx;
+                    const ny = cy + dy;
+                    if (nx > 0 && nx < ROWS - 1 && ny > 0 && ny < COLS - 1 && grid[nx][ny]) {
+                        grid[cx + dx / 2][cy + dy / 2] = false;
+                        carve(nx, ny);
+                    }
+                }
+            }
+
+            carve(1, 1);
+
+            // Establish Entry & Distant Exit
+            xpos = 1;
+            ypos = 1;
+            dir = 2;
+
+            // Find farthest reachable dead-end for exit
+            exitx = ROWS - 2;
+            exity = COLS - 2;
+            while (grid[exitx][exity] && exitx > 1) {
+                exitx--;
+                if (grid[exitx][exity]) exity--;
+            }
+            grid[exitx][exity] = false;
+        }
+
+        function loadClassicMaze() {
+            grid = Array.from({ length: ROWS }, () => Array(COLS).fill(true));
+            for (let r = 0; r < ROWS; r++) {
+                for (let c = 0; c < COLS; c++) {
+                    const byteVal = classicBitMap[r][Math.floor(c / 8)] || 0;
+                    grid[r][c] = ((byteVal & (128 >>> (c % 8))) > 0);
+                }
+            }
+            xpos = 1;
+            ypos = 1;
+            exitx = 24;
+            exity = 57;
+            dir = 2;
+        }
+
+        function spawnClippy() {
+            if (clippyMode === "peaceful") {
+                clippyX = -999;
+                clippyY = -999;
+                return;
+            }
+
+            // Find a corridor tile at least 15 steps away from player
+            let attempts = 0;
+            while (attempts++ < 300) {
+                const rx = Math.floor(Math.random() * (ROWS - 2)) + 1;
+                const ry = Math.floor(Math.random() * (COLS - 2)) + 1;
+                const dist = Math.abs(rx - xpos) + Math.abs(ry - ypos);
+                if (!grid[rx][ry] && dist > 14) {
+                    clippyX = rx;
+                    clippyY = ry;
+                    break;
+                }
+            }
+        }
+
+        function getGrid(x, y) {
+            if (x < 0 || x >= ROWS || y < 0 || y >= COLS) return true;
+            return grid[x][y];
+        }
+
+        // --- 3D VIEWPORT RENDERING ENGINE ---
+        let view = [];
+        let aspect = [];
+
+        function renderSlice(col, len, data) {
+            for (let i = 0; i < 14; ++i) {
+                view[i] = view[i].slice(0, Math.max(0, col)) + data[i] + view[i].substr(col + len, 27 - col - len);
+            }
+        }
+
+        // Render Clippy ASCII Art Inside Viewport Corridor
+        function renderClippyInView(dist) {
+            if (dist === 1) {
+                // In your face (Distance 1)
+                renderSlice(9, 9, [
+                    "         ",
+                    "   .-.   ",
+                    "  / 0 \\_ ",
+                    "  |  | \\ ",
+                    "  | () | ",
+                    "   \\__/  ",
+                    " [HELP?] ",
+                    "         ",
+                    "         ",
+                    "         ",
+                    "         ",
+                    "         ",
+                    "         ",
+                    "         "
+                ]);
+            } else if (dist === 2) {
+                // Mid distance (Distance 2)
+                renderSlice(11, 5, [
+                    "     ",
+                    "     ",
+                    "     ",
+                    " .-. ",
+                    " /o\\ ",
+                    " |()|",
+                    " \\__/ ",
+                    "     ",
+                    "     ",
+                    "     ",
+                    "     ",
+                    "     ",
+                    "     ",
+                    "     "
+                ]);
+            } else if (dist === 3) {
+                // Far depth (Distance 3)
+                renderSlice(12, 3, [
+                    "   ",
+                    "   ",
+                    "   ",
+                    "   ",
+                    "   ",
+                    ".-.",
+                    "|0|",
+                    "\\_/",
+                    "   ",
+                    "   ",
+                    "   ",
+                    "   ",
+                    "   ",
+                    "   "
+                ]);
+            }
+        }
+
+        function draw() {
+            if (gameOver) return;
+            mapon = false;
+            let atexit = false;
+
+            // Fill 'aspect' array with visible wall checks along viewing frustum
+            switch (dir) {
+                case 0: // North (-x)
+                    aspect = [
+                        getGrid(xpos, ypos - 1), getGrid(xpos, ypos + 1),
+                        getGrid(xpos - 1, ypos - 1), getGrid(xpos - 1, ypos), getGrid(xpos - 1, ypos + 1),
+                        getGrid(xpos - 2, ypos - 1), getGrid(xpos - 2, ypos), getGrid(xpos - 2, ypos + 1),
+                        getGrid(xpos - 3, ypos - 1), getGrid(xpos - 3, ypos), getGrid(xpos - 3, ypos + 1),
+                        getGrid(xpos - 4, ypos)
+                    ];
+                    atexit = (xpos === exitx + 1 && ypos === exity);
+                    break;
+                case 1: // East (+y)
+                    aspect = [
+                        getGrid(xpos - 1, ypos), getGrid(xpos + 1, ypos),
+                        getGrid(xpos - 1, ypos + 1), getGrid(xpos, ypos + 1), getGrid(xpos + 1, ypos + 1),
+                        getGrid(xpos - 1, ypos + 2), getGrid(xpos, ypos + 2), getGrid(xpos + 1, ypos + 2),
+                        getGrid(xpos - 1, ypos + 3), getGrid(xpos, ypos + 3), getGrid(xpos + 1, ypos + 3),
+                        getGrid(xpos, ypos + 4)
+                    ];
+                    atexit = (xpos === exitx && ypos === exity - 1);
+                    break;
+                case 2: // South (+x)
+                    aspect = [
+                        getGrid(xpos, ypos + 1), getGrid(xpos, ypos - 1),
+                        getGrid(xpos + 1, ypos + 1), getGrid(xpos + 1, ypos), getGrid(xpos + 1, ypos - 1),
+                        getGrid(xpos + 2, ypos + 1), getGrid(xpos + 2, ypos), getGrid(xpos + 2, ypos - 1),
+                        getGrid(xpos + 3, ypos + 1), getGrid(xpos + 3, ypos), getGrid(xpos + 3, ypos - 1),
+                        getGrid(xpos + 4, ypos)
+                    ];
+                    atexit = (xpos === exitx - 1 && ypos === exity);
+                    break;
+                case 3: // West (-y)
+                    aspect = [
+                        getGrid(xpos + 1, ypos), getGrid(xpos - 1, ypos),
+                        getGrid(xpos + 1, ypos - 1), getGrid(xpos, ypos - 1), getGrid(xpos - 1, ypos - 1),
+                        getGrid(xpos + 1, ypos - 2), getGrid(xpos, ypos - 2), getGrid(xpos - 1, ypos - 2),
+                        getGrid(xpos + 1, ypos - 3), getGrid(xpos, ypos - 3), getGrid(xpos - 1, ypos - 3),
+                        getGrid(xpos, ypos - 4)
+                    ];
+                    atexit = (xpos === exitx && ypos === exity + 1);
+                    break;
+            }
+
+            // Base Wireframe Perspective
+            view = [
+                "\\                         /",
+                "  \\                     /  ",
+                "    \\                 /    ",
+                "      \\             /      ",
+                "        \\         /        ",
+                "          \\     /          ",
+                "            \\ /            ",
+                "            / \\            ",
+                "          /     \\          ",
+                "        /         \\        ",
+                "      /             \\      ",
+                "    /                 \\    ",
+                "  /                     \\  ",
+                "/                         \\"
+            ];
+
+            // Render Walls
+            if (!aspect[0]) renderSlice(0, 3, ["   ", "==\\", "..|", "..|", "..|", "..|", "..|", "..|", "..|", "..|", "..|", "..|", "==/", "   "]);
+            if (!aspect[1]) renderSlice(24, 3, ["   ", "/==", "|..", "|..", "|..", "|..", "|..", "|..", "|..", "|..", "|..", "|..", "\\==", "   "]);
+            if (!aspect[2]) renderSlice(2, 5, ["     ", "\\    ", "|    ", "|===\\", "|...|", "|...|", "|...|", "|...|", "|...|", "|...|", "|===/", "|    ", "/    ", "     "]);
+            if (!aspect[4]) renderSlice(20, 5, ["     ", "    /", "    |", "/===|", "|...|", "|...|", "|...|", "|...|", "|...|", "|...|", "\\===|", "    |", "    \\", "     "]);
+
+            if (aspect[3]) {
+                renderSlice(2, 23, [
+                    "                       ",
+                    "=======================",
+                    ".......................",
+                    ".......................",
+                    ".......................",
+                    ".......................",
+                    ".......................",
+                    ".......................",
+                    ".......................",
+                    ".......................",
+                    ".......................",
+                    ".......................",
+                    "=======================",
+                    "                       "
+                ]);
+            } else {
+                if (!aspect[5]) renderSlice(6, 3, ["   ", "   ", "   ", "\\  ", "|=\\", "|.|", "|.|", "|.|", "|.|", "|=/", "/  ", "   ", "   ", "   "]);
+                if (!aspect[7]) renderSlice(18, 3, ["   ", "   ", "   ", "  /", "/=|", "|.|", "|.|", "|.|", "|.|", "\\=|", "  \\", "   ", "   ", "   "]);
+
+                if (aspect[6]) {
+                    if (atexit) {
+                        renderSlice(6, 15, [
+                            "               ", "               ", "               ",
+                            "===============", ".             .", ". *********** .",
+                            ". THE WAY OUT .", ". *********** .", ".             .",
+                            ".             .", "===============", "               ",
+                            "               ", "               "
+                        ]);
+                    } else {
+                        renderSlice(6, 15, [
+                            "               ", "               ", "               ",
+                            "===============", "...............", "...............",
+                            "...............", "...............", "...............",
+                            "...............", "===============", "               ",
+                            "               ", "               "
+                        ]);
+                    }
+                } else {
+                    if (!aspect[8]) renderSlice(8, 3, ["   ", "   ", "   ", "   ", "\\  ", "|=\\", "|.|", "|.|", "|=/", "/  ", "   ", "   ", "   ", "   "]);
+                    if (!aspect[10]) renderSlice(16, 3, ["   ", "   ", "   ", "   ", "  /", "/=|", "|.|", "|.|", "\\=|", "  \\", "   ", "   ", "   ", "   "]);
+
+                    if (aspect[9]) {
+                        renderSlice(8, 11, [
+                            "           ", "           ", "           ", "           ",
+                            "===========", "...........", "...........", "...........",
+                            "...........", "===========", "           ", "           ",
+                            "           ", "           "
+                        ]);
+                    } else if (aspect[11]) {
+                        renderSlice(10, 7, [
+                            "       ", "       ", "       ", "       ", "       ",
+                            "=======", ".......", ".......", "=======", "       ",
+                            "       ", "       ", "       ", "       "
+                        ]);
+                    }
+                }
+            }
+
+            // Check if Clippy is in direct line of sight ahead
+            if (clippyMode !== "peaceful") {
+                const forwardVectors = [ [-1, 0], [0, 1], [1, 0], [0, -1] ];
+                const [fx, fy] = forwardVectors[dir];
+                for (let dist = 1; dist <= 3; dist++) {
+                    const cx = xpos + fx * dist;
+                    const cy = ypos + fy * dist;
+                    if (getGrid(cx, cy)) break; // Blocked by wall
+                    if (cx === clippyX && cy === clippyY) {
+                        renderClippyInView(dist);
+                        break;
+                    }
+                }
+            }
+
+            // Output to Pre Element
+            let outStr = "";
+            for (let r = 0; r < 14; ++r) {
+                outStr += "  " + view[r] + "  \n";
+            }
+            viewport.textContent = outStr;
+
+            // Update Status Readout
+            updateTelemetry();
+        }
+
+        function updateTelemetry() {
+            const dist = Math.floor(Math.sqrt((xpos - exitx) ** 2 + (ypos - exity) ** 2));
+            let dirName = "";
+            if (xpos > exitx) dirName += "north";
+            if (xpos < exitx) dirName += "south";
+            if (ypos > exity) dirName += "west";
+            if (ypos < exity) dirName += "east";
+
+            let clippyAlert = "";
+            if (clippyMode !== "peaceful") {
+                const cDist = Math.floor(Math.sqrt((xpos - clippyX) ** 2 + (ypos - clippyY) ** 2));
+                if (cDist <= 3) {
+                    clippyAlert = ` | ⚠️ 📎 CLIPPY IS BREACHING! (${cDist}m)`;
+                } else if (cDist <= 7) {
+                    clippyAlert = ` | 📎 Clippy nearby (${cDist}m)`;
+                }
+            }
+
+            readout.textContent = `Facing ${["North", "East", "South", "West"][dir]}, exit lies ${dist} steps to ${dirName || "here!"} | Steps: ${steps}${clippyAlert}`;
+            levelBadge.textContent = isProcedural ? `Sector ${currentLevel}` : "Classic 2000";
+        }
+
+        // --- CLIPPY ROAMING & CHASE AI ---
+        function stepClippy() {
+            if (clippyMode === "peaceful" || gameOver) return;
+
+            const moves = [ [-1, 0], [1, 0], [0, -1], [0, 1] ];
+            let validMoves = [];
+
+            for (const [dx, dy] of moves) {
+                const nx = clippyX + dx;
+                const ny = clippyY + dy;
+                if (!getGrid(nx, ny)) {
+                    validMoves.push({ x: nx, y: ny });
+                }
+            }
+
+            if (validMoves.length === 0) return;
+
+            if (clippyMode === "hunter") {
+                // Pick move that minimizes Manhattan distance to player
+                validMoves.sort((a, b) => {
+                    const da = Math.abs(a.x - xpos) + Math.abs(a.y - ypos);
+                    const db = Math.abs(b.x - xpos) + Math.abs(b.y - ypos);
+                    return da - db;
+                });
+                clippyX = validMoves[0].x;
+                clippyY = validMoves[0].y;
+            } else {
+                // Random patrol with slight bias toward player
+                if (Math.random() < 0.45) {
+                    validMoves.sort((a, b) => (Math.abs(a.x - xpos) + Math.abs(a.y - ypos)) - (Math.abs(b.x - xpos) + Math.abs(b.y - ypos)));
+                } else {
+                    validMoves.sort(() => Math.random() - 0.5);
+                }
+                clippyX = validMoves[0].x;
+                clippyY = validMoves[0].y;
+            }
+
+            // Check if Clippy captured the player
+            if (clippyX === xpos && clippyY === ypos) {
+                triggerClippyDeath();
+                return;
+            }
+
+            if (!mapon) draw();
+        }
+
+        async function triggerClippyDeath() {
+            gameOver = true;
+            playSfx(90, 'sawtooth', 0.5, 0.3);
+            setTimeout(() => playSfx(60, 'sawtooth', 0.8, 0.3), 300);
+
+            await alertModal(
+                "📎 MICROSOFT SYSTEM CRASH:\n\n" +
+                "\"It looks like you were trying to escape the labyrinth!\n" +
+                "Would you like help being terminated?\"\n\n" +
+                "Clippy has successfully optimized your memory space to 0 KB.\n" +
+                "Kernel halted.",
+                { label: "Critical Exception", icon: "error", width: 420 }
+            );
+
+            startLevel(currentLevel, isProcedural);
+        }
+
+        // --- PLAYER CONTROLS ---
+        function turn(d) {
+            if (gameOver) return;
+            dir = (dir + d + 4) % 4;
+            playSfx(420, 'sine', 0.04, 0.05);
+            draw();
+        }
+
+        function move() {
+            if (gameOver) return;
+            if (!aspect[3]) { // No wall in front
+                switch (dir) {
+                    case 0: xpos--; break;
+                    case 1: ypos++; break;
+                    case 2: xpos++; break;
+                    case 3: ypos--; break;
+                }
+                steps++;
+                playSfx(180, 'triangle', 0.05, 0.06);
+
+                // Check collision with Clippy
+                if (clippyMode !== "peaceful" && xpos === clippyX && ypos === clippyY) {
+                    triggerClippyDeath();
+                    return;
+                }
+
+                draw();
+
+                // Check Victory
+                if (xpos === exitx && ypos === exity) {
+                    triggerVictory();
+                }
+            } else {
+                playSfx(110, 'sawtooth', 0.08, 0.1); // Wall bump
+            }
+        }
+
+        async function triggerVictory() {
+            gameOver = true;
+            playSfx(587, 'triangle', 0.2, 0.15);
+            setTimeout(() => playSfx(880, 'triangle', 0.4, 0.2), 200);
+
+            await alertModal(
+                `SECTOR CONTAINED!\n\nYou breached the exit in ${steps} steps.\n` +
+                `System integrity verified.\n\nAdvancing to Sector ${currentLevel + 1}...`,
+                { label: "Victory", icon: "success" }
+            );
+
+            currentLevel++;
+            startLevel(currentLevel, true);
+        }
+
+        // Radar Minimap Overlay
+        function toggleRadarMap() {
+            if (gameOver) return;
+            if (mapon) {
+                draw();
+            } else {
+                let mapStr = "";
+                const rMin = Math.max(0, xpos - 8);
+                const rMax = Math.min(ROWS, xpos + 9);
+                const cMin = Math.max(0, ypos - 14);
+                const cMax = Math.min(COLS, ypos + 15);
+
+                for (let r = rMin; r < rMax; ++r) {
+                    for (let c = cMin; c < cMax; ++c) {
+                        if (r === xpos && c === ypos) {
+                            mapStr += ["▲", "►", "▼", "◄"][dir];
+                        } else if (r === clippyX && c === clippyY && clippyMode !== "peaceful") {
+                            mapStr += "📎";
+                        } else if (r === exitx && c === exity) {
+                            mapStr += "🚪";
+                        } else if (getGrid(r, c)) {
+                            mapStr += "█";
+                        } else {
+                            mapStr += " ";
+                        }
+                    }
+                    mapStr += "\n";
+                }
+
+                viewport.textContent = mapStr;
+                mapon = true;
+                playSfx(620, 'square', 0.05, 0.06);
+            }
+        }
+
+        // --- LEVEL CONTROLLER ---
+        function startLevel(lvl = 1, procedural = false) {
+            gameOver = false;
+            currentLevel = lvl;
+            isProcedural = procedural;
+            steps = 0;
+
+            if (procedural) {
+                generateProceduralMaze();
+            } else {
+                loadClassicMaze();
+            }
+
+            spawnClippy();
+
+            clearInterval(clippyTimer);
+            const clippySpeed = (clippyMode === "hunter") ? 550 : 850;
+            clippyTimer = setInterval(stepClippy, clippySpeed);
+
+            draw();
+        }
+
+        // --- MENUBAR CONTROLLER ---
+        const menuItems = document.querySelectorAll(".menu-item");
+        menuItems.forEach((item) => {
+            item.addEventListener("click", (e) => {
+                e.stopPropagation();
+                const dd = item.querySelector(".menu-dropdown");
+                const wasShown = dd.classList.contains("show");
+                document.querySelectorAll(".menu-dropdown").forEach((d) => d.classList.remove("show"));
+                menuItems.forEach((m) => m.classList.remove("active"));
+                if (!wasShown) {
+                    dd.classList.add("show");
+                    item.classList.add("active");
+                }
+            });
+        });
+
+        document.addEventListener("click", () => {
+            document.querySelectorAll(".menu-dropdown").forEach((d) => d.classList.remove("show"));
+            menuItems.forEach((m) => m.classList.remove("active"));
+        });
+
+        // Game Menu Actions
+        document.getElementById("opt-new-procedural").onclick = () => startLevel(currentLevel + 1, true);
+        document.getElementById("opt-restart-level").onclick = () => startLevel(currentLevel, isProcedural);
+        document.getElementById("opt-classic-level").onclick = () => startLevel(1, false);
+        document.getElementById("opt-cheat-map").onclick = toggleRadarMap;
+        document.getElementById("opt-exit").onclick = () => {
+            if (window.frameElement) {
+                const dialog = window.frameElement.closest("ui-dialog");
+                if (dialog && typeof dialog.close === "function") return dialog.close();
+            }
+            window.location.href = "about:blank";
+        };
+
+        // Enemy Difficulty Toggles
+        const diffOptions = [
+            { id: "opt-diff-peaceful", mode: "peaceful", label: "Peaceful (Clippy Disabled)" },
+            { id: "opt-diff-normal", mode: "normal", label: "Roaming Patrol" },
+            { id: "opt-diff-hunter", mode: "hunter", label: "Relentless Hunter (Fast)" }
+        ];
+
+        diffOptions.forEach((opt) => {
+            document.getElementById(opt.id).onclick = () => {
+                clippyMode = opt.mode;
+                diffOptions.forEach((o) => {
+                    document.getElementById(o.id).textContent = o.label + (o.mode === clippyMode ? " [✓]" : "");
+                });
+                spawnClippy();
+                clearInterval(clippyTimer);
+                if (clippyMode !== "peaceful") {
+                    clippyTimer = setInterval(stepClippy, clippyMode === "hunter" ? 550 : 850);
+                }
+                draw();
+            };
+        });
+
+        // Themes Engine
+        const themes = [
+            { id: "theme-w93", cls: "theme-w93", name: "W93 Magenta Gradient" },
+            { id: "theme-matrix", cls: "theme-matrix", name: "Matrix Green Phosphor" },
+            { id: "theme-amber", cls: "theme-amber", name: "Amber CRT 1981" },
+            { id: "theme-cga", cls: "theme-cga", name: "CGA Cyberpunk Cyan" },
+            { id: "theme-bsod", cls: "theme-bsod", name: "BSOD Cobalt Blue" },
+            { id: "theme-classic", cls: "theme-classic", name: "Plain White ASCII" }
+        ];
+
+        themes.forEach((t) => {
+            document.getElementById(t.id).onclick = () => {
+                themes.forEach((other) => {
+                    mazeContainer.classList.remove(other.cls);
+                    document.getElementById(other.id).textContent = other.name + (other.id === t.id ? " [✓]" : "");
+                });
+                mazeContainer.classList.add(t.cls);
+                playSfx(550, 'sine', 0.05, 0.05);
+            };
+        });
+
+        let scanlinesOn = true;
+        document.getElementById("opt-scanlines").onclick = (e) => {
+            scanlinesOn = !scanlinesOn;
+            mazeContainer.classList.toggle("scanlines", scanlinesOn);
+            e.target.textContent = `CRT Scanlines [${scanlinesOn ? '✓' : ' '}]`;
+        };
+
+        // Parody Actions
+        document.getElementById("opt-consult-clippy").onclick = async () => {
+            await alertModal(
+                "📎 CLIPPY CORRIDOR ADVISOR:\n\n" +
+                "\"It looks like you're stuck in a dark 1980s maze.\n\n" +
+                "Would you like me to:\n" +
+                "• Point you toward a dead end?\n" +
+                "• Randomize your keyboard layout?\n" +
+                "• Eat 450 MB of RAM while you ponder your next turn?\"",
+                { label: "Clippy Telemetry", icon: "info" }
+            );
+        };
+
+        document.getElementById("opt-defrag").onclick = async () => {
+            playSfx(220, 'sawtooth', 0.3, 0.2);
+            await alertModal(
+                "DEFRAG.EXE LABYRINTH REPORT:\n\n" +
+                "Allocating contiguous ASCII blocks...\n" +
+                "Fragmented walls moved to memory cluster 0x00FF.\n" +
+                "Maze optimization: 99.4% unnavigable.",
+                { label: "Disk Defragmenter", icon: "security" }
+            );
+        };
+
+        document.getElementById("opt-bsod").onclick = async () => {
+            playSfx(90, 'sawtooth', 0.5, 0.3);
+            mazeContainer.className = "theme-bsod";
+            await alertModal(
+                "A fatal exception 0E has occurred at 0028:C0011E36 in VXD VMM(01) + 00010E36.\n\n" +
+                "Press any key to terminate your current maze run.",
+                { label: "Windows 93.11 BSOD", icon: "error" }
+            );
+            mazeContainer.className = "scanlines theme-w93";
+        };
+
+        document.getElementById("opt-cookies").onclick = async () => {
+            await alertModal(
+                "🍪 GDPR LABYRINTH CONSENT:\n\n" +
+                "We use essential cookies to track your coordinates, your step counter, and how many times you turn in circles.",
+                { label: "Cookie Policy", icon: "info" }
+            );
+        };
+
+        // Help Actions
+        document.getElementById("opt-rules").onclick = async () => {
+            await alertModal(
+                "HOW TO EXPLORE THE LABYRINTH:\n\n" +
+                "• [▲] or [Up Arrow]: Move forward.\n" +
+                "• [◄] / [►] or [Left/Right]: Turn 90°.\n" +
+                "• [Space]: Toggle Radar Minimap.\n" +
+                "• [F2]: Generate a fresh procedural maze.\n\n" +
+                "Reach the marked sector exit (🚪) to advance.\n" +
+                "Beware of Clippy (📎) roaming the dark halls!",
+                { label: "Labyrinth Field Guide", icon: "help", width: 420 }
+            );
+        };
+
+        document.getElementById("opt-secrets").onclick = async () => {
+            await alertModal(
+                "CLASSIFIED MAZE TELEMETRY:\n\n" +
+                "• Ancient arcade navigators whisper that inputting the sacred sequence (↑ ↑ ↓ ↓ ← → ← → B A) will warp space-time directly to the exit portal.\n" +
+                "• Clippy can be switched to 'Peaceful' mode in the Clippy menu if you prefer zen exploration.",
+                { label: "Secret Protocols", icon: "info" }
+            );
+        };
+
+        document.getElementById("opt-about").onclick = async () => {
+            await alertModal(
+                "ASCII Maze 93 — Version 2.04\nWindows 93.11 / Sys42 Labyrinth Suite\n\n" +
+                "Original 3D perspective wireframe by J.D. Lamb (Webford / Star-Dot).\n" +
+                "Adapted by Jankenpopp for Windows 93.11.\n" +
+                "Enhanced with procedural DFS generation & Clippy AI by enderandrew.",
+                { label: "About ASCII Maze 93", icon: "info" }
+            );
+        };
+
+        // --- KEYBOARD & KONAMI CODE ENGINE ---
+        const KONAMI = [
+            "arrowup", "arrowup",
+            "arrowdown", "arrowdown",
+            "arrowleft", "arrowright",
+            "arrowleft", "arrowright",
+            "b", "a"
+        ];
+        let konamiIdx = 0;
+
+        function triggerKonamiCheat() {
+            const audioPaths = [
+                "/c/users/windows93/interface/sounds/KONAMI.ogg",
+                "/c/sys/sounds/KONAMI.ogg"
+            ];
+            const audio = new Audio(audioPaths[0]);
+            audio.play().catch(() => {
+                const fallback = new Audio(audioPaths[1]);
+                fallback.play().catch(() => {});
+            });
+
+            // Warp directly next to exit
+            const [dx, dy] = [ [-1, 0], [1, 0], [0, -1], [0, 1] ].find(([x, y]) => !getGrid(exitx + x, exity + y)) || [0, 0];
+            xpos = exitx + dx;
+            ypos = exity + dy;
+
+            playSfx(987, 'triangle', 0.4, 0.2);
+            draw();
+
+            alertModal(
+                "🚀 QUANTUM WARP INITIALIZED:\n\n" +
+                "You entered the Konami code!\n" +
+                "Dimensional coordinates bypassed. You are now standing right next to the exit portal.",
+                { label: "KONAMI CHEAT ACTIVATED", icon: "trophy" }
+            );
+        }
+
+        document.addEventListener("keydown", (e) => {
+            const k = e.key.toLowerCase();
+            if (k === KONAMI[konamiIdx]) {
+                konamiIdx++;
+                if (konamiIdx === KONAMI.length) {
+                    konamiIdx = 0;
+                    triggerKonamiCheat();
+                }
+            } else {
+                konamiIdx = (k === "arrowup") ? 1 : 0;
+            }
+
+            if (e.key === "F2" || e.key === "f2") {
+                e.preventDefault();
+                startLevel(currentLevel + 1, true);
+            }
+        });
+
+        document.addEventListener("keyup", (event) => {
+            switch (event.keyCode) {
+                case 37: // Left
+                    turn(-1);
+                    break;
+                case 38: // Up
+                    move();
+                    break;
+                case 39: // Right
+                    turn(1);
+                    break;
+                case 32: // Space
+                    toggleRadarMap();
+                    break;
+            }
+        });
+
+        // Launch Game
+        startLevel(1, false);
+    </script>
+</body>
+</html>

@@ -1,0 +1,356 @@
+<!doctype html>
+<!--
+  DEFRAG - a snake, by @jankenpopp
+  © 2014 WTFPL – Do What the Fuck You Want to Public License.
+-->
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Defrag</title>
+
+<link rel="stylesheet" href="/style.css" />
+<script src="/42/core.js"></script>
+
+<style>
+  html,
+  body {
+    margin: 0;
+    overflow: hidden;
+  }
+
+  main {
+    position: relative;
+  }
+
+  #screen {
+    position: relative;
+    background-color: #fff;
+    padding: 1px;
+    padding-right: 0;
+    padding-bottom: 0;
+    line-height: 0;
+  }
+
+  #canvas {
+    image-rendering: pixelated;
+    touch-action: none;
+  }
+
+  #footer {
+    padding: 4px 8px 6px;
+  }
+
+  #infos,
+  #pourcentage,
+  #details {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  #details {
+    font-size: 11px;
+    opacity: 0.85;
+  }
+
+  #details[hidden] {
+    display: none;
+  }
+
+  .row {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    margin: 3px 0 4px;
+  }
+
+  progress {
+    flex: 1 1 auto;
+    inline-size: auto;
+    min-inline-size: 0;
+  }
+
+  #boutons {
+    display: flex;
+    gap: 4px;
+    flex: 0 0 auto;
+  }
+
+  #boutons button {
+    min-inline-size: 9ch;
+  }
+
+  #pause {
+    display: none;
+  }
+
+  /* overlays drawn over the disk map */
+  .overlay {
+    position: absolute;
+    inset: 1px 0 0 1px;
+    inline-size: 640px;
+    block-size: 400px;
+    z-index: 5;
+  }
+
+  #bsod {
+    background: #0000aa;
+    color: #fff;
+    font: 14px/1.35 "Courier New", monospace;
+    display: grid;
+    place-content: center;
+    padding: 20px 36px;
+    box-sizing: border-box;
+    white-space: pre-wrap;
+    cursor: default;
+    line-height: 1.35;
+  }
+
+  #bsod .title {
+    background: #aaa;
+    color: #0000aa;
+    padding: 0 6px;
+    justify-self: center;
+    margin-bottom: 14px;
+  }
+
+  #bsod .blink {
+    animation: blink 1s steps(1) infinite;
+  }
+
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
+
+  #banner {
+    position: absolute;
+    left: 50%;
+    top: 46%;
+    transform: translate(-50%, -50%);
+    background: #fff;
+    color: #000;
+    border: 2px solid #000;
+    box-shadow: 3px 3px 0 #000;
+    padding: 8px 14px;
+    font-weight: bold;
+    z-index: 6;
+    white-space: nowrap;
+    line-height: 1.2;
+  }
+
+  #banner.flash {
+    animation: flash 0.3s steps(1) infinite;
+  }
+
+  @keyframes flash {
+    50% {
+      background: #000;
+      color: #fff;
+    }
+  }
+
+  #toast {
+    position: absolute;
+    right: 8px;
+    top: 8px;
+    z-index: 7;
+    background: #ffffe1;
+    color: #000;
+    border: 1px solid #000;
+    box-shadow: 2px 2px 0 rgb(0 0 0 / 0.4);
+    padding: 6px 10px;
+    font-size: 12px;
+    line-height: 1.3;
+    max-inline-size: 280px;
+    animation: toast-in 0.25s ease-out;
+  }
+
+  @keyframes toast-in {
+    from {
+      transform: translateY(-20px);
+      opacity: 0;
+    }
+  }
+
+  /* dialogs */
+  .modal {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: grid;
+    place-items: center;
+    background: rgb(0 0 0 / 0.2);
+  }
+
+  .dialog {
+    background: #c0c0c0;
+    color: #000;
+    border: 2px outset #fff;
+    box-shadow: 2px 2px 0 #000;
+    min-inline-size: 300px;
+    max-inline-size: 94vw;
+    max-block-size: 94vh;
+    display: flex;
+    flex-direction: column;
+    font: 12px Tahoma, Arial, sans-serif;
+    line-height: 1.35;
+  }
+
+  .dialog header {
+    background: linear-gradient(90deg, #000080, #1084d0);
+    color: #fff;
+    font-weight: bold;
+    padding: 3px 6px;
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .dialog header .x {
+    cursor: default;
+  }
+
+  .dialog .body {
+    padding: 10px;
+    overflow: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .dialog footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+    padding: 0 10px 10px;
+  }
+
+  .dialog footer button {
+    min-inline-size: 75px;
+  }
+
+  .drives {
+    background: #fff;
+    border: 2px inset #fff;
+    min-block-size: 110px;
+  }
+
+  .drives > div {
+    display: flex;
+    gap: 8px;
+    padding: 3px 6px;
+    cursor: default;
+    align-items: center;
+  }
+
+  .drives > div.sel {
+    background: #000080;
+    color: #fff;
+  }
+
+  .drives small {
+    margin-left: auto;
+    opacity: 0.8;
+  }
+
+  .legend {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 6px 10px;
+    align-items: center;
+  }
+
+  .legend canvas {
+    border: 1px solid #808080;
+    image-rendering: pixelated;
+  }
+
+  table.scores {
+    border-collapse: collapse;
+    background: #fff;
+    min-inline-size: 420px;
+  }
+
+  table.scores th,
+  table.scores td {
+    border: 1px solid #c0c0c0;
+    padding: 2px 6px;
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  table.scores th {
+    background: #e0e0e0;
+  }
+
+  .achievements > div {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    padding: 3px 0;
+  }
+
+  .achievements > div.locked {
+    opacity: 0.45;
+  }
+
+  .achievements b {
+    display: block;
+  }
+
+  /* on-screen arrows for touch screens */
+  #pad {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    z-index: 4;
+    display: none;
+    grid-template-columns: repeat(3, 44px);
+    grid-template-rows: repeat(3, 44px);
+    gap: 2px;
+    opacity: 0.75;
+  }
+
+  #pad button {
+    padding: 0;
+    font-size: 18px;
+  }
+
+  @media (pointer: coarse) {
+    #pad {
+      display: grid;
+    }
+  }
+</style>
+
+<main>
+  <div id="screen" class="inset">
+    <canvas id="canvas" width="640" height="400"></canvas>
+    <div id="pad" aria-label="Arrow buttons">
+      <span></span><button data-dir="up" aria-label="Up">▲</button><span></span>
+      <button data-dir="left" aria-label="Left">◀</button><span></span><button data-dir="right" aria-label="Right">▶</button>
+      <span></span><button data-dir="down" aria-label="Down">▼</button><span></span>
+    </div>
+  </div>
+
+  <footer id="footer">
+    <div id="infos">Welcome to Defrag !</div>
+    <div class="row">
+      <progress value="0" max="1"></progress>
+      <div id="boutons">
+        <button id="start">Start</button>
+        <button id="pause">Pause</button>
+        <button id="stop" disabled>Stop</button>
+        <button id="detailsBtn">Hide Details</button>
+      </div>
+    </div>
+    <div id="pourcentage">
+      Click 'Start' & use 'Arrows' or 'WASD' to mess with the amount of fragmentation in your file system.
+    </div>
+    <div id="details"></div>
+  </footer>
+</main>
+
+<script type="module" src="./script.js"></script>

@@ -1,0 +1,2376 @@
+<!--
+	🎲 EmojiRPG (Complete Edition for Windows 93.11 / Sys42)
+-->
+<!DOCTYPE html>
+<html lang="en" class="twemoji inset">
+
+<head>
+	<meta http-equiv="content-type" content="text/html; charset=UTF-8">
+	<meta charset="UTF-8">
+	<title>EmojiRPG</title>
+
+	<script src="/42/core.js"></script>
+	<script src="/c/libs/jquery/4.0/jquery.min.js"></script>
+	<script src="./js/sfxr.js"></script>
+
+	<style>
+		@font-face {
+			font-family: twemoji;
+			src: url("./fonts/twemoji.ttf") format("truetype");
+		}
+
+		.twemoji { font-family: twemoji; }
+
+		html {
+			height: 100%;
+			width: 100%;
+			overflow: hidden;
+			user-select: none;
+			-webkit-user-select: none;
+		}
+
+		body {
+			color: #000;
+			margin: 0px;
+			padding: 0px;
+			width: 100%;
+			height: 100%;
+			overflow-y: scroll;
+			display: block;
+			text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.2);
+			background-image: url(/42/assets/img/grid.png);
+		}
+
+		body, span {
+			font-size: 30px;
+			line-height: 30px;
+		}
+
+		#game {
+			margin-left: auto;
+			margin-right: auto;
+			position: relative;
+			top: 0px;
+			width: 570px;
+			padding-bottom: 60px;
+			background: white;
+			padding-left: 50px;
+			padding-right: 50px;
+			padding-top: 30px;
+			box-shadow: 0px 0px 250px rgba(0, 0, 0, 0.15);
+			min-height: 100%;
+		}
+
+		#me { opacity: 0; display: none; }
+		#country { font-size: 30px; display: initial; text-align: center; }
+		.windows #country { display: inline-block !important; letter-spacing: -12px; }
+		.windows .item { letter-spacing: -2.5px; }
+		.stats { display: inline-block; }
+		.name { display: block; font-size: 40px; cursor: pointer; }
+		#items { display: block; min-height: 30px; padding-top: 5px; }
+		#event span { display: block; }
+		#monster { display: inline-block; }
+		#console { font-size: 35px; height: auto; margin: 0px; padding-bottom: 40px; text-align: left; }
+		#console i { font-size: 15px; }
+		#console span { font-size: 30px; }
+		.line { display: block; }
+		.line span { display: inline-block; }
+		.item { display: inline-block; cursor: pointer; }
+		.title { font-size: 20px; }
+		#draw { text-align: right; padding: 0px; margin: 0px; margin-top: 10px; }
+		#travel { min-height: 40px; padding: 0px; padding-top: 10px; display: block; margin: 0px; }
+		#travel span { opacity: 0; font-size: 40px; cursor: pointer; }
+		.monsterStats { font-size: 20px; }
+		#monsters { min-height: 47px; padding: 0px; padding-top: 25px; text-align: center; padding-bottom: 28px; }
+		#monsters div { display: inline-block; }
+		#monsters span { line-height: 40px; }
+		#XPP { display: none; cursor: pointer; }
+		#name { font-size: 40px; cursor: text; }
+		#east { float: right; }
+		#west { float: left; }
+		.adv { display: none; }
+		.object { cursor: pointer; }
+		.monsterFace { font-size: 40px; }
+		.mon { cursor: pointer; }
+		.countryItem { cursor: pointer; }
+		.event { display: none; }
+		.trans { opacity: 0.4; }
+		#country span { cursor: pointer; }
+		.noPointer { cursor: auto !important; }
+		#portrait { cursor: pointer; margin-left: -3px; }
+		#setup { display: none; }
+		#setup span { cursor: pointer; margin-right: 2.5px; }
+		#title { line-height: 30px; font-size: 40px; margin-bottom: -6px; }
+		#title span { font-size: 30px; cursor: pointer; }
+		#life, #force, #mana, #gold, #XP, .monsterStatsPower { font-family: auto; }
+		span.name { margin-right: 2.5px; margin-left: 2.5px; }
+		span.stats > span { margin-right: 7.5px; }
+		.toggleBlack > #game { background-color: #000; color: #fff; }
+		.toggleWhite { color: #000; }
+		.openMoji .toggleBlack { background-color: #222; }
+		#topRight { margin: 0px; padding: 10px; position: absolute; right: 0px; z-index: 1993; }
+		#topRight span { cursor: pointer; display: inline-block; margin-bottom: 6px; }
+		
+		.sidePanel {
+			position: absolute;
+			width: 100%;
+			height: 100%;
+			display: none;
+			background: rgba(255, 255, 255, 0.96);
+			z-index: 1000;
+			overflow-y: auto;
+		}
+
+		.toggleBlack .sidePanel {
+			background: rgba(15, 15, 15, 0.96);
+			color: #fff;
+		}
+
+		.sidePanel .options {
+			margin-left: auto;
+			margin-right: auto;
+			position: relative;
+			top: 30px;
+			width: 570px;
+		}
+
+		#mapGrid span.currentRoom {
+			outline: 2px solid #00ffcc;
+			border-radius: 4px;
+			background: rgba(0, 255, 204, 0.2);
+		}
+
+		.questItem.completed {
+			opacity: 0.4;
+			text-decoration: line-through;
+		}
+
+		.questItem.current {
+			font-weight: bold;
+			color: #ff00ff;
+			text-shadow: 0 0 4px #ff00ff;
+		}
+
+		s { width: 10px; display: inline-block; }
+		i.credits { font-size: 20px; margin-left: 30px; }
+		i.credits s { width: 4px; }
+		#intro { text-align: center; font-size: 1400%; margin-top: 37vh; cursor: pointer; display: none; }
+		.twemoji #intro, .emojione #intro, .emojitwo #intro, .openMoji #intro, .noto #intro { display: block; }
+		.letterFix { letter-spacing: -0.175px; text-align: center; display: block; cursor: initial !important; }
+		.emojitwo .letterFix { letter-spacing: -8px; }
+		.joypixels .letterFix { letter-spacing: -5.24px; }
+		.openMoji .letterFix { letter-spacing: -9px; }
+		.noto .letterFix { letter-spacing: -8.09px; }
+		#achievParent { display: none; }
+		.blink { animation: blinker 0.2s ease-in-out 1; }
+		@keyframes blinker { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
+		body::-webkit-scrollbar { display: none; }
+		.rainbow {
+			min-height: 100%;
+			background: linear-gradient(rgba(255, 0, 0, 1) 0%, rgba(255, 154, 0, 1) 10%, rgba(208, 222, 33, 1) 20%, rgba(79, 220, 74, 1) 30%, rgba(63, 218, 216, 1) 40%, rgba(47, 201, 226, 1) 50%, rgba(28, 127, 238, 1) 60%, rgba(95, 21, 242, 1) 70%, rgba(186, 12, 248, 1) 80%, rgba(251, 7, 217, 1) 90%, rgba(255, 0, 0, 1) 100%) 0 0/100% 200%;
+			animation: rainbowAnimation 0.5s linear infinite;
+		}
+		@keyframes rainbowAnimation { to { background-position: 0 -200%; } }
+		@media (min-width: 671px) { #topRight { display: initial; } }
+		@media (max-width: 670px) { #topRight { display: none; } }
+	</style>
+</head>
+
+<body>
+	<div id="topRight">
+		<span id="toggleOptions" title="Settings" onclick="getAchievements();togglePanel('#options');sfxrPlay(aPickUp);">⚙️</span>
+		<br>
+		<span id="toggleMap" title="World Map" onclick="renderWorldMap();togglePanel('#mapPanel');sfxrPlay(aPickUp);">🗺️</span>
+		<br>
+		<span id="toggleQuest" title="Trading Log" onclick="togglePanel('#questPanel');sfxrPlay(aPickUp);">📜</span>
+		<br>
+		<span onclick="window.print()" title="Print" style="position:fixed;bottom:10px;right: 10px; cursor: pointer;">🖨</span>
+	</div>
+
+	<!-- Options Panel -->
+	<div id="options" class="sidePanel">
+		<div class="options">
+			<span>⚙️</span><span style="line-height: 30px;font-size: 40px;"> Options</span><br><br>
+			<label>GameData:</label><s></s>
+			<input type="button" value="❌Delete" onclick="localStorage.clear();location.reload();">
+			<s></s>
+			<input type="button" value="💾Download index_5.html" onclick="downloadCurrentFile();">
+			<div id="achievParent"><br><label>🏆🟰</label><span id="achiev"></span></div>
+		</div>
+	</div>
+
+	<!-- Mini-Map Panel -->
+	<div id="mapPanel" class="sidePanel">
+		<div class="options">
+			<span>🗺️</span><span style="line-height: 30px;font-size: 34px;"> World Cartography</span><br><br>
+			<div id="mapFloorTitle" style="font-size: 20px; font-weight: bold; margin-bottom: 8px;"></div>
+			<div id="mapGrid" style="letter-spacing: 2px; line-height: 38px; font-size: 26px; user-select: none;"></div>
+			<br>
+			<div style="font-size: 16px; opacity: 0.8; line-height: 22px;">
+				📍 = Your Location &nbsp;|&nbsp; 🚪 = Gateway / Portal
+			</div>
+		</div>
+	</div>
+
+	<!-- Quest Log Panel (With Spoiler Gate) -->
+	<div id="questPanel" class="sidePanel">
+		<div class="options">
+			<span>📜</span><span style="line-height: 30px;font-size: 34px;"> Barter Mysteries</span><br><br>
+			
+			<div id="questSpoilerShield" style="text-align: center; padding: 35px 20px; border: 2px dashed #ff00ff; cursor: pointer; border-radius: 8px; background: rgba(255, 0, 255, 0.08);" onclick="revealQuestChain();">
+				<span style="font-size: 42px;">⚠️</span><br>
+				<b style="font-size: 26px; color: #ff00ff;">HERE THERE BE SPOILERS</b><br><br>
+				<span style="font-size: 18px; opacity: 0.85;">Click to decrypt the Ancient Barter Secrets</span>
+			</div>
+
+			<div id="questChainList" style="display: none; font-size: 22px; line-height: 36px; text-align: left;"></div>
+		</div>
+	</div>
+
+	<div id="game">
+		<div id="title" onclick="setup();"><span>🎲</span>EmojiRPG<br></div>
+		<i class="credits"></i>
+		<div id="intro" onclick="setup();">😀</div>
+		<div id="setup"></div>
+
+		<div id="me">
+			<span class="name">
+				<span id="portrait" onclick="setup();">😁</span><span id="name" onclick="rename()" contenteditable="false"></span><s></s><span id="followers"></span>
+			</span>
+
+			<script type="module">
+				import { prompt } from "../../../../42/ui/layout/dialog.js"
+				var name;
+				async function rename() {
+					name = await prompt("Choose your name", localStorage['name'] || "Nameless");
+					if (!name) {
+						name = "Nameless";
+						if (audio) { sfxrPlay(aN); }
+					} else {
+						if (audio) { sfxrPlay(aSpendGold); }
+					}
+					localStorage['name'] = name;
+					$('#name').html(name.replace(/ /g, '<s></s>'));
+				}
+				if (localStorage['name'] === undefined) {
+					rename();
+				} else {
+					name = localStorage['name'];
+					$('#name').html(name.replace(/ /g, '<s></s>'));
+				}
+				window.rename = rename;
+			</script>
+
+			<span class="stats">
+				<span id="lifeP">❤️x<span id="life">3</span></span>
+				<span id="forceP">✊x<span id="force">3</span></span>
+				<span id="manaP">✨x<span id="mana">3</span></span>
+				<span style="display: none;" id="XPP">🎓x<span id="XP">0</span></span>
+				<span style="display: none;" id="goldP">💰x<span id="gold">0</span></span>
+			</span>
+
+			<span id="items"></span>
+
+			<span id="travel">
+				<span style="opacity: 0;" id="west">&ShortLeftArrow;</span>
+				<span style="opacity: 0;" id="east">&ShortRightArrow;</span>
+			</span>
+		</div>
+
+		<div id="country"></div>
+		<div id="monsters"></div>
+		<p id="console"></p>
+
+		<!-- Level Tile Layouts -->
+		<div id="countries" style="display:none;">
+			<div id="ext">
+				<div>🔷🔷🔷🔷🔷🔷🔷🔷🔷&#9728;&#65039;🔷🔷🔷🔷🔷🔷🔷🔷🔷<br>🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷<br>🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷<br>🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷<br>🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷<br>🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷<br>🌷🌷🌷🌷🌷🌷🌷🌷🌷<span class="countryItem" onclick="if(life<maxLife){life=maxLife; updateStats(); consoleMessage('🏠');sfxrPlay(aLevel);}else{sfxrPlay(aN)};">🏠</span>🌷🌷🌷🌷🌷🌷🌷🌷🌷<br><span class="adv">0</span></div>
+				<div>🔷🔷🔷🔷🔷🔷🔷🔷🔷&#9728;&#65039;🔷🔷🔷🔷🔷🔷🔷🔷🔷<br>🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷<br>🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷<br>🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷<br>🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷<br>🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷<br>🌷🌷🌷🌷🌷🌷🌷🌷🌷🌷🌷🌷🌷🌷🌷🌷🌷🌷🌷<br><span class="adv">1</span></div>
+				<div>🔷🔷🔷🔷🔷🔷🔷🔷🔷&#9728;&#65039;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;<br>🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷<br>🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷<br>🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷<br>🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷<br>🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷<br>🌷🌷🌷🌷🌷🌷🌷🌷🌷🌷🌷🌷🌷🌷🌷🌷🌷🌷🌷<br><span class="adv">1</span></div>
+				<div>&#9728;&#65039;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;🌿<br>🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🌿<br>🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🌿<br>🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🌿<br>🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🌿<br>🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🌿<br>🌷🌷🌷🌷🌷🌷🌷🌷🌷🌷🌷🌷🌷🌷🌷🌷🌷🌷🌿<br><span class="adv">1</span></div>
+				<div>🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿<br>🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿<br>🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿<br>🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿<br>🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿<br>🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿<br>🌿🌿🌿🌿🌿🌿🌿🌿🌿<span class="countryItem" onclick="mana=mana*2;life=life-1;updateStats();nextCountryCallbacks.push(function(){mana=mana/2;updateStats();});sfxrPlay(aItemUsed);">🍄</span>🌿🌿🌿🌿🌿🌿🌿🌿🌿<br><span class="adv">3</span></div>
+				<div>🌿🔷🔷🔷🔷🔷🔷🔷🔷&#9728;&#65039;🔷🔷🔷🔷🔷🔷🔷🔷🔷<br>🌿🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷<br>🌿🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷<br>🌿🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🏰🔷🔷🔷<br>🌿🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🌿🏠🌿🔷🔷<br>🌿🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🌿🏡🏠🏡🌿🔷<br>🌿🌱🌱🌿🌱🌱<span class="countryItem" onclick="if(isMonstersClicked()&&gold>0){gold=gold-1;updateStats();country=20;setCountry(country);sfxrPlay(aBus);}else{sfxrPlay(aN)}">🚌</span>🌱🌱🌿🌱🌱🏡🏡🏡🏡🏡🏡🏡<br><span class="adv">3</span></div>
+				<div>&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#9728;&#65039;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;<br>🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷<br>🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷<br>🔷🔷🔷🗼🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🏰🔷🔷🔷🔷<br>🔷🔷🔷🌿🔷🔷🔷🔷🔷🔷🔷🔷🔷🌿🏠🌿🔷🔷🔷<br>🔷🔷🌿🌿🌿🔷🔷🔷🔷🔷🔷🔷🌿🏡🏠🏡🌿🔷🔷<br>🌱🌿🌿🌿🌿🌿🌱🌱🚙🌱🌱🏡🏡🏡🏡🏡🏡🏡🌱<br><span class="adv">3</span></div>
+				<div>&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#9728;&#65039;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;<br>🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷<br>🔷🔷🔷🔷🔷🔷🔷🔷🔷🌳🔷🔷🔷🔷🔷🔷🔷🔷🔷<br>🔷🔷🏡🌳🔷🔷🔷🔷🏡🌳🌳🔷🔷🔷🔷🏡🌳🔷🔷<br>🔷🌳🌳🌳🌳🔷🔷🌳🌳🌳🏡🌳🔷🔷🌳🌳🌳🌳🔷<br>🐓🐓🐓🐓🐓🐓🐓🐓🐓🐓🐓🐓🐓🐓🐓🐓🐓🐓🐓<br>🌳🌳🌳🌳🌳🌳🌳🌳🌳🚕🌳🌳🌳🌳🌳🌳🌳🌳🌳<br><span class="adv">3</span></div>
+				<div>&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;🌿<br>🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🌿<br>🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🌿<br>🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🌿<br>🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🌿<br>🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🌿<br>🌷🌷🌷🌷🌷🌷🌷🌷🌷🌷🌷🌷🌷🌷🌷🌷🌷🌷🌿<br><span class="adv">3</span></div>
+				<div>🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿<br>🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿<br>🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿<br>🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿<br>🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿<br>🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿🌿<br>🌿🌿🌿🌿🌿🌿🌿🌿🌿<span onclick="mana=mana*2;life=life-1;updateStats();nextCountryCallbacks.push(function(){mana=mana/2;updateStats();});sfxrPlay(aItemUsed);">🍄</span>🌿🌿🌿🌿🌿🌿🌿🌿🌿<br><span class="adv">3</span></div>
+				<div>🌿🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑<br>🌿🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑<br>🌿🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑<br>🌿🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑<br>🌿🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑<br>🌿🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑<br>🌿🌾🌾🌾🌾🌾🌾🌾🌾🌾🌾🌾🌾🌾🌾🌾🌾🌾🌾<br><span class="adv">2</span></div>
+				<div>🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌕<br>🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑<br>🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑<br>🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑<br>🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑<br>🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑<br>🌾🌾🌾🌾🌾🌾🌾🌾🌾🌾🌾🌾🌾🌾🌾🌾🌾🌾🌾<br><span class="adv">2</span></div>
+				<div>🌑🌑🌑🌑🌑🌑🌑🌑🌑🌕🌑🌑🌑🌑🌑🌑🌑🌑🌑<br>🌑🌑🌑🌑🌑🌑🌑🌑🌑🌲🌑🌑🌑🌑🌑🌑🌑🌑🌑<br>🌑🌑🌑🌑🌑🌑🌑🌑🌲🌲🌲🌑🌑🌑🌑🌑🌑🌑🌑<br>🌑🌑🌑🌑🌑🌑🌑🌲🌲🌲🌲🌲🌑🌑🌑🌑🌑🌑🌑<br>🌑🌑🌑🌑🌑🌑🌲🌲🌲🌲🌲🌲🌲🌑🌑🌑🌑🌑🌑<br>🌑🌑🌑🌑🌑🌲🌲🌲🌲🌲🌲🌲🌲🌲🌑🌑🌑🌑🌑<br>🌾🌾🌾🌾🌲🌲🌲🌲🌲<span onclick="if(gotItem(getId('🔑'))&&isMonstersClicked()){drop('🗿');nL('🚪');floor=1;country=0;setCountry(country);sfxrPlay(aDoor);}else{sfxrPlay(aN);}">🚪</span>🌲🌲🌲🌲🌲🌾🌾🌾🌾<br><span class="adv">6</span></div>
+				<div>🌕🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑<br>🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑<br>🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑<br>🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑<br>🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑<br>🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑<br>🌾🌾🌾🌾🌾🌾🌾🌾🌾🌾🌾🌾🌾🌾🌾🌾🌾🌾🌾<br><span class="adv">2</span></div>
+				<div>🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🏢<br>🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🏢<br>🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🏢<br>🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🏢<br>🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🏢<br>🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🏢<br>🌾🌾🌾🌾🌾🌾🌾🌾🌾🌾🌾🌾🌾🌾🌾🌾🌾🌾🏢<br><span class="adv">2</span></div>
+				<div>🏢🏢🏢🏢🏢🏢🏢🏢🏢🏢🏢🏢🏢🏢🏢🏢🏢🏢🏢<br>🏢🌌🏢🌌🏢🌌🏢🌌🏢🌌🏢🌌🏢🌌🏢🌌🏢🌌🏢<br>🏢🏢🏢🏢🏢🏢🏢🏢🏢🏢🏢🏢🏢🏢🏢🏢🏢🏢🏢<br>🏢🌌🏢🌌🏢🌌🏢🌌🏢🌌🏢🌌🏢🌌🏢🌌🏢🌌🏢<br>🏢🏢🏢🏢🏢🏢🏢🏢🏢🏢🏢🏢🏢🏢🏢🏢🏢🏢🏢<br>🏢🌌🏢🌌🏢🌌🏢🌌🏢🌌🏢🌌🏢🌌🏢🌌🏢🌌🏢<br>🚓🚗🚕🚚🚙🚌🚛🚕🚐🚗🚎🚙🚑🚕🚒🚚🚙🚗🚛<br><span class="adv">3</span></div>
+				<div>&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x1F441;&#xFE0F;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;<br>🏢🏢🏢🏢🏢🏢🏢🏢🏢💰🏢🏢🏢🏢🏢🏢🏢🏢🏢<br>🏢🏢🏢🏢🏢🏢🏢🏢💰💰💰🏢🏢🏢🏢🏢🏢🏢🏢<br>🏢🏢🏢🏢🏢🏢🏢💰💰💰💰💰🏢🏢🏢🏢🏢🏢🏢<br>🏢🏢🏢🏢🏢🏢💰💰💰💰💰💰💰🏢🏢🏢🏢🏢🏢<br>🏢🏢🏢🏢🏢💰💰💰💰💰💰💰💰💰🏢🏢🏢🏢🏢<br>🚧🚧🚧🚧💰💰💰💰💰<span onclick="if(XP>=7){XP=XP-1;gold=gold+1;updateStats();sfxrPlay(aPickUp);}else{sfxrPlay(aN);}">🏦</span>💰💰💰💰💰🚧🚧🚧🚧<br><span class="adv">6</span></div>
+				<div>&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;🗼&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;<br>&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;🏭🏢🏭&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;<br>🌲&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;🏭🏢<span onclick="if(alignement=='bad'){if(mana>1){mana=mana-2;force=force+1;sfxrPlay(aAtomic);updateStats();}else{sfxrPlay(aN);}}if(alignement=='neutral'){sfxrPlay(aN);}if(alignement=='good'){if(life>0){life=life-1;gold=gold+parseInt(Math.random()*6+1);sfxrPlay(aAtomic);updateStats();}else{sfxrPlay(aN);}}">☢️</span>🏢🏭&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;🌲<br>🏢🌲&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;🏭🏢🏭🏢🏭🏢🏭&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;🌲🏢<br>🚦🏢⛽️🌲🚏🏭🏢🏭🏢🏭🏢🏭🏢🏭🚏🌲⛽️🏢🚦<br>🚧🚓🚗🚕🚚🚙🚌🚕🚐🚗🚎🚙🚑🚕🚒🚚🚗🚙🚧<br>🚋🚋🚋🚋🚋🚋🚋🚋🚋🚋🚋🚋🚋🚋🚋🚋🚋🚋🚋<br><span class="adv">3</span></div>
+				<div>🏢🏢🏢🏢🏢🏢🏢🏢🏢🏢🏢🏢🏢🏢🏢🏢🏢🏢🏢<br>🏢🌌🏢🌌🏢🌌🏢🌌🏢🌌🏢🌌🏢🌌🏢🌌🏢🌌🏢<br>🏢🏢🏢🏢🏢🏢🏢🏢🏢🏢🏢🏢🏢🏢🏢🏢🏢🏢🏢<br>🏢🌌🏢🌌🏢🌌🏢🌌🏢🌌🏢🌌🏢🌌🏢🌌🏢🌌🏢<br>🏢🏢🏢🏢🏢🏢🏢🏢🏢🏢🏢🏢🏢🏢🏢🏢🏢🏢🏢<br>🏢🌌🏢🌌🏢🌌🏢🌌🏢🌌🏢🌌🏢🌌🏢🌌🏢🌌🏢<br>🚓🚗🚕🚚🚙🚌🚛🚕🚐🚗🚎🚙🚑🚕🚒🚚🚙🚗🚛<br><span class="adv">3</span></div>
+				<div>💧💦💧💦💧💦💧💦💧💦💧💦💧💦💧💦💧💦💧<br>💦💧💦💧💦💧💦💧💦💧💦💧💦💧💦💧💦💧💦<br>💧💦💧💦💧💦💧💦💧💦💧💦💧💦💧💦💧💦💧<br>💦💧💦💧💦💧💦💧💦💧💦💧💦💧💦💧💦💧💦<br>💧💦💧💦💧💦💧💦💧💦💧💦💧💦💧💦💧💦💧<br>🚋🚋🚋🚋🚋🚋🚋🚋🚋🚋🚋🚋🚋🚋🚋🚋🚋🚋🚋<br>🌳🌱🌱🌳🌱🌱🌳🌱🌱🌳🌱🌱🌳🌱🌱🌳🌱🌱🌳<br><span class="adv">2</span></div>
+				<div>&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#9728;&#65039;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;🌿<br>🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🌿<br>🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🌿<br>🔷🔷🔷🏰🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🌿<br>🔷🔷🌿🏠🌿🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🌿<br>🔷🌿🏡🏠🏡🌿🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🌿<br>🏡🏡🏡🏡🏡🏡🏡🌱🌱🌿🌱🌱<span class="countryItem" onclick="if(isMonstersClicked()&&gold>0){gold=gold-1;updateStats();country=5;setCountry(country);sfxrPlay(aBus);}else{sfxrPlay(aN)}">🚌</span>🌱🌱🌿🌱🌱🌿<br><span class="adv">2</span></div>
+				<div>🐖🐓🐇🐄🐃🐂🐖🐓🐇🐄🐃🐂🐖🐓🐇🐄🐃🐂🐖<br>🐂🐖🐓🐇🐄🐃🐂🐖🐓🐇🐄🐃🐂🐖🐓🐇🐄🐃🐂<br>🐃🐂🐖🐓🐇🐄🐃🐂🐖🐓🐇🐄🐃🐂🐖🐓🐇🐄🐃<br>🐄🐃🐂🐖🐓🐇🐄🐃🐂🐖🐓🐇🐄🐃🐂🐖🐓🐇🐄<br>🐇🐄🐃🐂🐖🐓🐇🐄🐃🐂🐖🐓🐇🐄🐃🐂🐖🐓🐇<br>🐓🐇🐄🐃🐂🐖🐓🐇🐄🐃🐂🐖🐓🐇🐄🐃🐂🐖🐓<br>🐖🐓🐇🐄🐃🐂🐖🐓🐇🐄🐃🐂🐖🐓🐇🐄🐃🐂🐖<br></div>
+				<div>&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#9728;&#65039;<br>🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷<br>🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷<br>🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷<br>🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷<br>🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷<br>🌽🌽🌽🌽🌽🌽🌽🌽🌽🚜🌽🌽🌽🌽🌽🌽🌽🌽🌽<br></div>
+				<div>&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#x2601;&#xfe0f;&#9728;&#65039;🔷🔷🔷🔷🔷🔷🔷🔷🔷<br>🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷<br>🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷<br>🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷<br>🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷<br>🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷🔷<br>🌷🌷🌷🌷🌷🌷🌷🌷🌷🌷🌷🌷🌷🌷🌷🌷🌷🌷🌷<br></div>
+			</div>
+
+			<div id="middle">
+				<div>🌑🌑🌑🌑🌑🌑🌑🌑🌑🔥🌑🌑🌑🌑🌑🌑🌑🌑🌑<br>🌑🌑🌑🌑🌑🌑🌑🌑🌑💀🌑🌑🌑🌑🌑🌑🌑🌑🌑<br>🌑🌑🌑🌑🌑🌑🌑🌑💀💀💀🌑🌑🌑🌑🌑🌑🌑🌑<br>🌑🌑🌑🌑🌑🌑🌑💀💀💀💀💀🌑🌑🌑🌑🌑🌑🌑<br>🌑🌑🌑🌑🌑🌑💀💀💀💀💀💀💀🌑🌑🌑🌑🌑🌑<br>🌑🌑🌑🌑🌑💀💀💀💀💀💀💀💀💀🌑🌑🌑🌑🌑<br>🌲🌲🌲🌲💀💀💀💀💀<span onclick="if(gotItem(getId('🔑'))&&isMonstersClicked()){drop('🗿');nL('🚪');floor=0;country=18;setCountry(country);sfxrPlay(aDoor);}else{sfxrPlay(aN);}">🚪</span>💀💀💀💀💀🌲🌲🌲🌲<br><span class="adv">4</span></div>
+				<div>🔥🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑<br>💀🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑<br>💀💀🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑<br>💀💀💀🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑<br>💀💀💀💀🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑<br>💀💀💀💀💀🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑<br>💀💀💀💀💀💀🌲🌲🌲🌲🌲🌲🌲🌲🌲🌲🌲🌲🌲<br><span class="adv">3</span></div>
+				<div>🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🪨<br>🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🪨<br>🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🪨<br>🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🪨<br>🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🪨<br>🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🪨<br>🌲🌲🌲🌲🌲🌲🌲🌲🌲🌲🌲🌲🌲🌲🌲🌲🌲🌲🪨<br><span class="adv">2</span></div>
+				<div>🪨🪨🪨🪨🪨🪨🪨🪨🪨🪨🪨🪨🪨🪨🪨🪨🪨🪨🪨<br>🪨🪨🪨🪨🪨🪨🪨🪨🪨🪨🪨🪨🪨🪨🪨🪨🪨🪨🪨<br>🪨🪨🪨🪨🪨🪨🪨🪨🪨🪨🪨🪨🪨🪨🪨🪨🪨🪨🪨<br>🪨🪨🪨🪨🪨🪨🪨🪨🪨🪨🪨🪨🪨🪨🪨🪨🪨🪨🪨<br>🪨🪨🪨🪨🪨🪨🪨🪨🪨🪨🪨🪨🪨🪨🪨🪨🪨🪨🪨<br>🪨🪨🪨🪨🪨🪨🪨🪨🪨🪨🪨🪨🪨🪨🪨🪨🪨🪨🪨<br>🪨🪨🪨🪨🪨🪨🪨🪨🪨🪨🪨🪨🪨🪨🪨🪨🪨🪨🪨<br><span class="adv">3</span></div>
+				<div>🪨🪨🪨🪨🪨🪨🪨🪨🪨🪨🌑🌑🌑🌑🌑🌑🌑🌑🌑<br>🪨🪨🪨🪨🪨🪨🪨🪨🪨🪨🌑🌑🌑🌑🌑🌑🌑🌑🌑<br>🪨🪨🪨🪨🪨🪨🪨🪨🪨🪨🌑🌑🌑🌑🌑🌑🌑🌑🌑<br>🪨🪨🪨🪨🪨🪨🪨🪨🪨🪨🌑🌑🌑🌑🌑🌑🌑🌑🌑<br>🪨🪨🪨🪨🪨🪨🪨🪨🪨🪨🌑🌑🌑🌑🌑🌑🌑🌑🌑<br>🪨🪨🪨🪨🪨🪨🪨🪨🪨🪨🌑🌑🌑🌑🌑🌑🌑🌑🌑<br>🪨🪨🪨🪨🪨🪨🪨🪨🪨🪨🌲🌲🌲🌲🌲🌲🌲🌲🌲<br><span class="adv">2</span></div>
+				<div>🌑🌑🌑🌑🌑🌑🌑🌑🌒🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑<br>🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑<br>🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑<br>🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑<br>🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑<br>🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑<br>🌲🌲🌲🌲🌲🌲🌲🌲🌲🌲🌲🌲🌲🌲🌲🌲🌲🌲🌲<br><span class="adv">3</span></div>
+				<div><span class="letterFix">🌑🌑🌑🌑🌑🌑🌑🌑🌑🌓🌑🌑🌑🌑🌑🌑🌑🌑🌑<br>🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑<br>🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑<br>🌑🌑🌑🌑🌑🌑🌑🌑🟧🟧🟧🌑🌑🌑🌑🌑🌑🌑🌑<br>🌑🌑🌑🌑🌑🌑🌑🟧🟧🟧🟧🟧🌑🌑🌑🌑🌑🌑🌑<br>🌑🌑🌑🌑🌑🌑🌑⬜️🅱🅰🆁⬜️🌑🌑🌑🌑🌑🌑🌑<br>🌲🌲🌲🌲🌲🌲🌲⬜️⬜️🟫⬜️⬜️🌲🌲🌲🌲🌲🌲🌲<br></span><span class="adv">2</span></div>
+				<div>🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌕🌑🌑🌑🌑🌑🌑🌑🌑<br>🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑<br>🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑<br>🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑<br>🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑<br>🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑<br>🌲🌲🌲🌲🌲🌲🌲🌲🌲🌲🌲🌲🌲🌲🌲🌲🌲🌲🌲<br><span class="adv">3</span></div>
+				<div>🌑🌑🌑🌑🌑🌑🌑🌑🌑🌖🌑🌑🌑🌑🌑🌑🌑🌑🌑<br>🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑<br>🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑<br>🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑<br>🌑🌑🌑🌑🌑🌑🌑🌑🌑💀🌑🌑🌑🌑🌑🌑🌑🌑🌑<br>🌑🌑🌑🌑🌑🌑🌑🌑💀💀💀🌑🌑🌑🌑🌑🌑🌑🌑<br>🌲🌲🌲🪦🌲🌲🌲💀💀<span onclick="if(gotItem(getId('🔑'))&&isMonstersClicked()){drop('🗿');nL('🚪');floor=0;country=18;setCountry(country);sfxrPlay(aDoor);}else{sfxrPlay(aN);}">🚪</span>💀💀🌲🌲🌲🪦🌲🌲🌲<br><span class="adv">2</span></div>
+				<div>🌑🌑🌑🌑🌑🌑🌑🌑🌑🌗🌑🌑🌑🌑🌑🌑🌑🌑🌨️<br>🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌨️<br>🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌨️<br>🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌨️<br>🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌨️<br>🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌑🌨️<br>🌲🌲🌲🪦🌲🌲🌲🪦🌲🌲🌲🪦🌲🌲🌲🪦🌲🌲🌲<br><span class="adv">3</span></div>
+				<div>🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌘🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️<br>🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️<br>🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️<br>🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️<br>🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️<br>🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️<br>🌲🌲🌲🪦🌲🌲🌲🪦🌲🌲🌲🪦🌲🌲🌲🪦🌲🌲🌲<br><span class="adv">2</span></div>
+				<div>🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌑🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️<br>🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️<br>🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️<br>🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌲🌨️🌨️🌨️<br>🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌲🌲🌲🌨️🌨️<br>🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌲🌲🌲🌲🌲🌨️<br>🌲🌲🌲<span onclick="if(alignement=='good'&&life==maxLife){if(mana>0){mana=mana-1;life=maxLife;updateStats();sfxrPlay(aLevel);}else{sfxrPlay(aN);}}if(alignement=='bad'){if(life>0){life=life-1;maxLife=maxLife-1;mana=mana+1;updateStats();sfxrPlay(aLevel);}else{sfxrPlay(aN);}}if(alignement=='neutral'){sfxrPlay(aN);}">✝️</span>🌲🌲🌲🌲🌲🌲🪦🪦🪦🪦🪦🪦🪦🪦🪦<br><span class="adv">3</span></div>
+				<div>🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌒🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️<br>🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️<br>🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️<br>🌨️🌨️🌨️🌨️🌨️🌲🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️<br>🌨️🌨️🌨️🌨️🌲🌲🌲🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌲🌨️🌨️🌨️🌨️<br>🌨️🌨️🌨️🌲🌲🌲🌲🌲🌨️🌨️🌨️🌨️🌨️🌲🌲🌲🌨️🌨️🌨️<br>🪦🪦🌲🌲🌲🌲🌲🌲🌲🪦🪦🪦🌲🌲🌲🌲🌲🪦🪦<br><span class="adv">2</span></div>
+				<div>🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌓🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️<br>🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️<br>🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️<br>🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️<br>🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️<br>🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️<br>🪦🪦🪦🪦🪦🪦🪦🪦🪦🪦🪦🪦🪦🪦🪦🪦🪦🪦🪦<br><span class="adv">3</span></div>
+				<div>🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌔🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️<br>🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️<br>🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️<br>🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️<br>🌨️🌨️🌨️🌨️🪦🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️<br>🌨️🌨️🌨️🪦🪦🪦🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🪦🌨️🌨️🌨️<br>🌲🌲🪦🪦🪦🪦🪦🌲🌲🌲🌲🌲🌲🌲🪦🪦🪦🌲🌲<br><span class="adv">2</span></div>
+				<div>🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌝🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️<br>🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️⚡🌨️🌨️🌨️🌨️<br>🌨️🌨️🌨️⚡🌨️🌨️🌨️🌨️🪨🪨🪨🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️<br>🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🪨🪟🪨🌨️🌨️🌨️🌨️🌨️⚡🌨️🌨️<br>🌨️🌨️⚡🌨️🌨️🌨️🌨️🌨️🪨🪨🪨🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️<br>🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️🪨🪨🪨🌨️🌨️🌨️🌨️🌨️🌨️🌨️🌨️<br>🌲🌲🌲🌲🌲🌲🌲🌲🪨🪨🪨🌲🌲🌲🌲🌲🌲🌲🌲<br><span class="adv">0</span><span class="event">🪜</span></div>
+			</div>
+
+			<div id="inner">
+				<div>⚡️⚡️⚡️⚡️⚡️⚡️⚡️⚡️⚡️&#x1F441;&#xFE0F;⚡️⚡️⚡️⚡️⚡️⚡️⚡️⚡️⚡️<br>⚡️⚡️⚡️⚡️⚡️⚡️⚡️⚡️⚡️💀⚡️⚡️⚡️⚡️⚡️⚡️⚡️⚡️⚡️<br>⚡️⚡️⚡️⚡️⚡️⚡️⚡️⚡️💀💀💀⚡️⚡️⚡️⚡️⚡️⚡️⚡️⚡️<br>⚡️⚡️⚡️⚡️⚡️⚡️⚡️💀💀💀💀💀⚡️⚡️⚡️⚡️⚡️⚡️⚡️<br>⚡️⚡️⚡️⚡️⚡️⚡️💀💀💀💀💀💀💀⚡️⚡️⚡️⚡️⚡️⚡️<br>⚡️⚡️⚡️⚡️⚡️💀💀💀💀💀💀💀💀💀⚡️⚡️⚡️⚡️⚡️<br>🔥🔥🔥🔥💀💀💀💀💀⛩️💀💀💀💀💀🔥🔥🔥🔥<br><span class="adv">0</span><span class="event">🪦</span></div>
+				<div>🌕🌖🌗🌘🌑🌒🌓🌔🌕🌖🌗🌘🌑🌒🌓🌔🌕🌖🌗<br>🌘🌑🌒🌓🌔🌕🌖🌗🌘🌑🌒🌓🌔🌕🌖🌗🌘🌑🌒<br>🌓🌔🌕🌖🌗🌘🌑🌒🌓🌔🌕🌖🌗🌘🌑🌒🌓🌔🌕<br>🌖🌗🌘🌑🌒🌓🌔🌕🌖🌗🌘🌑🌒🌓🌔🌕🌖🌗🌘<br>🌑🌒🌓🌔🌕🌖🌗🌘🌑🌒🌓🌔🌕🌖🌗🌘🌑🌒🌓<br>🌔🌕🌖🌗🌘🌑🌒🌓🌔🌕🌖🌗🌘🌑🌒🌓🌔🌕🌖<br>🌗🌘🌑🌒🌓🌔🌕🌖🌗🌘🌑🌒🌓🌔🌕🌖🌗🌘🌑<br><span class="adv">0</span><span class="event">🌀</span></div>
+				<div>🪦🪦🪦🪦🪦🪦🪦🪦🪦🪦🪦🪦🪦🪦🪦🪦🪦🪦🪦<br>🪦🫥🪦🫥🪦🫥🫥🫥🫥🫥🪦🫥🫥🫥🫥🫥🫥🫥🪦<br>🪦🫥🪦🫥🪦🪦🪦🫥🪦🫥🪦🫥🪦🪦🪦🫥🪦🪦🪦<br>🪦🫥🫥🫥🫥🫥🫥🫥🪦🫥🫥🫥🫥🫥🪦🫥🫥🫥🪦<br>🪦🪦🪦🫥🪦🫥🪦🪦🪦🫥🪦🪦🪦🫥🪦🫥🪦🫥🪦<br>🪦🫥🫥🫥🪦🫥🪦🫥🫥🫥🪦🫥🫥🫥🪦🫥🪦🫥🪦<br>🪦🪦🪦🪦🪦🪦🪦🪦🪦🪦🪦🪦🪦🪦🪦🪦🪦🪦🪦<br><span class="adv">0</span><span class="event">🕳</span></div>
+				<div>🐲🐊🐲🐊🐲⬛⬛⬛⬛⬛⬛⬛⬛⬛🐲🐊🐲🐊🐲<br>🐊🐲🐊⬛⬛⬜⬛💀⬛⬛🩸🩸⬛⬜⬛⬛🐊🐲🐊<br>🐲🐊⬛⬛⬜⬜⬛⬛⬛🩸🩸🩸⬛⬜⬜⬛⬛🐊🐲<br>🐊🐲⬛⬜⬜⬜⬛🩸🩸🩸🩸🩸⬛⬜⬜⬜⬛🐲🐊<br>🐲🐊⬛⬛⬜⬜⬜⬛🩸🩸🩸⬛⬜⬜⬜⬛⬛🐊🐲<br>🐊🐲🐊⬛⬛⬜⬜⬜⬛⬛⬛⬜⬜⬜⬛⬛🐊🐲🐊<br>🐲🐊🐲🐊🐲⬛⬛⬛⬛⬛⬛⬛⬛⬛🐲🐊🐲🐊🐲<br><span class="adv">0</span><span class="event">👑</span></div>
+				<div><span class="letterFix">❤️🧡💛💚💙💜❤️🧡💛💚💙💜❤️🧡💛💚💙💜❤️<br>🧡💛💚💙💜❤️🧡💛💚💙💜❤️🧡💛💚💙💜❤️🧡<br>💛💚💙💜❤️🧡💛💚🆃🅷🅴🧡💛💚💙💜❤️🧡💛<br>💚💙💜❤️🧡💛💚💙💜❤️🧡💛💚💙💜❤️🧡💛💚<br>💙💜❤️🧡💛💚💙💜🅴🅽🅳💚💙💜❤️🧡💛💚💙<br>💜❤️🧡💛💚💙💜❤️🧡💛💚💙💜❤️🧡💛💚💙💜<br>❤️🧡💛💚💙💜❤️🧡💛💚💙💜❤️🧡💛💚💙💜❤️<br></span><span class="adv">0</span><span class="event">🙏</span></div>
+			</div>
+		</div>
+
+		<div id="spells" style="display:none;">
+			<div id="bomb">🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥<br>🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥<br>🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥<br>🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥<br>🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥<br>🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥<br>🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥<br></div>
+			<div id="skull">💀💀💀💀💀💀💀💀💀💀💀💀💀💀💀💀💀💀💀<br>💀💀💀💀💀💀💀💀💀💀💀💀💀💀💀💀💀💀💀<br>💀💀💀💀💀💀💀💀💀💀💀💀💀💀💀💀💀💀💀<br>💀💀💀💀💀💀💀💀💀💀💀💀💀💀💀💀💀💀💀<br>💀💀💀💀💀💀💀💀💀💀💀💀💀💀💀💀💀💀💀<br>💀💀💀💀💀💀💀💀💀💀💀💀💀💀💀💀💀💀💀<br>💀💀💀💀💀💀💀💀💀💀💀💀💀💀💀💀💀💀💀<br></div>
+			<div id="poop">💩💩💩💩💩💩💩💩💩💩💩💩💩💩💩💩💩💩💩<br>💩💩💩💩💩💩💩💩💩💩💩💩💩💩💩💩💩💩💩<br>💩💩💩💩💩💩💩💩💩💩💩💩💩💩💩💩💩💩💩<br>💩💩💩💩💩💩💩💩💩💩💩💩💩💩💩💩💩💩💩<br>💩💩💩💩💩💩💩💩💩💩💩💩💩💩💩💩💩💩💩<br>💩💩💩💩💩💩💩💩💩💩💩💩💩💩💩💩💩💩💩<br>💩💩💩💩💩💩💩💩💩💩💩💩💩💩💩💩💩💩💩<br></div>
+			<div id="climax">✨✨✨✨✨✨✨✨✨✨✨✨✨✨✨✨✨✨✨<br>✨✨✨✨✨✨✨✨✨✨✨✨✨✨✨✨✨✨✨<br>✨✨✨✨✨✨✨✨✨✨✨✨✨✨✨✨✨✨✨<br>✨✨✨✨✨✨✨✨✨✨✨✨✨✨✨✨✨✨✨<br>✨✨✨✨✨✨✨✨✨✨✨✨✨✨✨✨✨✨✨<br>✨✨✨✨✨✨✨✨✨✨✨✨✨✨✨✨✨✨✨<br></div>
+		</div>
+	</div>
+
+	<script>
+		// --- GAME STATE VARIABLES ---
+		var sfxOn = true;
+		var ostOn = true;
+		var achievements = [];
+
+		var maxLife = 3;
+		var life = 3;
+		var force = 3;
+		var mana = 3;
+		var XP = 0;
+		var gold = 0;
+		var price = 21;
+		var speed = 100;
+		var death = 0;
+		var floor = 0;
+		var country = 0;
+		var alignement = "good";
+		var portrait = "😁";
+		var character = 0;
+		var mirror = false;
+		var levelUp = 0;
+		var hide = 0;
+		var audio = false;
+		var currentInteractingObject = null;
+
+		var countriesMonsters = [];
+		var countriesObjects = [];
+		var bag = [];
+		var nextCountryCallbacks = [];
+		var adventureDrawn = [];
+
+		var characters = [
+			['😁', 'good', [3, 3, 3, 0], '⚜️'],
+			['😄', 'good', [3, 3, 3, 0], '💎'],
+			['😀', 'good', [3, 3, 3, 0], '📘'],
+			['🙂', 'neutral', [3, 3, 3, 0], '🍎'],
+			['😐', 'neutral', [3, 3, 3, 0], '🔑'],
+			['😕', 'neutral', [3, 3, 3, 0], '🪙'],
+			['🙁', 'bad', [2, 4, 2, 0], '💊'],
+			['☹️', 'bad', [4, 1, 1, 0], '💣'],
+			['😠', 'bad', [1, 0, 0, 0], '🔱']
+		];
+
+		// Direct Action Dispatcher
+		function executeAction(action) {
+			if (!action) return;
+			if (typeof action === 'function') {
+				action();
+			} else if (typeof action === 'string') {
+				try {
+					var fn = new Function(action);
+					fn();
+				} catch (err) {
+					console.error("Action execution error:", err, action);
+				}
+			}
+		}
+
+		$(document).ready(function () {
+			if (localStorage['emojiFont'] === undefined) {
+				localStorage['emojiFont'] = 'twemoji';
+			}
+			$("html").removeClass().addClass(localStorage['emojiFont']);
+
+			if (localStorage['achievements'] === undefined) {
+				localStorage['achievements'] = JSON.stringify(achievements);
+			} else {
+				achievements = JSON.parse(localStorage.getItem("achievements"));
+			}
+
+			// Permanent Event Delegation
+			$('#monsters').on('click', '.mon', handleMonsterClick);
+			$('#monsters').on('click', '.object', handleObjectClick);
+			$('#items, #followers').on('click', '.item', handleItemClick);
+		});
+
+		function getAchievements() {
+			achievements = JSON.parse(localStorage.getItem("achievements") || "[]");
+			var $achiev = $('#achiev').empty();
+			for (var i = 0; i < achievements.length; i++) {
+				$achiev.append('<span>' + achievements[i] + '</span>');
+			}
+			if (achievements.length > 0) {
+				$('#achievParent').show();
+			}
+		}
+
+		// Panel Switching Engine
+		function togglePanel(panelId) {
+			var isOpen = $(panelId).is(":visible");
+			$('.sidePanel').hide();
+			if (!isOpen) {
+				$('#game').hide();
+				$(panelId).show();
+			} else {
+				$('#game').show();
+			}
+		}
+
+		function renderWorldMap() {
+			var floorNames = [
+				"OVERWORLD (EXTERIOR)",
+				"UNDERWORLD (CATACOMBS)",
+				"SANCTUM INTERIOR"
+			];
+			$('#mapFloorTitle').text(floorNames[floor] || "UNKNOWN REALM");
+
+			var currentRooms = $($("#countries").children()[floor]).children();
+			var gridHtml = "";
+
+			for (var i = 0; i < currentRooms.length; i++) {
+				var roomHtml = $(currentRooms[i]).html();
+				var hasDoor = roomHtml.includes('🚪') || roomHtml.includes('🪜');
+
+				var terrain = "▫️";
+				if (floor === 0) terrain = (i === 0) ? "🏠" : (i >= 15 && i <= 18) ? "🏢" : "🌷";
+				if (floor === 1) terrain = (i >= 8) ? "❄️" : "🌲";
+				if (floor === 2) terrain = "⚡";
+
+				var cell = hasDoor ? "🚪" : terrain;
+				if (i === country) {
+					gridHtml += "<span class='currentRoom' title='Room " + i + "'>📍</span> ";
+				} else {
+					gridHtml += "<span title='Room " + i + "'>" + cell + "</span> ";
+				}
+
+				if ((i + 1) % 6 === 0) gridHtml += "<br>";
+			}
+			$('#mapGrid').html(gridHtml);
+		}
+
+		var TRADE_CHAIN = [
+			{ item: "🧸", target: "👶", reward: "🎀", desc: "Give Teddy Bear to Baby" },
+			{ item: "🎀", target: "👧", reward: "🥕", desc: "Give Ribbon to Girl" },
+			{ item: "🥕", target: "🐴", reward: "🍌", desc: "Feed Carrot to Horse" },
+			{ item: "🍌", target: "🦧", reward: "🪃", desc: "Offer Banana to Orangutan" },
+			{ item: "🪃", target: "🐶", reward: "🍯", desc: "Toss Boomerang to Puppy" },
+			{ item: "🍯", target: "🐻", reward: "❓", desc: "Deliver Honey to Bear" },
+			{ item: "❓", target: "🤷", reward: "🌺", desc: "Ask Mystery to Shrugger (Path of Grace)" },
+			{ item: "🌺", target: "🧑‍🌾", reward: "💌", desc: "Gift Hibiscus to Farmer" },
+			{ item: "💌", target: "👸", reward: "🧹", desc: "Deliver Letter to Princess" },
+			{ item: "🧹", target: "🧙‍♀️", reward: "🪝", desc: "Return Broom to Mage" },
+			{ item: "🪝", target: "🧜‍♀️", reward: "🪶", desc: "Trade Hook to Mermaid" },
+			{ item: "🪶", target: "🦉", reward: "📿", desc: "Offer Feather to Owl" },
+			{ item: "📿", target: "⛪", reward: "🪞", desc: "Consecrate Beads at Church (Mirror)" },
+			{ item: "🪞", target: "👑", reward: "🏵/🧬", desc: "Reflect the Nemesis Boss (Reality Breach)" }
+		];
+
+		function revealQuestChain() {
+			$('#questSpoilerShield').hide();
+			$('#questChainList').show();
+			renderQuestLog();
+		}
+
+		function renderQuestLog() {
+			var html = "";
+			for (var i = 0; i < TRADE_CHAIN.length; i++) {
+				var step = TRADE_CHAIN[i];
+				var hasItem = gotItem(getId(step.item));
+				var completed = achievements.includes('🪞');
+
+				var cls = "questItem";
+				if (hasItem) cls += " current";
+				else if (completed) cls += " completed";
+
+				html += "<div class='" + cls + "'>" + step.item + " ➔ " + step.target + " (" + step.desc + ") ➔ " + step.reward + "</div>";
+			}
+			$('#questChainList').html(html);
+		}
+
+		// Download Engine
+		function downloadCurrentFile() {
+			var blob = new Blob([document.documentElement.outerHTML], { type: "text/html;charset=utf-8" });
+			var a = document.createElement("a");
+			a.href = URL.createObjectURL(blob);
+			a.download = "index_5.html";
+			document.body.appendChild(a);
+			a.click();
+			document.body.removeChild(a);
+			URL.revokeObjectURL(a.href);
+		}
+
+		// Character Select Setup
+		for (var i = 0; i < characters.length; i++) {
+			$('#setup').append('<span onclick="setCharacter(' + i + ')">' + characters[i][0] + '</span>');
+		}
+		$('#setup').append('<x style="font-size:40px;opacity:0;">?</x>');
+
+		function setCharacter(x) {
+			character = x;
+			portrait = characters[x][0];
+			alignement = characters[x][1];
+			sfxrPlay(aPickUp);
+
+			var spans = $('#setup span');
+			for (var i = 0; i < spans.length; i++) {
+				if (i !== character) { $(spans[i]).css('opacity', '0'); }
+			}
+
+			setTimeout(function () {
+				initGame();
+				$("#me").css('display', 'initial');
+				$("#country").css('display', navigator.appVersion.indexOf("Win") !== -1 ? 'inline-block' : 'initial');
+				$("#console").css('display', 'initial');
+				$("#monsters").css('display', 'block');
+				giveItemBag(characters[character][3]);
+			}, speed * 8);
+
+			if (!audio) {
+				setTimeout(function () {
+					playTrack(currentTrack);
+					if (!ostOn) pauseAudio();
+					audio = true;
+				}, speed * 16);
+			}
+		}
+
+		function setup() {
+			sfxrPlay(aPickUp);
+			$("#me").css('display', 'none');
+			$("#country").css('display', 'none');
+			$('i.credits').css('display', 'none');
+			$('#intro').css('display', 'none');
+			$("#console").css('display', 'none');
+			$("#monsters").css('display', 'none');
+			$("#title").css('display', 'none');
+			$("#setup").css('display', 'initial');
+			$("#setup span").css('opacity', '1');
+		}
+
+		function intro() {
+			$('body').removeClass('toggleBlack').addClass('toggleWhite');
+			$('i.credits').css('display', 'initial');
+			$('#intro').css('display', '');
+			$("#country").css('display', 'none');
+			$("#console").css('display', 'none');
+			$("#monsters").css('display', 'none');
+			$("#title").css('display', 'block');
+			$("#setup").css('display', 'none');
+			$("#setup span").css('opacity', '0');
+			$("#me").css('display', 'none');
+		}
+
+		function initGame() {
+			death = 0;
+			bag = [];
+			nextCountryCallbacks = [];
+			adventureDrawn = [];
+			countriesMonsters = [[], [], []];
+			countriesObjects = [[], [], []];
+
+			for (var f = 0; f < 3; f++) {
+				var containerId = (f === 0) ? '#ext' : (f === 1) ? '#middle' : '#inner';
+				var totalChildren = $(containerId).children().length;
+				for (var c = 0; c < totalChildren; c++) {
+					countriesMonsters[f][c] = [];
+					countriesObjects[f][c] = [];
+				}
+			}
+
+			$('#followers').html('');
+			floor = 0;
+			country = 0;
+			maxLife = characters[character][2][0];
+			life = maxLife;
+			force = characters[character][2][1];
+			mana = characters[character][2][2];
+			XP = 0;
+			gold = characters[character][2][3];
+			price = 0;
+			for (var p = 0; p < 6; p++) { price += Math.floor(Math.random() * 6) + 1; }
+
+			updateStats();
+			$('body').removeClass().addClass('toggleBlack');
+			setCountry(country);
+			$("#me").css('opacity', '1');
+			$("#setup").css('display', 'none');
+			hideGame(0);
+			$("#portrait").text(characters[character][0]);
+			$("#items").text('');
+			$("#console").html('<span class="line"><span>🏠</span></span>');
+			sfxrPlay(aStart);
+		}
+
+		// --- AUDIO ENGINE ---
+		var audioContext = null;
+		var gainNode = null;
+		var ost = ['./mp3/0.mp3', './mp3/1.mp3'];
+		var currentTrack = 1;
+		var sourceNode = null;
+		var isPlaying = false;
+		var pauseTime = 0;
+		var buffers = [];
+
+		function initAudio() {
+			if (!audioContext) {
+				var AudioCtx = window.AudioContext || window.webkitAudioContext;
+				audioContext = new AudioCtx();
+				gainNode = audioContext.createGain();
+				gainNode.connect(audioContext.destination);
+			}
+			return Promise.all(ost.map((trackUrl, index) =>
+				fetch(trackUrl)
+					.then(r => r.arrayBuffer())
+					.then(data => audioContext.decodeAudioData(data))
+					.then(buf => { buffers[index] = buf; })
+					.catch(() => null)
+			));
+		}
+		initAudio();
+
+		function playTrack(trackIndex) {
+			if (!audioContext || !buffers[trackIndex]) return;
+			if (isPlaying && sourceNode) {
+				sourceNode.stop();
+				sourceNode.disconnect();
+				isPlaying = false;
+			}
+			sourceNode = audioContext.createBufferSource();
+			sourceNode.buffer = buffers[trackIndex];
+			sourceNode.connect(gainNode);
+			sourceNode.onended = function () {
+				currentTrack = (currentTrack + 1) % buffers.length;
+				playTrack(currentTrack);
+			};
+			sourceNode.start(0, pauseTime);
+			isPlaying = true;
+		}
+
+		function pauseAudio() {
+			if (isPlaying && sourceNode) {
+				sourceNode.stop();
+				pauseTime = audioContext.currentTime;
+				isPlaying = false;
+			}
+		}
+
+		function sfxrPlay(params) {
+			if (!sfxOn || !audioContext) return;
+			var soundNode = sfxr.toWebAudio(params, audioContext);
+			if (soundNode) {
+				soundNode.connect(gainNode);
+				soundNode.start(0);
+			}
+		}
+
+		// Sound Presets
+		var aTravel={"oldParams":true,"wave_type":3,"p_env_attack":0.312,"p_env_sustain":0.196,"p_env_punch":0,"p_env_decay":0.129,"p_base_freq":1,"p_freq_limit":0,"p_freq_ramp":-0.35,"p_freq_dramp":0,"p_vib_strength":0,"p_vib_speed":0,"p_arp_mod":0.28,"p_arp_speed":0.62,"p_duty":0,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0,"p_pha_ramp":0,"p_lpf_freq":1,"p_lpf_ramp":0,"p_lpf_resonance":0,"p_hpf_freq":0.9,"p_hpf_ramp":0,"sound_vol":0.25,"sample_rate":44100,"sample_size":16};
+		var aPickUp={"oldParams":true,"wave_type":1,"p_env_attack":0,"p_env_sustain":0.015,"p_env_punch":0.04,"p_env_decay":0.38,"p_base_freq":0.795,"p_freq_limit":0,"p_freq_ramp":-0.622,"p_freq_dramp":0.984,"p_vib_strength":0.02,"p_vib_speed":0.13,"p_arp_mod":0.75,"p_arp_speed":-0.5,"p_duty":-0.7,"p_duty_ramp":0,"p_repeat_speed":0.1,"p_pha_offset":-0.07,"p_pha_ramp":0,"p_lpf_freq":0.67,"p_lpf_ramp":-0.76,"p_lpf_resonance":-0.75,"p_hpf_freq":0.14,"p_hpf_ramp":-0.02,"sound_vol":0.2,"sample_rate":44100,"sample_size":8};
+		var aPickDrop={"oldParams":true,"wave_type":1,"p_env_attack":0,"p_env_sustain":0.015,"p_env_punch":0.04,"p_env_decay":0.38,"p_base_freq":0.263,"p_freq_limit":0.197,"p_freq_ramp":0.509,"p_freq_dramp":-0.18,"p_vib_strength":0.02,"p_vib_speed":0.13,"p_arp_mod":-1,"p_arp_speed":-0.5,"p_duty":-0.7,"p_duty_ramp":0,"p_repeat_speed":0.1,"p_pha_offset":-0.07,"p_pha_ramp":0,"p_lpf_freq":0.67,"p_lpf_ramp":-0.76,"p_lpf_resonance":-0.75,"p_hpf_freq":0.14,"p_hpf_ramp":-0.02,"sound_vol":0.1,"sample_rate":44100,"sample_size":8};
+		var aKick={"oldParams":true,"wave_type":1,"p_env_attack":0,"p_env_sustain":0.13,"p_env_punch":0,"p_env_decay":0.29,"p_base_freq":0.32,"p_freq_limit":0.04,"p_freq_ramp":-0.51,"p_freq_dramp":0,"p_vib_strength":0,"p_vib_speed":0,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0.48,"p_duty_ramp":-0.34,"p_repeat_speed":0,"p_pha_offset":0,"p_pha_ramp":0,"p_lpf_freq":1,"p_lpf_ramp":0,"p_lpf_resonance":0,"p_hpf_freq":0.19,"p_hpf_ramp":0,"sound_vol":0.25,"sample_rate":44100,"sample_size":16};
+		var aCross={"oldParams":true,"wave_type":3,"p_env_attack":0,"p_env_sustain":0.01,"p_env_punch":0,"p_env_decay":0.22,"p_base_freq":0.79,"p_freq_limit":0,"p_freq_ramp":-0.59,"p_freq_dramp":0,"p_vib_strength":0,"p_vib_speed":0,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0,"p_pha_ramp":0,"p_lpf_freq":1,"p_lpf_ramp":0,"p_lpf_resonance":0,"p_hpf_freq":0.22,"p_hpf_ramp":0,"sound_vol":0.25,"sample_rate":44100,"sample_size":16};
+		var aStrike={"oldParams":true,"wave_type":3,"p_env_attack":0,"p_env_sustain":0.19,"p_env_punch":0.75,"p_env_decay":0.3,"p_base_freq":0.1,"p_freq_limit":0,"p_freq_ramp":0.29,"p_freq_dramp":0,"p_vib_strength":0.64,"p_vib_speed":0.56,"p_arp_mod":0.39,"p_arp_speed":0.85,"p_duty":0,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0,"p_pha_ramp":0,"p_lpf_freq":1,"p_lpf_ramp":0,"p_lpf_resonance":0,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.25,"sample_rate":44100,"sample_size":16};
+		var aXP={"oldParams":true,"wave_type":0,"p_env_attack":0.24,"p_env_sustain":0.02,"p_env_punch":0,"p_env_decay":0.12,"p_base_freq":0.87,"p_freq_limit":0,"p_freq_ramp":0.13,"p_freq_dramp":0,"p_vib_strength":0,"p_vib_speed":0,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0.09,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0,"p_pha_ramp":0,"p_lpf_freq":1,"p_lpf_ramp":0,"p_lpf_resonance":0,"p_hpf_freq":0.98,"p_hpf_ramp":0,"sound_vol":0.25,"sample_rate":44100,"sample_size":16};
+		var aLevel={"oldParams":true,"wave_type":0,"p_env_attack":0,"p_env_sustain":0.06,"p_env_punch":0,"p_env_decay":0.29,"p_base_freq":0.45,"p_freq_limit":0,"p_freq_ramp":0.47,"p_freq_dramp":0,"p_vib_strength":0,"p_vib_speed":0,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0.21,"p_duty_ramp":0,"p_repeat_speed":0.51,"p_pha_offset":0,"p_pha_ramp":0,"p_lpf_freq":0.93,"p_lpf_ramp":0,"p_lpf_resonance":0,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.2,"sample_rate":44100,"sample_size":16};
+		var aDeath={"oldParams":true,"wave_type":3,"p_env_attack":0,"p_env_sustain":0.32,"p_env_punch":0.36,"p_env_decay":0.53,"p_base_freq":0.43,"p_freq_limit":0,"p_freq_ramp":-0.37,"p_freq_dramp":0,"p_vib_strength":0,"p_vib_speed":0,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0,"p_pha_ramp":0,"p_lpf_freq":1,"p_lpf_ramp":0,"p_lpf_resonance":0,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.3,"sample_rate":44100,"sample_size":16};
+		var aBomb={"oldParams":true,"wave_type":3,"p_env_attack":0.098,"p_env_sustain":0.672,"p_env_punch":0.432,"p_env_decay":0.555,"p_base_freq":1,"p_freq_limit":0,"p_freq_ramp":-0.459,"p_freq_dramp":0.279,"p_vib_strength":0,"p_vib_speed":0,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0,"p_pha_ramp":0,"p_lpf_freq":1,"p_lpf_ramp":0,"p_lpf_resonance":0,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.2,"sample_rate":44100,"sample_size":8};
+		var aStart={"oldParams":false,"wave_type":0,"p_env_attack":-0.16,"p_env_sustain":0.35,"p_env_punch":0,"p_env_decay":-0.57,"p_base_freq":0.16,"p_freq_limit":0,"p_freq_ramp":0,"p_freq_dramp":0,"p_vib_strength":0.09,"p_vib_speed":0.15,"p_arp_mod":-0.37,"p_arp_speed":0.67,"p_duty":-0.1,"p_duty_ramp":0.77,"p_repeat_speed":0.78,"p_pha_offset":-0.91,"p_pha_ramp":-0.11,"p_lpf_freq":0.03,"p_lpf_ramp":0.51,"p_lpf_resonance":-0.83,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.25,"sample_rate":44100,"sample_size":16};
+		var aHurt={"oldParams":true,"wave_type":1,"p_env_attack":0.18,"p_env_sustain":0.38,"p_env_punch":0.22,"p_env_decay":0.54,"p_base_freq":0.73,"p_freq_limit":0.29,"p_freq_ramp":-0.48,"p_freq_dramp":0.04,"p_vib_strength":0.25,"p_vib_speed":0.2,"p_arp_mod":-1,"p_arp_speed":0,"p_duty":0.17,"p_duty_ramp":1,"p_repeat_speed":0.9,"p_pha_offset":0.42,"p_pha_ramp":-0.82,"p_lpf_freq":0.37,"p_lpf_ramp":-0.39,"p_lpf_resonance":0.15,"p_hpf_freq":0.36,"p_hpf_ramp":0.38,"sound_vol":0.5,"sample_rate":44100,"sample_size":16};
+		var aSpawn={"oldParams":true,"wave_type":3,"p_env_attack":0.14,"p_env_sustain":0.07,"p_env_punch":0,"p_env_decay":0.08,"p_base_freq":1,"p_freq_limit":0,"p_freq_ramp":-0.009,"p_freq_dramp":0,"p_vib_strength":0,"p_vib_speed":0,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":-0.16,"p_pha_ramp":-0.12,"p_lpf_freq":1,"p_lpf_ramp":1,"p_lpf_resonance":0.12,"p_hpf_freq":1,"p_hpf_ramp":1,"sound_vol":0.25,"sample_rate":44100,"sample_size":16};
+		var aItemUsed={"oldParams":true,"wave_type":1,"p_env_attack":-0.16,"p_env_sustain":0.19,"p_env_punch":0.23,"p_env_decay":0.33,"p_base_freq":0.5,"p_freq_limit":0,"p_freq_ramp":-0.04,"p_freq_dramp":-0.36,"p_vib_strength":0.98,"p_vib_speed":-0.96,"p_arp_mod":0.73,"p_arp_speed":0.74,"p_duty":-0.98,"p_duty_ramp":-0.03,"p_repeat_speed":-0.18,"p_pha_offset":-0.73,"p_pha_ramp":0.96,"p_lpf_freq":0.97,"p_lpf_ramp":0.33,"p_lpf_resonance":0.49,"p_hpf_freq":0.25,"p_hpf_ramp":0.003,"sound_vol":0.125,"sample_rate":44100,"sample_size":16};
+		var aHelico={"oldParams":true,"wave_type":3,"p_env_attack":-0.09,"p_env_sustain":1.03,"p_env_punch":0.16,"p_env_decay":-0.32,"p_base_freq":0.05,"p_freq_limit":0,"p_freq_ramp":0.88,"p_freq_dramp":0.4,"p_vib_strength":-0.08,"p_vib_speed":-0.92,"p_arp_mod":-0.59,"p_arp_speed":-0.78,"p_duty":0.36,"p_duty_ramp":0.47,"p_repeat_speed":0.59,"p_pha_offset":-0.02,"p_pha_ramp":0,"p_lpf_freq":0.24,"p_lpf_ramp":0.63,"p_lpf_resonance":-0.06,"p_hpf_freq":0.51,"p_hpf_ramp":-0.67,"sound_vol":0.175,"sample_rate":44100,"sample_size":16};
+		var aSpell={"oldParams":true,"wave_type":0,"p_env_attack":-0.06,"p_env_sustain":0.36,"p_env_punch":0.06,"p_env_decay":0.93,"p_base_freq":0.57,"p_freq_limit":0,"p_freq_ramp":0.23,"p_freq_dramp":0,"p_vib_strength":0.1,"p_vib_speed":0.42,"p_arp_mod":0.09,"p_arp_speed":-0.1,"p_duty":-0.12,"p_duty_ramp":0.03,"p_repeat_speed":0.39,"p_pha_offset":-0.25,"p_pha_ramp":-0.01,"p_lpf_freq":0.97,"p_lpf_ramp":0.88,"p_lpf_resonance":0.01,"p_hpf_freq":0.36,"p_hpf_ramp":0.82,"sound_vol":0.25,"sample_rate":44100,"sample_size":16};
+		var aPoop={"oldParams":true,"wave_type":0,"p_env_attack":0.019,"p_env_sustain":0.36,"p_env_punch":0.19,"p_env_decay":0.29,"p_base_freq":0.48,"p_freq_limit":0,"p_freq_ramp":0,"p_freq_dramp":0.6,"p_vib_strength":-0.007,"p_vib_speed":0.46,"p_arp_mod":-0.53,"p_arp_speed":0.81,"p_duty":-0.51,"p_duty_ramp":0,"p_repeat_speed":-0.88,"p_pha_offset":0,"p_pha_ramp":-0.25,"p_lpf_freq":0.19,"p_lpf_ramp":-0.22,"p_lpf_resonance":0.73,"p_hpf_freq":0.04,"p_hpf_ramp":0,"sound_vol":0.25,"sample_rate":44100,"sample_size":16};
+		var aN={"oldParams":true,"wave_type":0,"p_env_attack":0.016,"p_env_sustain":0.195,"p_env_punch":0.304,"p_env_decay":0.315,"p_base_freq":0.209,"p_freq_limit":0.049,"p_freq_ramp":0.46,"p_freq_dramp":-0.589,"p_vib_strength":0.771,"p_vib_speed":0.029,"p_arp_mod":-0.545,"p_arp_speed":0.586,"p_duty":0.906,"p_duty_ramp":-0.18,"p_repeat_speed":1,"p_pha_offset":0.005,"p_pha_ramp":-0.023,"p_lpf_freq":1,"p_lpf_ramp":0,"p_lpf_resonance":0,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.22,"sample_rate":44100,"sample_size":16};
+		var aBus={"oldParams":true,"wave_type":1,"p_env_attack":0.107,"p_env_sustain":0.5,"p_env_punch":0.591,"p_env_decay":0.67,"p_base_freq":0.119,"p_freq_limit":0,"p_freq_ramp":0.003,"p_freq_dramp":0,"p_vib_strength":0.19,"p_vib_speed":0.44,"p_arp_mod":-0.91,"p_arp_speed":-0.45,"p_duty":0.13,"p_duty_ramp":0,"p_repeat_speed":-0.57,"p_pha_offset":-0.03,"p_pha_ramp":0.04,"p_lpf_freq":0.93,"p_lpf_ramp":-0.1,"p_lpf_resonance":-0.89,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.25,"sample_rate":44100,"sample_size":16};
+		var aDoor={"oldParams":true,"wave_type":1,"p_env_attack":0.29,"p_env_sustain":0.37,"p_env_punch":0,"p_env_decay":0.25,"p_base_freq":1,"p_freq_limit":0,"p_freq_ramp":-0.29,"p_freq_dramp":0,"p_vib_strength":0,"p_vib_speed":0,"p_arp_mod":0,"p_arp_speed":0,"p_duty":1,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0,"p_pha_ramp":0,"p_lpf_freq":1,"p_lpf_ramp":0,"p_lpf_resonance":0,"p_hpf_freq":0.91,"p_hpf_ramp":0,"sound_vol":0.25,"sample_rate":44100,"sample_size":16};
+		var aTooLate={"oldParams":true,"wave_type":1,"p_env_attack":0,"p_env_sustain":0.41,"p_env_punch":0.23,"p_env_decay":-0.09,"p_base_freq":1,"p_freq_limit":0,"p_freq_ramp":0,"p_freq_dramp":0.02,"p_vib_strength":0.002,"p_vib_speed":-0.07,"p_arp_mod":-0.15,"p_arp_speed":0.47,"p_duty":-0.13,"p_duty_ramp":0.54,"p_repeat_speed":-0.64,"p_pha_offset":0.93,"p_pha_ramp":-0.01,"p_lpf_freq":0.87,"p_lpf_ramp":0.07,"p_lpf_resonance":-0.97,"p_hpf_freq":0,"p_hpf_ramp":0.07,"sound_vol":0.2,"sample_rate":44100,"sample_size":16};
+		var aShocked={"oldParams":true,"wave_type":0,"p_env_attack":0,"p_env_sustain":0.1,"p_env_punch":0,"p_env_decay":0.4,"p_base_freq":0.26,"p_freq_limit":0,"p_freq_ramp":0.47,"p_freq_dramp":0,"p_vib_strength":0,"p_vib_speed":0,"p_arp_mod":0,"p_arp_speed":0,"p_duty":0.57,"p_duty_ramp":0,"p_repeat_speed":0.74,"p_pha_offset":0,"p_pha_ramp":0,"p_lpf_freq":1,"p_lpf_ramp":0,"p_lpf_resonance":0,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.25,"sample_rate":44100,"sample_size":8};
+		var aSpendGold={"oldParams":true,"wave_type":1,"p_env_attack":0,"p_env_sustain":0.03,"p_env_punch":0.42,"p_env_decay":0.23,"p_base_freq":0.64,"p_freq_limit":0,"p_freq_ramp":0,"p_freq_dramp":0,"p_vib_strength":0,"p_vib_speed":0,"p_arp_mod":0.39,"p_arp_speed":0.67,"p_duty":0,"p_duty_ramp":0,"p_repeat_speed":0,"p_pha_offset":0,"p_pha_ramp":0,"p_lpf_freq":1,"p_lpf_ramp":0,"p_lpf_resonance":0,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.2,"sample_rate":44100,"sample_size":8};
+		var aTornado={"oldParams":true,"wave_type":0,"p_env_attack":0.07,"p_env_sustain":0.54,"p_env_punch":0.01,"p_env_decay":0.62,"p_base_freq":0.58,"p_freq_limit":0,"p_freq_ramp":-0.02,"p_freq_dramp":0.08,"p_vib_strength":0.33,"p_vib_speed":0.92,"p_arp_mod":-0.99,"p_arp_speed":0.85,"p_duty":-0.82,"p_duty_ramp":-0.03,"p_repeat_speed":-0.77,"p_pha_offset":0.009,"p_pha_ramp":0.002,"p_lpf_freq":0.02,"p_lpf_ramp":0.35,"p_lpf_resonance":-0.72,"p_hpf_freq":0.15,"p_hpf_ramp":-0.07,"sound_vol":0.25,"sample_rate":44100,"sample_size":8};
+		var anime={"oldParams":true,"wave_type":1,"p_env_attack":0,"p_env_sustain":0.4,"p_env_punch":0.02,"p_env_decay":0.5,"p_base_freq":0.32,"p_freq_limit":0,"p_freq_ramp":0.62,"p_freq_dramp":-0.17,"p_vib_strength":-0.21,"p_vib_speed":-0.15,"p_arp_mod":0.76,"p_arp_speed":-0.46,"p_duty":-0.89,"p_duty_ramp":0.41,"p_repeat_speed":0.89,"p_pha_offset":-0.14,"p_pha_ramp":0.06,"p_lpf_freq":0.6,"p_lpf_ramp":-0.28,"p_lpf_resonance":-0.86,"p_hpf_freq":0,"p_hpf_ramp":-0.42,"sound_vol":0.25,"sample_rate":44100,"sample_size":8};
+		var win={"oldParams":true,"wave_type":1,"p_env_attack":-0.05,"p_env_sustain":0.45,"p_env_punch":0.29,"p_env_decay":0.54,"p_base_freq":0.96,"p_freq_limit":0,"p_freq_ramp":0,"p_freq_dramp":-0.001,"p_vib_strength":0.02,"p_vib_speed":-0.31,"p_arp_mod":-0.89,"p_arp_speed":-0.96,"p_duty":0.55,"p_duty_ramp":-0.16,"p_repeat_speed":-0.38,"p_pha_offset":-0.02,"p_pha_ramp":-0.11,"p_lpf_freq":0.96,"p_lpf_ramp":0.75,"p_lpf_resonance":0.37,"p_hpf_freq":0.11,"p_hpf_ramp":0.34,"sound_vol":0.25,"sample_rate":44100,"sample_size":8};
+		var aTomb={"oldParams":true,"wave_type":2,"p_env_attack":0.07,"p_env_sustain":0.57,"p_env_punch":0.07,"p_env_decay":-0.48,"p_base_freq":0.51,"p_freq_limit":0,"p_freq_ramp":-0.002,"p_freq_dramp":0,"p_vib_strength":0.94,"p_vib_speed":0.96,"p_arp_mod":-0.7,"p_arp_speed":0.54,"p_duty":0.13,"p_duty_ramp":-0.86,"p_repeat_speed":0.79,"p_pha_offset":-0.01,"p_pha_ramp":-0.22,"p_lpf_freq":0.99,"p_lpf_ramp":0.02,"p_lpf_resonance":-0.45,"p_hpf_freq":0.12,"p_hpf_ramp":0,"sound_vol":0.25,"sample_rate":44100,"sample_size":8};
+		var aLadder={"oldParams":true,"wave_type":2,"p_env_attack":0.29,"p_env_sustain":0.15,"p_env_punch":0.02,"p_env_decay":0.2,"p_base_freq":0.94,"p_freq_limit":0,"p_freq_ramp":-0.57,"p_freq_dramp":-0.96,"p_vib_strength":0,"p_vib_speed":0.91,"p_arp_mod":0.27,"p_arp_speed":-0.7,"p_duty":0.24,"p_duty_ramp":0.13,"p_repeat_speed":0.45,"p_pha_offset":-0.2,"p_pha_ramp":-0.56,"p_lpf_freq":0.13,"p_lpf_ramp":-0.01,"p_lpf_resonance":0.56,"p_hpf_freq":0,"p_hpf_ramp":-0.06,"sound_vol":0.25,"sample_rate":44100,"sample_size":8};
+		var aAtomic={"oldParams":true,"wave_type":0,"p_env_attack":-0.27,"p_env_sustain":0.38,"p_env_punch":0.15,"p_env_decay":0.36,"p_base_freq":0.49,"p_freq_limit":0,"p_freq_ramp":0,"p_freq_dramp":-0.003,"p_vib_strength":0.26,"p_vib_speed":0.98,"p_arp_mod":0.08,"p_arp_speed":-0.48,"p_duty":-0.25,"p_duty_ramp":0.7,"p_repeat_speed":-0.37,"p_pha_offset":-0.61,"p_pha_ramp":0.08,"p_lpf_freq":0.76,"p_lpf_ramp":0,"p_lpf_resonance":-0.73,"p_hpf_freq":0,"p_hpf_ramp":0,"sound_vol":0.25,"sample_rate":44100,"sample_size":8};
+		var aEnd={"oldParams":true,"wave_type":2,"p_env_attack":0.05,"p_env_sustain":0.92,"p_env_punch":0.45,"p_env_decay":-0.33,"p_base_freq":0.7,"p_freq_limit":0,"p_freq_ramp":-0.06,"p_freq_dramp":-0.82,"p_vib_strength":-0.74,"p_vib_speed":-0.43,"p_arp_mod":-0.35,"p_arp_speed":0.46,"p_duty":-0.09,"p_duty_ramp":0.31,"p_repeat_speed":0.88,"p_pha_offset":-0.65,"p_pha_ramp":0.12,"p_lpf_freq":0.78,"p_lpf_ramp":-0.35,"p_lpf_resonance":0.8,"p_hpf_freq":0,"p_hpf_ramp":-0.003,"sound_vol":0.25,"sample_rate":44100,"sample_size":8};
+		var aMega={"oldParams":true,"wave_type":1,"p_env_attack":0.36,"p_env_sustain":0.65,"p_env_punch":0,"p_env_decay":0.69,"p_base_freq":1,"p_freq_limit":0,"p_freq_ramp":0.18,"p_freq_dramp":-1,"p_vib_strength":0.34,"p_vib_speed":0.71,"p_arp_mod":-0.78,"p_arp_speed":0.29,"p_duty":0.78,"p_duty_ramp":-0.23,"p_repeat_speed":0.59,"p_pha_offset":1,"p_pha_ramp":-0.54,"p_lpf_freq":0.16,"p_lpf_ramp":0.05,"p_lpf_resonance":0.41,"p_hpf_freq":0.17,"p_hpf_ramp":-0.04,"sound_vol":0.25,"sample_rate":44100,"sample_size":8};
+
+		function d6(numDice, user) {
+			var result = 0;
+			var fail = 0;
+			for (var i = 0; i < numDice; i++) {
+				var diceRoll = Math.floor(Math.random() * 6) + 1;
+				if (diceRoll === 1) { fail++; }
+				result += diceRoll;
+			}
+			if (numDice > 1 && fail === numDice) {
+				result = -9999;
+			}
+			return result;
+		}
+
+		function consoleMessage(msg) {
+			var line = $("span.line")[0];
+			if (line) {
+				line.innerHTML += "<span>" + msg + "</span>";
+			}
+		}
+
+		function updateStats() {
+			document.querySelectorAll('.stats > span').forEach(el => el.classList.remove('blink'));
+
+			var lifeEl = document.getElementById('life');
+			var forceEl = document.getElementById('force');
+			var manaEl = document.getElementById('mana');
+			var xpEl = document.getElementById('XP');
+			var goldEl = document.getElementById('gold');
+
+			var tmpLife = lifeEl.innerText;
+			var tmpForce = forceEl.innerText;
+			var tmpMana = manaEl.innerText;
+			var tmpXP = xpEl.innerText;
+			var tmpGold = goldEl.innerText;
+
+			if (gotItem(getId('🔱'))) { maxLife = 1; }
+			if (life > maxLife) { life = maxLife; }
+			life = Math.floor(life);
+			force = Math.max(0, Math.floor(force));
+			mana = Math.max(0, Math.floor(mana));
+			XP = Math.floor(XP);
+			gold = Math.max(0, Math.floor(gold));
+
+			lifeEl.textContent = '' + life;
+			forceEl.textContent = '' + force;
+			manaEl.textContent = '' + mana;
+			xpEl.textContent = '' + XP;
+			goldEl.textContent = '' + gold;
+
+			if (tmpLife !== lifeEl.innerText) document.getElementById('lifeP').classList.add('blink');
+			if (tmpForce !== forceEl.innerText) document.getElementById('forceP').classList.add('blink');
+			if (tmpMana !== manaEl.innerText) document.getElementById('manaP').classList.add('blink');
+			if (tmpXP !== xpEl.innerText) document.getElementById('XPP').classList.add('blink');
+			if (tmpGold !== goldEl.innerText) document.getElementById('goldP').classList.add('blink');
+
+			document.getElementById('XPP').style.display = (XP >= 7) ? "inline-block" : "none";
+			document.getElementById('goldP').style.display = (gold > 0) ? "inline-block" : "none";
+
+			var fleurId = getId(String.fromCharCode(0x269C, 0xFE0F));
+			if (life <= 0 && gotItem(fleurId)) {
+				maxLife = Math.max(1, maxLife);
+				life = maxLife;
+				var fIdx = bag.indexOf('' + fleurId);
+				if (fIdx !== -1) bag.splice(fIdx, 1);
+				setTimeout(() => {
+					$('.item').each(function() {
+						if ($(this).find('.id').text() === '' + fleurId) $(this).remove();
+					});
+					sfxrPlay(aSpell);
+					updateStats();
+				}, speed * 2);
+			}
+
+			if (life <= 0) {
+				document.body.className = 'toggleBlack';
+				sfxrPlay(aDeath);
+				hideGame(1);
+				var portraitEl = document.getElementById('portrait');
+				portraitEl.textContent = "💀";
+				portraitEl.style.opacity = "1";
+				document.querySelector("#me span.name").style.opacity = "1";
+				if (death !== 1) { w93('unlock', 'emojirpg.death'); w93('increment', 'emojirpg.deaths'); }
+				death = 1;
+			}
+		}
+
+		// --- ADVENTURE CARD DEFINITIONS ---
+		var adventure = [
+			// Monsters (type 1)
+			[1, "🐚", "Helix", "✊x1", "", ""],
+			[1, "🐌", "Snail", "✊x1", "", ""],
+			[1, "🐞", "Ladybug", "✊x2", "", ""],
+			[1, "🦟", "Mosquito", "✊x2", "", ""],
+			[1, "🐛", "Caterpillar", "✊x2", "", ""],
+			[1, "🐜", "Ant", "✊x2", "", ""],
+			[1, "🐓", "Chicken", "✊x3", "", "", "addCountrySingleObject(floor,country,'🍗');", "addCountrySingleObject(floor,country,'🥚');"],
+			[1, "🐇", "Rabbit", "✊x3", "", "", "", "addMonster(getId('🐇'));"],
+			[1, "🐁", "Mouse", "✊x3", "", ""],
+			[1, "🐖", "Pig", "✊x3", "", ""],
+			[1, "🐀", "Rat", "✊x3", "", ""],
+			[1, "🐢", "Turtle", "✊x3", "", ""],
+			[1, "⛄", "Snowman", "✊x3", "Everytime ⛄ wins a battle ⛄ gets +1✊", "", "", "adventure[getId('⛄')][3]='✊x'+(Number(adventure[getId('⛄')][3].split('x')[1])+1);"],
+			[1, "👤", "Guy", "✊x3", "Fight 👤 or -1💰", "", "", "gold=Math.max(0,gold-1);updateStats();"],
+			[1, "👥", "Guys", "✊x4", "Fight 👥 or -1💰", "", "", "gold=Math.max(0,gold-2);updateStats();"],
+			[1, "🐏", "Ram", "✊x4", "", ""],
+			[1, "🦂", "Scorpion", "✊x4", "", ""],
+			[1, "🐅", "Tiger", "✊x5", "", ""],
+			[1, "🐆", "Leopard", "✊x5", "", ""],
+			[1, "🐂", "Bull", "✊x5", "", ""],
+			[1, "🐊", "Crocodile", "✊x5", "", ""],
+			[1, "🐲", "Dragon<s></s>Head", "✊x6", "", ""],
+			[1, "👹", "Ogre", "✊x6", "", ""],
+			[1, "🐋", "Whale", "✊x6", "", ""],
+			[1, "🐉", "Dragon", "✊x7", "", ""],
+			[1, "👓", "Hipster", "✊x?", "Same ✊ as you", ""],
+			[1, "🦏", "Rhinoceros", "✊x6", "", ""],
+			[1, "🐘", "Elephant", "✊x6", "", ""],
+			[1, "🦣", "Mammouth", "✊x7", "", ""],
+			[1, "🦕", "Sauropode", "✊x7", "", ""],
+			[1, "🦖", "T-Rex", "✊x8", "", "", "addCountrySingleObject(floor,country,'🍖');", ""],
+
+			// Spirits (type 2)
+			[2, "🪱", "Worm", "✨x1", "", ""],
+			[2, "🦇", "Bat", "✨x3", "", ""],
+			[2, "👻", "Ghost", "✨x3", "", ""],
+			[2, "🎃", "Jack", "✨x3", "", ""],
+			[2, "👽", "Alien", "✨x3", "If wins, steal 1✨", "", "", "mana=Math.max(0,mana-1);updateStats();"],
+			[2, "💀", "Walking<s></s>Dead", "✨x3", "", ""],
+			[2, "🎭", "Schizophrenic", "✨x3", "", ""],
+			[2, "👯", "Evil<s></s>twins", "✨x4", "", ""],
+			[2, "👃", "Gogol", "✨x4", "", ""],
+			[2, "🍤", "Guild<s></s>Navigator", "✨x4", "", ""],
+			[2, "👺", "Tengu", "✨x10", "", ""],
+			[2, "🧟", "Zombie", "✨x5", "", ""],
+			[2, "🧌", "Troll", "✨x5", "", ""],
+			[2, "🧞", "Djinn", "✨x6", "", ""],
+			[2, "🧛‍♂️", "Vampire", "✨x8", "", ""],
+
+			// Items, Consumables & Weapons (type 4)
+			[4, "🍆", "Eggplant", "", "life=life+1;updateStats();", "0", "", ""],
+			[4, "🍎", "Red Apple", "", "life=life+1;updateStats();", "0", "", ""],
+			[4, "🍏", "Green Apple", "", "life=life+1;updateStats();", "0", "", ""],
+			[4, "🍑", "Peach", "", "life=life+1;updateStats();", "0", "", ""],
+			[4, "🍓", "Strawberry", "", "life=life+1;updateStats();", "0", "", ""],
+			[4, "🍒", "Cherries", "", "life=life+1;updateStats();", "0", "", ""],
+			[4, "🌶️", "Hot Pepper", "", "force=force+1;life=life-1;updateStats();", "0", "", ""],
+			[4, "🧄", "Garlic", "", "if(!hasMonster('🧛‍♂️')){life=life+1;updateStats();}else{removeCountryMonster(floor,country,'🧛‍♂️');addMonster(getId('🦇'));}", "0", "", ""],
+			[4, "✉️", "Envelope", "", "do7If('📮');", "", "", "gold=gold+Math.floor(Math.random()*6)+1;updateStats();"],
+			[4, "📩", "Envelope with Arrow", "", "do7If('📮');", "", "", "gold=gold+Math.floor(Math.random()*6)+1;updateStats();"],
+			[4, "📨", "Incoming Envelope", "", "do7If('📮');", "", "", "gold=gold+Math.floor(Math.random()*6)+1;updateStats();"],
+			[4, "💣", "Bomb", "", "bomb();", "0", ""],
+			[4, "🔪", "Hocho", "force=force+1;updateStats();", "force=force-1;updateStats();", "", ""],
+			[4, "💈", "Barber Pole", "", "", "", ""],
+			[4, "🚿", "Shower", "", "do7If('🛁');", "", "", "life=maxLife;updateStats();"],
+			[4, "⌛", "Hourglass", "speed=speed*0.7;", "speed=speed/0.7;addTime(1);", "0", ""],
+			[4, "⏳", "Hourglass With Flowing Sand", "speed=speed*0.7;", "speed=speed/0.7;addTime(1);", "0", ""],
+			[4, "⌚", "Watch", "speed=speed*0.7;", "speed=speed/0.7;addTime(1);", "0", ""],
+			[4, "⏰", "Alarm Clock", "speed=speed*0.7;", "speed=speed/0.7;addTime(1);", "0", ""],
+			[4, "🎈", "Balloon", "", "", "", ""],
+			[4, "🎉", "Party Popper", "", "", "", ""],
+			[4, "🎊", "Confetti Ball", "", "", "", ""],
+			[4, "🎏", "Carp Streamer", "", "", "", ""],
+			[4, "🎐", "Wind Chime", "", "", "", ""],
+			[4, "🎁", "Wrapped Present", "", "do7If('📮');", "", "", "gold=gold+Math.floor(Math.random()*6)+1;updateStats();"],
+			[4, "📯", "Postal Horn", "", "do7If('🧑‍🎨');", "", "gold=gold+1;updateStats();"],
+			[4, "📻", "Radio", "", "do7If('💻');", "", "XP=XP+Math.floor(Math.random()*6)+1;updateStats();"],
+			[4, "📱", "Mobile Phone", "", "badTweet();", "", ""],
+			[4, String.fromCharCode(0x260e, 0xfe0f), "Telephone", "", "", "", ""],
+			[4, "📟", "Pager", "", "", "", ""],
+			[4, "📠", "Fax Machine", "", "", "", ""],
+			[4, "🔋", "Battery", "", "", "", ""],
+			[4, "🔌", "Electric Plug", "", "", "", ""],
+			[4, "💻", "Personal Computer", "", "", "", ""],
+			[4, "💽", "Minidisc", "", "do7If('💻');", "", "", "XP=XP+Math.floor(Math.random()*6)+1;updateStats();"],
+			[4, "💾", "Floppy Disk", "", "do7If('💻');", "", "", "XP=XP+Math.floor(Math.random()*6)+1;updateStats();"],
+			[4, "💿", "Optical Disc", "", "do7If('💻');", "", "", "XP=XP+Math.floor(Math.random()*6)+1;updateStats();"],
+			[4, "📀", "DVD", "", "do7If('💻');", "", "", "XP=XP+Math.floor(Math.random()*6)+1;updateStats();"],
+			[4, "🧼", "Soap", "", "do7If('🛁');", "", "", "life=maxLife;updateStats();"],
+			[4, "🎥", "Movie Camera", "", "do7If('🧑‍🎨');", "", "gold=gold+1;updateStats();"],
+			[4, "📺", "Television", "", "do7If('💻');", "", "XP=XP+Math.floor(Math.random()*6)+1;updateStats();"],
+			[4, "📷", "Camera", "", "do7If('🧑‍🎨');", "", "", "gold=gold+1;updateStats();"],
+			[4, "📹", "Video Camera", "", "do7If('📺');", "", "", "XP=XP+Math.floor(Math.random()*6)+1;updateStats();"],
+			[4, "📼", "Videocassette", "", "do7If('📺');", "", "", "XP=XP+Math.floor(Math.random()*6)+1;updateStats();"],
+			[4, "🔎", "Magnifying Glass", "", "", "", ""],
+			[4, "🔭", "Telescope", "", "do7If('👩‍🔬');", "", "", "XP=XP+1;updateStats();"],
+			[4, "📡", "Satellite Antenna", "", "do7If('📺');", "", "", "XP=XP+Math.floor(Math.random()*6)+1;updateStats();"],
+			[4, "💡", "Electric Light Bulb", "", "", "", ""],
+			[4, "🔦", "Electric Torch", "", "", "", ""],
+			[4, "🏮", "Izakaya Lantern", "", "", "", ""],
+			[4, "📔", "Notebook With Decorative Cover", "", "mana=mana+1;updateStats();", "0", ""],
+			[4, "📕", "Closed Book", "", "mana=mana+1;updateStats();", "0", ""],
+			[4, "📖", "Open Book", "", "mana=mana+1;updateStats();", "0", ""],
+			[4, "📗", "Green Book", "", "mana=mana+1;updateStats();", "0", ""],
+			[4, "📘", "Blue Book", "", "mana=mana+1;updateStats();", "0", ""],
+			[4, "📙", "Orange Book", "", "mana=mana+1;updateStats();", "0", ""],
+			[4, "📚", "Books", "", "mana=mana+1;updateStats();", "0", ""],
+			[4, "📓", "Notebook", "", "mana=mana+1;updateStats();", "0", ""],
+			[4, "📃", "Page With Curl", "", "mana=mana+1;updateStats();", "0", ""],
+			[4, "📜", "Scroll", "", "mana=mana+1;updateStats();", "0", ""],
+			[4, "📄", "Page Facing Up", "", "mana=mana+1;updateStats();", "0", ""],
+			[4, "📰", "Newspaper", "", "mana=mana+1;updateStats();", "0", ""],
+			[4, "📑", "Bookmark Tabs", "", "mana=mana+1;updateStats();", "0", ""],
+			[4, "🔖", "Bookmark", "", "mana=mana+1;updateStats();", "0", ""],
+			[4, "💰", "Money Bag", "", "gold=gold+5;updateStats();", "0", ""],
+			[4, "🪙", "Coin", "", "do7If('⛪');gold=gold+1;updateStats();", "0", "", "gold=Math.max(0,gold-1);alignement='good';updateStats();consoleMessage('🕊️');sfxrPlay(aLevel);"],
+			[4, "💎", "Gem Stone", "", "gold=gold+10;updateStats();", "0", ""],
+			[4, "💴", "Banknote With Yen Sign", "", "gold=gold+1;updateStats();", "0", ""],
+			[4, "💵", "Banknote With Dollar Sign", "", "gold=gold+1;updateStats();", "0", ""],
+			[4, "💶", "Banknote With Euro Sign", "", "gold=gold+1;updateStats();", "0", ""],
+			[4, "💷", "Banknote With Pound Sign", "", "gold=gold+1;updateStats();", "0", ""],
+			[4, "💸", "Money With Wings", "", "gold=0;updateStats();", "0", ""],
+			[4, "💳", "Credit Card", "", "gold=gold+1;updateStats();", "0", ""],
+			[4, "🖼", "Canvas", "", "do7If('🧑‍🎨');", "", "", "gold=gold+1;updateStats();"],
+			[4, "🎨", "Palette", "", "do7If('🧑‍🎨');", "", "", "gold=gold+1;updateStats();"],
+			[4, "🖍️", "Crayon", "", "do7If('🧑‍🎨');", "", "", "gold=gold+1;updateStats();"],
+			[4, "📈", "Chart Increasing", "", "gold=gold*2;updateStats();", "0", ""],
+			[4, "📉", "Chart Decreasing", "", "gold=Math.floor(gold/2);updateStats();", "0", ""],
+			[4, "📧", "E-Mail", "", "do7If('📮');", "", "", "gold=gold+Math.floor(Math.random()*10)+1;updateStats();"],
+			[4, "📦", "Package", "", "do7If('📮');", "", "", "gold=gold+Math.floor(Math.random()*10)+1;updateStats();"],
+			[4, "📌", "Pushpin", "force=force+1;updateStats();", "do7If('🎈');force=force-1;updateStats();", "", "", "removeCountryObject(floor,country,'🎈');consoleMessage('💥');XP=XP+Math.floor(Math.random()*6)+Math.floor(Math.random()*6)+2;updateStats();"],
+			[4, "👅", "Tongue", "", "do7If('🔋');do8If('🔌');", "", "", "removeCountryObject(floor,country,'🔋');mana=mana+Math.floor(Math.random()*3)+1;updateStats();", "shocked();"],
+			[4, "📎", "Paperclip", "", "", "", ""],
+			[4, "📐", "Triangular Ruler", "", "do7If('👩‍🔬');do8If('🧑‍🎨');", "", "", "XP=XP+1;updateStats();", "gold=gold+1;updateStats();"],
+			[4, "🧮", "Abacus", "", "do7If('👩‍🔬');", "", "", "XP=XP+1;updateStats();"],
+			[4, "🔬", "Microscope", "", "do7If('👩‍🔬');", "", "", "XP=XP+1;updateStats();"],
+			[4, "🔑", "Key", "", "", "", ""],
+			[4, "🗝", "Old Key", "", "", "", ""],
+			[4, "💩", "Poop", "", "do7If('🚽');", "", "", "poop();"],
+			[4, "🔨", "Hammer", "force=force+1;updateStats();", "force=force-1;updateStats();", "", ""],
+			[4, "⛏", "Pick", "force=force+1;updateStats();", "force=force-1;updateStats();", "", ""],
+			[4, "🗡", "Dagger", "force=force+1;updateStats();", "force=force-1;updateStats();", "", ""],
+			[4, "🏹", "Bow", "force=force+1;updateStats();", "force=force-1;updateStats();", "", ""],
+			[4, "🔫", "Pistol", "force=force+2;updateStats();", "force=force-2;updateStats();", "", ""],
+			[4, "🔧", "Wrench", "force=force+1;updateStats();", "force=force-1;updateStats();", "", ""],
+			[4, "🔩", "Nut and Bolt", "force=force+1;updateStats();", "force=force-1;updateStats();", "", ""],
+			[4, "🎸", "Guitar", "mana=mana+1;updateStats();", "mana=mana-1;updateStats();do7If('🧑‍🎨');", "", "", "gold=gold+1;updateStats();"],
+			[4, "🛡", "Shield", "maxLife=maxLife+1;life=life+1;updateStats();", "maxLife=maxLife-1;life=life-1;updateStats();", "", ""],
+			[4, "🔗", "Link Symbol", "", "", "", ""],
+			[4, "💉", "Syringe", "", "force=force*2;life=life-1;updateStats();", "0", function(){force=Math.floor(force/2);updateStats();}],
+			[4, "💊", "Pill", "", "force=force*2;life=life-1;updateStats();", "0", function(){force=Math.floor(force/2);updateStats();}],
+			[4, "🚬", "Cigarette", "", "force=force*2;life=life-1;updateStats();", "0", function(){force=Math.floor(force/2);updateStats();}],
+			[4, "🥃", "Tumbler Glass", "", "force=force*2;life=life-1;updateStats();", "0", function(){force=Math.floor(force/2);updateStats();}],
+			[4, "🔮", "Crystal Ball", "", "var t=(Math.floor(Math.random()*6)+1)+(Math.floor(Math.random()*6)+1);XP=XP+t;updateStats();consoleMessage('🎓');", "0", ""],
+			[4, "🎴", "Ancestral Recall", "", "ancestralRecall(3);", "0", ""],
+			[4, "🎲", "Dice", "", "ancestralRecall(Math.floor(Math.random()*6)+1);", "0", ""],
+
+			// NEW ARSENAL: WEAPONS & OFF-HANDS
+			[4, "⚔️", "Broadsword", "force=force+3;updateStats();", "force=force-3;updateStats();", "", ""],
+			[4, "🪓", "Battleaxe", "force=force+2;updateStats();", "force=force-2;updateStats();", "", ""],
+			[4, "🪄", "Magic Wand", "mana=mana+2;updateStats();", "mana=mana-2;updateStats();", "", ""],
+			[4, "🥊", "Boxing Glove", "force=force+1;updateStats();", "force=force-1;updateStats();", "", ""],
+			[4, "⚡", "Lightning Rod", "force=force+2;mana=mana+2;updateStats();", "force=force-2;mana=mana-2;updateStats();", "", ""],
+			[4, "🔰", "Buckler", "maxLife=maxLife+1;life=life+1;updateStats();", "maxLife=maxLife-1;life=life-1;updateStats();", "", ""],
+			[4, "🧿", "Nazar Amulet", "mana=mana+2;updateStats();", "mana=mana-2;updateStats();", "", ""],
+			[4, "🪤", "Spiked Buckler", "force=force+1;maxLife=maxLife+1;life=life+1;updateStats();", "force=force-1;maxLife=maxLife-1;life=life-1;updateStats();", "", ""],
+			[4, "🕯️", "Sanctified Candle", "mana=mana+1;updateStats();", "do7If('⛪');mana=mana-1;updateStats();", "", "", "alignement='good';maxLife+=1;life+=1;updateStats();consoleMessage('🕊️');sfxrPlay(aSpell);"],
+			[4, "🍶", "Sacred Flask", "maxLife=maxLife+1;life=life+1;mana=mana+1;updateStats();", "maxLife=maxLife-1;life=life-1;mana=mana-1;updateStats();", "", ""],
+			[4, "🖤", "Black Heart", "force=force+3;alignement='bad';updateStats();", "force=force-3;updateStats();", "", ""],
+
+			// Followers (type 5)
+			[5, "🗿", "Moaï", "", "", "", ""],
+			[5, "🃏", "Joker", "force=force-1;updateStats();", "force=force+1;gold=gold*6;updateStats();sfxrPlay(anime);", "2", ""],
+			[5, "🕴️", "Peter Tosh", "gold=gold+1;updateStats();", "gold=gold-1;updateStats();", "", ""],
+			[5, "🦉", "Owl", "mana=mana+1;updateStats();", "mana=mana-1;updateStats();", "", ""],
+			[5, "🧙‍♀️", "Mage", "if(alignement=='good'){maxLife+=2;life+=2;updateStats();}if(alignement=='bad'){mana+=2;updateStats();}if(alignement=='neutral'){force+=2;updateStats();}", "if(alignement=='good'){maxLife-=2;life-=2;updateStats();}if(alignement=='bad'){mana-=2;updateStats();}if(alignement=='neutral'){force-=2;updateStats();}", "", ""],
+			[5, "🎎", "Japanese Dolls", "maxLife=maxLife+1;life=life+1;updateStats();", "maxLife=maxLife-1;life=life-1;updateStats();", "", ""],
+			[5, "👶", "Baby", "", "", "", ""],
+			[5, "👧", "Girl", "", "", "", ""],
+			[5, "🐶", "Puppy", "", "", "", ""],
+			[5, "👸", "Princess", "maxLife=maxLife+1;life=life+1;updateStats();", "maxLife=maxLife-1;life=life-1;updateStats();", "", ""],
+			[5, "🧑‍🌾", "Farmer", "", "", "", ""],
+			[5, "🧜‍♀️", "Mermaid", "", "", "", ""],
+			[5, "🤷", "Shrugger", "force=force-1;mana=mana+1;updateStats();", "force=force+1;mana=mana-1;updateStats();", "", ""],
+			[5, "🐴", "Horse", "", "", "", ""],
+			[5, "🦧", "Orangutan", "", "", "", ""],
+			[5, "🐻", "Bear", "", "", "", ""],
+
+			// Combos (type 6)
+			[6, "🚪", "Door", "drop('🗿');nL('🚪');floor=Math.floor(Math.random()*$('#countries').children().length);country=Math.floor(Math.random()*$($('#countries').children()[floor]).children().length);setCountry(country);sfxrPlay(aDoor);if(floor==2&&country==4){achieve('🚪');}", "", "", ["🔑"]],
+			[6, "🔒", "Lock", "if(getId('🔒')!=undefined){replaceEmoji(getId('🔒'),'🔓');sfxrPlay(aDoor);}", "", "", ["🗝"]],
+			[6, "📮", "Postbox", "", "", "", ""],
+			[6, "🚽", "Toilet", "", "", "", ""],
+			[6, "🛁", "Bathtub", "", "", "", ""],
+			[6, "🗑️", "Trash", "", "", "", ""],
+			[6, "🚁", "Helicopter", "helico();", "", "", ""],
+			[6, "🧑‍🎨", "Artist", "", "", "", ""],
+			[6, "👩‍🔬", "Scientist", "", "", "", ""],
+			[6, "🤑", "Money-Mouth Face", "pay();", "", "", ""],
+			[6, "😈", "Devil", "devil();", "", "", ""],
+			[6, "👼", "Angel", "angel();", "", "", ""],
+			[6, "🎰", "Gambling Machine", "gamble();", "", "", ""],
+			[6, "⛪", "Church", "if(alignement=='good'&&life==maxLife){if(mana>0){mana=mana-1;life=maxLife;updateStats();sfxrPlay(aLevel);}else{sfxrPlay(aN);}}if(alignement=='bad'){if(life>0){life=life-1;maxLife=maxLife-1;mana=mana+1;updateStats();sfxrPlay(aLevel);}else{sfxrPlay(aN);}}if(alignement=='neutral'){sfxrPlay(aN);}", "", "", ""],
+
+			// Special Trades (type 7)
+			[7, "🧸", "Teddy Bear", "", "do7If('👶');", "", "", "addCountrySingleObject(floor,country,'🎀');removeCountryObject(floor,country,'👶');"],
+			[7, "🎀", "Ribbon", "", "do7If('👧');", "", "", "addCountrySingleObject(floor,country,'🥕');removeCountryObject(floor,country,'👧');"],
+			[7, "🥕", "Carrot", "", "do7If('🐴');do8If('🐇');", "", "", "addCountrySingleObject(floor,country,'🍌');removeCountryObject(floor,country,'🐴');", "addMonster(getId('🐇'));"],
+			[7, "🍌", "Banana", "", "do7If('🦧');", "", "", "addCountrySingleObject(floor,country,'🪃');removeCountryObject(floor,country,'🦧');"],
+			[7, "🪃", "Boomerang", "", "do7If('🐶');", "", "", "addCountrySingleObject(floor,country,'🍯');removeCountryObject(floor,country,'🐶');"],
+			[7, "🍯", "Honey", "", "do7If('🐻');", "", "", "addCountrySingleObject(floor,country,'❓');removeCountryObject(floor,country,'🐻');"],
+			[7, "❓", "Question", "", "do7If('🤷');do8If('🎭');", "", "", "addCountrySingleObject(floor,country,'🌺');removeCountryObject(floor,country,'🤷');", "addCountrySingleObject(floor,country,'🧿');alignement='neutral';updateStats();consoleMessage('👁️');sfxrPlay(aSpell);"],
+			[7, "🌺", "Hibiscus", "", "do7If('🧑‍🌾');", "", "", "addCountrySingleObject(floor,country,'💌');removeCountryObject(floor,country,'🧑‍🌾');"],
+			[7, "💌", "Love Letter", "", "do7If('👸');", "", "", "addCountrySingleObject(floor,country,'🧹');removeCountryObject(floor,country,'👸');"],
+			[7, "🧹", "Broom", "", "do7If('🧙‍♀️');", "", "", "addCountrySingleObject(floor,country,'🪝');removeCountryObject(floor,country,'🧙‍♀️');"],
+			[7, "🪝", "Hook", "", "do7If('🧜‍♀️');", "", "", "addCountrySingleObject(floor,country,'🪶');removeCountryObject(floor,country,'🧜‍♀️');"],
+			[7, "🪶", "Feather", "", "do7If('🦉');", "", "", "addCountrySingleObject(floor,country,'📿');removeCountryObject(floor,country,'🦉');"],
+			[7, "📿", "Prayer Beads", "", "do7If('⛪');do8If('🪦');", "", "", "addCountrySingleObject(floor,country,'🪞');removeCountryObject(floor,country,'⛪');", "addCountrySingleObject(floor,country,'🖤');alignement='bad';achieve('🖤');consoleMessage('💀🖤');sfxrPlay(aDeath);"],
+			[7, "🪞", "Mirror", "", "mirrorMode();", "2", "", ""],
+			[7, "🦴", "Bone", "", "do7If('👩‍🔬');", "", "", "XP=XP+7;updateStats();"],
+			[7, "🍖", "Meat on Bone", "", "life=life+5;updateStats();addCountrySingleObject(floor,country,'🦴');", "0", "", ""],
+			[7, "🥚", "Egg", "", "life=life+1;updateStats();", "0", "", ""],
+			[7, "🍗", "Poultry Leg", "", "life=life+1;updateStats();", "0", "", ""],
+			[7, "🔱", "Trident", "force=force+10;mana=mana+10;maxLife=1;life=1;updateStats();", "force=force-10;mana=mana-10;updateStats();", "", ""],
+			[7, String.fromCharCode(0x269C, 0xFE0F), "Fleur-de-lis", "", "", "", ""],
+
+			// Special Triggers (type 8)
+			[8, "🪜", "ladder", "sfxrPlay(aLadder);d151();", "", "", ""],
+			[8, "🪦", "Tombstone", "sfxrPlay(aTomb);d02();", "", "", ""],
+			[8, "🌀", "Cyclone", "sfxrPlay(aTomb);d12();", "", "", ""],
+			[8, "🕳", "Hole", "sfxrPlay(aTomb);d22();", "", "", ""],
+			[8, "🙏", "Thank You", "sfxrPlay(aEnd);intro();", "", "", ""],
+			[8, "🏆", "Grail", "grail();", "", "", ""],
+
+			// Bosses (type 9)
+			[9, "👑", "Nemesis", "?x20", "", "", "bossWin();achieve('👑');", "bossLoose();"],
+			[9, "🏵", "Mega Nemesis", "?x400", "", "", "bossWin();achieve('🏵');", "bossLoose();"],
+			[9, "🧬", "Giga Nemesis", "?x160000", "", "", "bossWin();achieve('🧬');", "bossLoose();"],
+
+			// Rare Cryptid & Cosmic Encounters
+			[1, "🫈", "Bigfoot", "✊x9", "Mythical Sasquatch of the Pacific Northwest", "", "addCountrySingleObject(floor,country,'🍖');achieve('🫈');", "life=Math.max(0,life-1);updateStats();"],
+			[2, "🛸", "UFO", "✨x9", "Unidentified Flying Object from Area 51", "", "mana+=5;addCountrySingleObject(floor,country,'🔮');achieve('🛸');updateStats();", "mana=Math.max(0,mana-2);updateStats();"]
+		];
+
+		// Entity Generation Functions
+		function addMonster(monsterId) {
+			var tempClass = adventure[monsterId][3].split("x")[0];
+			if (tempClass === "?") {
+				tempClass = (force >= mana) ? "✊" : "✨";
+			}
+			var tempPow = adventure[monsterId][3].split("x")[1];
+			var elem = $(
+				"<div class='mon'>" +
+					"<span class='id' style='display:none;'>" + monsterId + "</span>" +
+					"<span class='name'>" + adventure[monsterId][1] + adventure[monsterId][2] +
+						"<span class='monsterStats'>" + tempClass + "<span class='monsterStatsPower'>x" + tempPow + "</span></span>" +
+					"</span>" +
+				"</div>"
+			);
+			$("#monsters").append(elem);
+			countriesMonsters[floor][country].push(monsterId);
+		}
+
+		function addObject(objectId) {
+			var elem = $(
+				"<div class='object'>" +
+					"<span class='id' style='display:none;'>" + objectId + "</span>" +
+					"<span class='name'>" + adventure[objectId][1] + "</span>" +
+				"</div>"
+			);
+			$("#monsters").append(elem);
+			countriesObjects[floor][country].push(objectId);
+		}
+
+		function removeCountryObject(f, c, emoji) {
+			var eId = parseInt(getId(emoji), 10);
+			var idx = countriesObjects[f][c].indexOf(eId);
+			if (idx !== -1) countriesObjects[f][c].splice(idx, 1);
+			refreshMonsters();
+		}
+
+		function removeCountryMonster(f, c, emoji) {
+			var eId = parseInt(getId(emoji), 10);
+			var idx = countriesMonsters[f][c].indexOf(eId);
+			if (idx !== -1) countriesMonsters[f][c].splice(idx, 1);
+			refreshMonsters();
+		}
+
+		function addCountryObject(f, c, emoji) {
+			var eId = parseInt(getId(emoji), 10);
+			countriesObjects[f][c].push(eId);
+			refreshMonsters();
+		}
+
+		function addCountrySingleObject(f, c, emoji) {
+			var eId = parseInt(getId(emoji), 10);
+			countriesObjects[f][c].push(eId);
+			$("#monsters").append("<div class='object'><span class='id' style='display:none;'>" + eId + "</span><span class='name'>" + adventure[eId][1] + "</span></div>");
+			sfxrPlay(aSpawn);
+		}
+
+		function nL(emoji) {
+			consoleMessage('✔');
+			$("#console").prepend('<span class="line"></span>');
+			consoleMessage(emoji);
+		}
+
+		function helico() {
+			if (gold >= 7) {
+				drop('🗿');
+				sfxrPlay(aHelico);
+				gold -= 7;
+				removeCountryObject(floor, country, "🚁");
+				floor = (floor + 1) % 2;
+				country = Math.floor(Math.random() * countriesObjects[floor].length);
+				nL("🚁");
+				addCountryObject(floor, country, "🚁");
+				setCountry(country);
+				updateStats();
+			} else {
+				sfxrPlay(aN);
+			}
+		}
+
+		function pay() {
+			if (gold > 0) {
+				gold--;
+				price--;
+				sfxrPlay(aSpendGold);
+				updateStats();
+				if (price === 0) {
+					removeCountryObject(floor, country, "🤑");
+					setTimeout(function () {
+						sfxrPlay(aStart);
+						addCountryObject(floor, country, String.fromCharCode(0x269C, 0xFE0F));
+					}, speed * 8);
+				}
+			} else {
+				sfxrPlay(aN);
+			}
+		}
+
+		function gamble() {
+			if (gold > 0) {
+				gold--;
+				if (Math.floor(Math.random() * 6) + 1 === 6) {
+					addCountrySingleObject(floor, country, '🧸');
+					sfxrPlay(aSpell);
+					removeCountryObject(floor, country, '🎰');
+				} else {
+					sfxrPlay(aN);
+				}
+				updateStats();
+			} else {
+				sfxrPlay(aN);
+			}
+		}
+
+		function devil() {
+			if (alignement === 'bad') {
+				maxLife++; life++; updateStats();
+				sfxrPlay(aSpell);
+			} else if (alignement === 'neutral') {
+				alignement = 'bad';
+				sfxrPlay(aItemUsed);
+			} else if (alignement === 'good') {
+				maxLife = Math.max(1, maxLife - 1);
+				life = Math.max(0, life - 1);
+				updateStats();
+				sfxrPlay(aHurt);
+			}
+			consoleMessage('😈');
+			removeCountryObject(floor, country, '😈');
+		}
+
+		function angel() {
+			if (alignement === 'good') {
+				maxLife++; life++; updateStats();
+				sfxrPlay(aSpell);
+			} else if (alignement === 'neutral') {
+				alignement = 'good';
+				sfxrPlay(aItemUsed);
+			} else if (alignement === 'bad') {
+				maxLife = Math.max(1, maxLife - 1);
+				life = Math.max(0, life - 1);
+				updateStats();
+				sfxrPlay(aHurt);
+			}
+			consoleMessage('👼');
+			removeCountryObject(floor, country, '👼');
+		}
+
+		function refreshMonsters() {
+			var frag = document.createDocumentFragment();
+			var mList = countriesMonsters[floor][country] || [];
+			var oList = countriesObjects[floor][country] || [];
+
+			for (var i = 0; i < mList.length; i++) {
+				var mId = mList[i];
+				var tempClass = adventure[mId][3].split("x")[0];
+				if (tempClass === "?") tempClass = (force >= mana) ? "✊" : "✨";
+				var tempPow = adventure[mId][3].split("x")[1];
+
+				var div = document.createElement('div');
+				div.className = 'mon';
+				div.innerHTML = "<span class='id' style='display:none;'>" + mId + "</span><span class='name'>" + adventure[mId][1] + adventure[mId][2] + "<span class='monsterStats'>" + tempClass + "<span class='monsterStatsPower'>x" + tempPow + "</span></span></span>";
+				frag.appendChild(div);
+			}
+
+			for (var j = 0; j < oList.length; j++) {
+				var objId = oList[j];
+				var divObj = document.createElement('div');
+				divObj.className = 'object';
+				divObj.innerHTML = "<span class='id' style='display:none;'>" + objId + "</span><span class='name'>" + adventure[objId][1] + "</span>";
+				frag.appendChild(divObj);
+			}
+
+			var containerEl = document.getElementById('monsters');
+			containerEl.innerHTML = '';
+			containerEl.appendChild(frag);
+			isMonstersClicked();
+		}
+
+		function hideGame(x) {
+			hide = x;
+			var targetOpacity = (x === 1) ? "0" : "1";
+			$("body span").css('opacity', targetOpacity);
+			$("#country").css("opacity", targetOpacity);
+			$("#monsters").css("opacity", targetOpacity);
+			$("#name").css("pointer-events", (x === 1) ? "none" : "initial");
+			if (x === 0) isMonstersClicked();
+		}
+
+		function getXP() {
+			hideGame(1);
+			var stats = $(".stats");
+			stats.css("opacity", "1").children().css("opacity", "1");
+			$("#life, #force, #mana, #XP").css("opacity", "1");
+			levelUp = 1;
+		}
+
+		function addTime(x) {
+			for (var i = 0; i < x; i++) {
+				if (adventureDrawn.length > 0) {
+					var randomIndex = Math.floor(Math.random() * adventureDrawn.length);
+					adventureDrawn.splice(randomIndex, 1);
+				}
+			}
+		}
+
+		function trashCard(id) {
+			var index = adventureDrawn.indexOf(id);
+			if (index !== -1) adventureDrawn.splice(index, 1);
+		}
+
+		function isInArray(value, array) {
+			return array.indexOf(value) > -1;
+		}
+
+		function getCountryObject(emoji) {
+			var id = getId(emoji);
+			var objects = countriesObjects[floor][country] || [];
+			return objects.indexOf(id) !== -1;
+		}
+
+		function hasMonster(emoji) {
+			var monsters = countriesMonsters[floor][country] || [];
+			for (var i = 0; i < monsters.length; i++) {
+				if (adventure[monsters[i]][1] === emoji) return true;
+			}
+			return false;
+		}
+
+		function do7If(emoji) {
+			var targetObj = currentInteractingObject;
+			var objects = countriesObjects[floor][country] || [];
+			for (var i = 0; i < objects.length; i++) {
+				if (adventure[objects[i]][1] === emoji) {
+					throwOject(targetObj, 0);
+					setTimeout(function () {
+						executeAction(adventure[targetObj][7]);
+					}, speed * 6);
+					break;
+				}
+			}
+		}
+
+		function do8If(emoji) {
+			var targetObj = currentInteractingObject;
+			var objects = countriesObjects[floor][country] || [];
+			for (var i = 0; i < objects.length; i++) {
+				if (adventure[objects[i]][1] === emoji) {
+					throwOject(targetObj, 0);
+					setTimeout(function () {
+						executeAction(adventure[targetObj][8]);
+					}, speed * 6);
+					break;
+				}
+			}
+		}
+
+		function tooLate() {
+			$('body').removeClass().addClass('toggleBlack');
+			sfxrPlay(aTooLate);
+			hideGame(1);
+			achieve('🕛');
+			var p = $("#portrait");
+			p.text("🕛").css("opacity", "1");
+			$("#me span.name").css("opacity", "1");
+			death = 1;
+		}
+
+		function shocked() {
+			$("#portrait").text("⚡️");
+			achieve('⚡️');
+			sfxrPlay(aShocked);
+			setTimeout(function () {
+				sfxrPlay(aDeath);
+				$('body').removeClass().addClass('toggleBlack');
+				hideGame(1);
+				$("#portrait").css("opacity", "1");
+				$("#me span.name").css("opacity", "1");
+				death = 1;
+			}, speed * 4);
+		}
+
+		function poop() {
+			gold += Math.floor(Math.random() * 100);
+			updateStats();
+
+			var parentElement = $($("#countries").children()[floor]).children()[country];
+			var eventSpan = $(parentElement).find('span.event');
+			var eventContent = eventSpan.length > 0 ? eventSpan.html() : "";
+
+			paint('#poop');
+			if (eventContent !== '') {
+				var newSpan = document.createElement('span');
+				newSpan.className = 'event';
+				newSpan.innerHTML = '' + eventContent;
+				parentElement.append(newSpan);
+			}
+			sfxrPlay(aPoop);
+			if (checkCountries('#poop') === 0) achieve('💩');
+		}
+
+		function bomb() {
+			sfxrPlay(aBomb);
+			var recycled = getMonsterList();
+			for (var i = 0; i < recycled.length; i++) {
+				trashCard(Number(recycled[i]));
+			}
+
+			setTimeout(function () {
+				$("#east, #west").css("opacity", "0.4");
+				var count = $("#monsters").children().length;
+				var $m = $("#monsters").empty();
+
+				for (var j = 0; j < count; j++) {
+					$m.append("<span>🔥</span>");
+				}
+				countriesMonsters[floor][country] = [];
+				countriesObjects[floor][country] = [];
+				$("#country").html($("#bomb").text());
+				consoleMessage('🔥');
+
+				setTimeout(function () {
+					var parentElement = $($("#countries").children()[floor]).children()[country];
+					var eventSpan = $(parentElement).find('span.event');
+					var eventContent = eventSpan.length > 0 ? eventSpan.html() : "";
+
+					$("#country").html($("#skull").text());
+					$(parentElement).html($("#skull").text());
+					if (eventContent !== '') {
+						var newSpan = document.createElement('span');
+						newSpan.className = 'event';
+						newSpan.innerHTML = '' + eventContent;
+						parentElement.append(newSpan);
+					}
+					if (checkCountries('#skull') === 0) achieve('💀');
+
+					setTimeout(function () {
+						$('#monsters').empty();
+						isMonstersClicked();
+					}, speed * 3);
+				}, speed * 9.25);
+			}, speed);
+		}
+
+		function checkCountries(sceneSelector) {
+			var total = 0;
+			var floors = $("#countries").children();
+			for (var f = 0; f < floors.length; f++) {
+				total += floors[f].children.length;
+			}
+
+			var targetText = $(sceneSelector).text().replace(/^\s+|\s+$/gm, '');
+
+			for (var x = 0; x < floors.length; x++) {
+				var cList = floors[x].children;
+				for (var y = 0; y < cList.length; y++) {
+					var clone = $(cList[y]).clone();
+					clone.find('span.event').remove();
+					if (targetText === clone.text().replace(/^\s+|\s+$/gm, '')) {
+						total--;
+					}
+				}
+			}
+			return total;
+		}
+
+		function paint(sceneSelector) {
+			var html = $(sceneSelector).text();
+			$("#country").html(html);
+			$($("#countries").children()[floor]).children()[country].innerHTML = html;
+		}
+
+		$("#lifeP").click(function () {
+			if (levelUp === 1) {
+				sfxrPlay(aLevel);
+				maxLife++; life++; hideGame(0); levelUp = 0; XP -= 7;
+				updateStats();
+			}
+		});
+		$("#forceP").click(function () {
+			if (levelUp === 1) {
+				sfxrPlay(aLevel);
+				force++; hideGame(0); levelUp = 0; XP -= 7;
+				updateStats();
+			}
+		});
+		$("#manaP").click(function () {
+			if (levelUp === 1) {
+				sfxrPlay(aLevel);
+				mana++; hideGame(0); levelUp = 0; XP -= 7;
+				updateStats();
+			}
+		});
+		$("#XPP").click(function () {
+			if (levelUp === 0 && $("#XPP").css("display") === "inline-block") {
+				w93('unlock', 'emojirpg.levelup');
+				sfxrPlay(aXP);
+				consoleMessage('🎓');
+				getXP();
+			}
+		});
+
+		var adventureDrawnMax = 0;
+		for (var aIdx = 0; aIdx < adventure.length; aIdx++) {
+			if (adventure[aIdx][0] < 7) adventureDrawnMax++;
+		}
+
+		function drawAdventure() {
+			if (adventureDrawn.length >= adventureDrawnMax) {
+				tooLate();
+				return;
+			}
+
+			var currentHtml = $($("#countries").children()[floor]).children()[country].innerHTML;
+
+			// Rare Cryptid Encounter (4% chance in wilderness)
+			if ((currentHtml.includes('🌲') || currentHtml.includes('🌨️')) && Math.random() < 0.04 && !hasMonster('🫈')) {
+				addMonster(getId('🫈'));
+				sfxrPlay(aSpawn);
+				consoleMessage('🫈');
+				return;
+			}
+
+			// Rare Cosmic Encounter (3% chance under night/space)
+			if ((currentHtml.includes('🌑') || currentHtml.includes('🌕') || currentHtml.includes('🌌')) && Math.random() < 0.03 && !hasMonster('🛸')) {
+				addMonster(getId('🛸'));
+				sfxrPlay(aSpawn);
+				consoleMessage('🛸');
+				return;
+			}
+
+			var myCard = Math.floor(Math.random() * adventureDrawnMax);
+			while (adventureDrawn.includes(myCard) || adventure[myCard][0] >= 7) {
+				myCard = Math.floor(Math.random() * adventureDrawnMax);
+			}
+
+			adventureDrawn.push(myCard);
+			var cardType = adventure[myCard][0];
+
+			if (cardType === 1 || cardType === 2) {
+				addMonster(myCard);
+			} else if (cardType === 4 || cardType === 5 || cardType === 6) {
+				addObject(myCard);
+			}
+		}
+
+		var travelReady = 0;
+		function setCountry(where) {
+			toggleBackground();
+			var currentCountryEl = $($("#countries").children()[floor]).children()[where];
+			$("#country").html(currentCountryEl.innerHTML);
+
+			while (nextCountryCallbacks.length > 0) {
+				var cb = nextCountryCallbacks.shift();
+				if (typeof cb === 'function') cb();
+			}
+
+			$("#east, #west").css("opacity", "0.4");
+			refreshMonsters();
+			travelReady = 0;
+
+			setTimeout(function () {
+				var countLength = 1;
+				var advSpan = $("#country span.adv");
+
+				if (advSpan.length > 0) {
+					countLength = parseInt(advSpan.text(), 10) || 0;
+					if (gotItem(getId('🐶'))) countLength++;
+
+					for (var i = 0; i < countLength; i++) {
+						(function(idx) {
+							setTimeout(function () {
+								travelReady++;
+								sfxrPlay(aSpawn);
+								drawAdventure();
+								if (travelReady === countLength) {
+									setTimeout(isMonstersClicked, speed);
+								}
+							}, speed + (idx * 4) * speed);
+						})(i);
+					}
+
+					if (countLength === 0) setTimeout(isMonstersClicked, speed);
+				} else if (floor !== 2) {
+					setTimeout(function () {
+						drawAdventure();
+						setTimeout(isMonstersClicked, speed);
+					}, speed);
+				}
+			}, speed * 4);
+
+			var eventSpan = $("#country span.event");
+			if (eventSpan.length > 0) {
+				var eventText = eventSpan.text();
+				if (!objectCountryHasItem(eventText) && !objectCountryHasItem('🏵') && !objectCountryHasItem('🧬')) {
+					setTimeout(function () {
+						if (country !== 3) {
+							addCountryObject(floor, country, eventText);
+							sfxrPlay(aSpawn);
+						} else if (floor === 2) {
+							addMonster(getId(eventText));
+							sfxrPlay(aSpawn);
+						}
+					}, speed * 4);
+				}
+			}
+
+			// Final Room Alignment Endings
+			if (floor === 2 && country === 4) {
+				achieve(portrait);
+				setTimeout(function () {
+					if (gotItem(getId('🔱')) && alignement === 'bad') {
+						triggerDemonKing();
+					} else if (alignement === 'good' && gotItem(getId(String.fromCharCode(0x269C, 0xFE0F)))) {
+						triggerAscension();
+					} else if (gotItem(getId('🪞'))) {
+						triggerGlitchMatrix();
+					} else {
+						sfxrPlay(aEnd);
+						intro();
+					}
+				}, speed * 6);
+			}
+
+			$('body').toggleClass('rainbow', objectCountryHasItem('🏵') || objectCountryHasItem('🧬'));
+		}
+
+		function achieve(emoji) {
+			if (!isInArray(emoji, achievements)) {
+				achievements.push(emoji);
+			}
+			localStorage['achievements'] = JSON.stringify(achievements);
+			toW93(emoji);
+		}
+
+		// Windows 93.11 achievements (42/api/os/achievements.js): each 🏆 the
+		// game hands out is passed on, when it runs inside Windows 93.11.
+		// The list is in 42/api/os/achievements/catalog.js.
+		var W93_ACHIEVEMENTS = {
+			'🚪': 'door', '🖤': 'blackheart', '👑': 'nemesis', '🏵': 'mega', '🧬': 'giga',
+			'🫈': 'bigfoot', '🛸': 'ufo', '🕛': 'toolate', '⚡️': 'shocked', '💩': 'poop',
+			'💀': 'bomb', '👼': 'ascension', '😈': 'demonking', '🪞': 'mirror', '🕳': 'matrix', '🎮': 'konami'
+		};
+		function w93(method, id, value, options) {
+			try {
+				var a = (window.top.sys42 || window.parent.sys42 || {}).achievements;
+				if (a && a[method]) a[method](id, value, options).catch(function () {});
+			} catch (e) {}
+		}
+		function toW93(emoji, quiet) {
+			var opts = quiet ? { quiet: true } : undefined;
+			if (W93_ACHIEVEMENTS[emoji]) w93('unlock', 'emojirpg.' + W93_ACHIEVEMENTS[emoji], opts);
+			// a hero's face: that hero reached the end
+			for (var i = 0; i < characters.length; i++) {
+				if (characters[i][0] === emoji) {
+					w93('unlock', 'emojirpg.finish', opts);
+					w93('collect', 'emojirpg.heroes', String(i));
+				}
+			}
+		}
+		// trophies won before this version: pass them on too, without pop-ups
+		try {
+			JSON.parse(localStorage.getItem('achievements') || '[]').forEach(function (e) { toW93(e, true); });
+		} catch (e) {}
+
+		// --- BRANCHING ENDINGS ---
+		function triggerAscension() {
+			sfxrPlay(win);
+			achieve('👼');
+			achieve('✨');
+			$('body').removeClass().addClass('toggleWhite');
+			$('#country').html(`
+				☁️☁️☁️☁️☁️☁️☁️☁️☁️👼☁️☁️☁️☁️☁️☁️☁️☁️☁️<br>
+				☁️☁️☁️☁️☁️☁️☁️☁️☁️✨☁️☁️☁️☁️☁️☁️☁️☁️☁️<br>
+				☁️☁️☁️☁️☁️☁️☁️☁️✨✨✨☁️☁️☁️☁️☁️☁️☁️☁️<br>
+				☁️☁️☁️☁️☁️☁️☁️✨🏰✨☁️☁️☁️☁️☁️☁️☁️<br>
+				☁️☁️☁️☁️☁️☁️✨✨✨✨✨☁️☁️☁️☁️☁️☁️<br>
+				☁️☁️☁️☁️☁️🕊️🕊️🕊️🕊️🕊️🕊️🕊️☁️☁️☁️☁️☁️<br>
+				═════════【 ASCENSION ACHIEVED 】═════════<br>
+			`);
+			consoleMessage('👼✨');
+			spawnEndModal("DIVINE ASCENSION", "You cleansed the realm and ascended to the Cloud Kingdom. All karma has been sanctified.");
+		}
+
+		function triggerDemonKing() {
+			sfxrPlay(aBomb);
+			achieve('😈');
+			achieve('🔱');
+			$('body').removeClass().addClass('toggleBlack');
+			$('#country').html(`
+				🔥🔥🔥🔥🔥🔥🔥🔥🔥🔱🔥🔥🔥🔥🔥🔥🔥🔥🔥<br>
+				🔥🔥🔥🔥🔥🔥🔥🔥💀👑💀🔥🔥🔥🔥🔥🔥🔥🔥<br>
+				🔥🔥🔥🔥🔥🔥🔥💀💀💀💀💀🔥🔥🔥🔥🔥🔥🔥<br>
+				🔥🔥🔥🔥🔥🔥💀💀💀💀💀💀💀🔥🔥🔥🔥🔥🔥<br>
+				🔥🔥🔥🔥🔥💀💀💀💀💀💀💀💀💀🔥🔥🔥🔥🔥<br>
+				🌋🌋🌋🌋🌋👹👹👹👹👹👹👹👹👹🌋🌋🌋🌋🌋<br>
+				═════════【 DEMON SOVEREIGN 】══════════<br>
+			`);
+			consoleMessage('😈🔱');
+			spawnEndModal("DEMON LORD CORONATION", "Holding the Trident of Ruin, you claimed the throne of skulls. The underworld now kneels to you.");
+		}
+
+		function triggerGlitchMatrix() {
+			sfxrPlay(aTooLate);
+			achieve('🪞');
+			achieve('🕳');
+			$('body').addClass('rainbow');
+			$('#country').html(`
+				01000111 01000001 01000110 01000001 01011111<br>
+				SYS42_CORRUPTION: MEMORY_MAP_BUFFER_BREACH<br>
+				🪞🪞🪞🪞🪞🪞🪞🪞🪞🕳️🪞🪞🪞🪞🪞🪞🪞🪞🪞<br>
+				NaN NaN NaN NULL_POINTER_DEREFERENCE<br>
+				STACK_TRACE: EmojiRPG.js at 0xDEADBEEF<br>
+				═════════【 SIMULATION COLLAPSE 】════════<br>
+			`);
+			consoleMessage('🪞🕳️');
+			spawnEndModal("REALITY MATRIX COLLAPSED", "By reflecting the void, you escaped the narrative container of EmojiRPG. System reboot imminent.");
+		}
+
+		async function spawnEndModal(title, text) {
+			var sys42 = window.sys42 || window.parent?.sys42;
+			if (sys42 && sys42.alert) {
+				await sys42.alert(text, { label: title, icon: "info", width: 380 });
+			} else {
+				alert(title + "\n\n" + text);
+			}
+		}
+
+		// --- TRAVEL ---
+		$("#east").click(function () {
+			if ($("#east").css('opacity') === "1" && hide === 0) {
+				sfxrPlay(aTravel);
+				consoleMessage('✔');
+				$("#console").prepend('<span class="line"></span>');
+				consoleMessage('→');
+				var roll = Math.floor(Math.random() * 6) + 1;
+				if (gotItem(getId('🐴'))) roll = (Math.floor(Math.random() * 6) + 1) + (Math.floor(Math.random() * 6) + 1);
+				if (gotItem(getId('🗿'))) roll = 1;
+
+				var totalRooms = $($("#countries").children()[floor]).children().length;
+				country = (country + roll) % totalRooms;
+				$("#east, #west").css("opacity", "0.4");
+				setCountry(country);
+			}
+		});
+
+		$("#west").click(function () {
+			if ($("#west").css('opacity') === "1" && hide === 0) {
+				sfxrPlay(aTravel);
+				consoleMessage('✔');
+				$("#console").prepend('<span class="line"></span>');
+				consoleMessage('←');
+				var roll = Math.floor(Math.random() * 6) + 1;
+				if (gotItem(getId('🐴'))) roll = (Math.floor(Math.random() * 6) + 1) + (Math.floor(Math.random() * 6) + 1);
+				if (gotItem(getId('🗿'))) roll = 1;
+
+				var totalRooms = $($("#countries").children()[floor]).children().length;
+				country = (country + totalRooms - roll) % totalRooms;
+				$("#east, #west").css("opacity", "0.4");
+				setCountry(country);
+			}
+		});
+
+		function isMonstersClicked() {
+			var activeCount = 0;
+			$("#monsters div.mon").each(function () {
+				if ($(this).css("opacity") === "1") activeCount++;
+			});
+
+			if (activeCount === 0 && floor !== 2) {
+				$("#east, #west").css("opacity", "1");
+				return true;
+			} else {
+				$("#east, #west").css("opacity", "0.4");
+				return false;
+			}
+		}
+
+		// --- INTERACTION HANDLERS ---
+		var battlePending = false;
+		function handleMonsterClick() {
+			var $this = $(this);
+			if ($this.css('opacity') !== "1" || battlePending || hide !== 0) return;
+
+			var mId = parseInt($this.find('.id').text(), 10);
+			var monsterClass = adventure[mId][0];
+
+			if (mirror) {
+				hideGame(0);
+				sfxrPlay(aSpell);
+				setTimeout(function () {
+					if (mId === getId('👑')) {
+						removeCountryMonster(floor, country, '👑');
+						addMonster(getId('🏵'));
+						sfxrPlay(aMega);
+						$('body').addClass('rainbow');
+					} else if (mId === getId('🏵')) {
+						removeCountryMonster(floor, country, '🏵');
+						addMonster(getId('🧬'));
+						sfxrPlay(aMega);
+						$('body').addClass('rainbow');
+						$('.rainbow').css('animation-duration', '0.1s');
+					} else {
+						sfxrPlay(aSpawn);
+						addMonster(mId);
+					}
+				}, speed * 4);
+				mirror = false;
+				return;
+			}
+
+			battlePending = true;
+			var attackStat = (monsterClass === 2) ? mana : force;
+
+			sfxrPlay(aKick);
+			consoleMessage(adventure[mId][1]);
+
+			setTimeout(function () {
+				sfxrPlay(aCross);
+				consoleMessage('⚔️');
+			}, speed * 2);
+
+			var parts = adventure[mId][3].split("x");
+			var mPower = (parts[1] === "?") ? attackStat : parseInt(parts[1], 10);
+
+			var pRoll = d6(1, 0) + attackStat;
+			var mRoll = d6(1, 1) + mPower;
+
+			if (pRoll > mRoll) {
+				setTimeout(function () {
+					sfxrPlay(aStrike);
+					consoleMessage('🏆');
+				}, speed * 4);
+
+				setTimeout(function () {
+					$this.remove();
+					var idx = countriesMonsters[floor][country].indexOf(mId);
+					if (idx !== -1) countriesMonsters[floor][country].splice(idx, 1);
+					battlePending = false;
+					isMonstersClicked();
+					XP += mPower;
+					updateStats();
+					executeAction(adventure[mId][6]);
+				}, speed * 8);
+			} else if (pRoll < mRoll) {
+				setTimeout(function () {
+					sfxrPlay(aStrike);
+					sfxrPlay(aHurt);
+					consoleMessage('❌');
+				}, speed * 4);
+
+				setTimeout(function () {
+					$this.css('opacity', '0.5');
+					battlePending = false;
+					isMonstersClicked();
+					life--;
+					updateStats();
+					executeAction(adventure[mId][7]);
+				}, speed * 8);
+			} else {
+				setTimeout(function () {
+					$this.css('opacity', '0.5');
+					battlePending = false;
+					isMonstersClicked();
+					sfxrPlay(aStrike);
+					consoleMessage('🟰');
+				}, speed * 4);
+			}
+		}
+
+		function handleObjectClick() {
+			var $this = $(this);
+			if ($this.css('opacity') !== "1" || battlePending || hide !== 0) return;
+
+			var oId = parseInt($this.find('.id').text(), 10);
+			var oClass = adventure[oId][0];
+
+			if (mirror) {
+				hideGame(0);
+				sfxrPlay(aSpell);
+				setTimeout(function () {
+					addCountrySingleObject(floor, country, adventure[oId][1]);
+				}, speed * 4);
+				mirror = false;
+				return;
+			}
+
+			battlePending = true;
+
+			if (oClass === 4 || oClass === 7 || oClass === 5) {
+				sfxrPlay(aPickUp);
+				setTimeout(function () {
+					consoleMessage(adventure[oId][1]);
+					var idx = countriesObjects[floor][country].indexOf(oId);
+					if (idx !== -1) countriesObjects[floor][country].splice(idx, 1);
+					bag.push('' + oId);
+
+					var tag = "<span class='item'><span class='id' style='display:none;'>" + oId + "</span>" + adventure[oId][1] + "</span>";
+					if (oClass === 5) {
+						$("#followers").append(tag);
+					} else {
+						$("#items").append(tag);
+					}
+					$this.remove();
+
+					setTimeout(function () {
+						executeAction(adventure[oId][3]);
+						battlePending = false;
+					}, speed);
+				}, speed);
+			} else if (oClass === 6 || oClass === 8) {
+				var hasRequired = (adventure[oId][6] === '');
+				if (!hasRequired && Array.isArray(adventure[oId][6])) {
+					for (var i = 0; i < adventure[oId][6].length; i++) {
+						if (gotItem(getId(adventure[oId][6][i]))) {
+							hasRequired = true;
+							break;
+						}
+					}
+				}
+
+				if (!hasRequired && adventure[oId][3] !== "") {
+					var nonN = ["🤑", "😈", "👼", "🚁", "⛪️", "🎰", "🪜", "🪦", "🌀", "🕳", "🏆", "🙏"];
+					if (!nonN.includes(adventure[oId][1])) sfxrPlay(aN);
+				}
+
+				setTimeout(function () {
+					if (hasRequired) {
+						executeAction(adventure[oId][3]);
+					} else {
+						executeAction(adventure[oId][4]);
+					}
+					battlePending = false;
+				}, speed);
+			} else {
+				battlePending = false;
+			}
+		}
+
+		function handleItemClick() {
+			var $this = $(this);
+			if ($this.css('opacity') !== "1" || battlePending || hide !== 0) return;
+
+			battlePending = true;
+			var oId = parseInt($this.find('.id').text(), 10);
+			currentInteractingObject = oId;
+
+			setTimeout(function () {
+				var oClass = adventure[oId][0];
+				if (!getCountryObject('🗑️') && (oClass === 4 || oClass === 5 || oClass === 7)) {
+					if (adventure[oId][1] === "📱") throwOject(oId, adventure[oId][5]);
+					if (adventure[oId][5] !== "2") {
+						executeAction(adventure[oId][4]);
+						sfxrPlay(aPickDrop);
+					}
+					if (adventure[oId][1] !== "📱") throwOject(oId, adventure[oId][5]);
+				} else {
+					var evalThis = true;
+					var act = String(adventure[oId][4]);
+					if (adventure[oId][3] === '' && act.includes('updateStats')) evalThis = false;
+					if (adventure[oId][3] === '' && act !== '') evalThis = false;
+					if (act.includes('do7If') || act.includes('do8If')) evalThis = false;
+					if (getId('💣') === oId) evalThis = true;
+
+					if (evalThis) executeAction(adventure[oId][4]);
+					trashCard(oId);
+					throwOject(oId, 0);
+					gold++;
+					updateStats();
+				}
+				battlePending = false;
+			}, speed);
+		}
+
+		function replaceEmoji(numb, str) {
+			adventure[numb][1] = str;
+			$(".object").each(function () {
+				if ($(this).find('.id').text() === "" + numb) {
+					$(this).find('.name').text(str);
+				}
+			});
+		}
+
+		function removeItemFromBag(emoji, exe) {
+			var temp = getId(emoji);
+			bag = bag.filter(item => item !== '' + temp);
+			$('.item').each(function () {
+				if ($(this).find('.id').text() === '' + temp) {
+					$(this).remove();
+					if (exe) executeAction(adventure[temp][4]);
+				}
+			});
+		}
+
+		function badTweet() {
+			var drop = [];
+			var dropBag = [];
+			for (var i = bag.length - 1; i >= 0; i--) {
+				if (adventure[bag[i]][0] === 5) {
+					drop.push(bag[i]);
+					dropBag.push(i);
+				}
+			}
+			for (var j = drop.length - 1; j >= 0; j--) {
+				(function(idx) {
+					setTimeout(function () {
+						bag.splice(dropBag[idx], 1);
+						$('#followers > span').each(function () {
+							if (Number($(this).find('.id').text()) === Number(drop[idx])) {
+								$(this).remove();
+								executeAction(adventure[Number(drop[idx])][4]);
+								return false;
+							}
+						});
+						sfxrPlay(aN);
+					}, (speed * 2) * (idx + 1));
+				})(j);
+			}
+		}
+
+		function drop(emoji) {
+			var eId = getId(emoji);
+			if (gotItem(eId)) {
+				sfxrPlay(aPickDrop);
+				throwOject(eId, 1);
+			}
+		}
+
+		function throwOject(obj, respawn) {
+			var oId = parseInt(obj, 10);
+			var rMode = (respawn === "" || respawn === undefined) ? 1 : parseInt(respawn, 10);
+
+			if (oId === getId('🃏') && gotItem(oId) && floor === 1 && country === 6) {
+				rMode = 0;
+				executeAction(adventure[oId][4]);
+			}
+
+			if (oId === getId('🪞') && $('div#monsters').children().length > 0) {
+				rMode = 3;
+				executeAction(adventure[oId][4]);
+			}
+
+			if (rMode === 2) {
+				sfxrPlay(aN);
+				return;
+			}
+
+			if (rMode === 0) sfxrPlay(aItemUsed);
+
+			var bIdx = bag.indexOf('' + oId);
+			if (bIdx !== -1) bag.splice(bIdx, 1);
+
+			$('.item').each(function () {
+				if ($(this).find('.id').text() === '' + oId) {
+					$(this).remove();
+					return false;
+				}
+			});
+
+			if (adventure[oId][6] !== "") {
+				nextCountryCallbacks.push(function(){ executeAction(adventure[oId][6]); });
+			}
+
+			if (rMode === 1) {
+				addObject(oId);
+				consoleMessage('<span class="trans">' + adventure[oId][1] + '</span>');
+			}
+		}
+
+		function countryHasItem(item, specificObjId) {
+			var countryDiv = document.getElementById('country');
+			if (countryDiv) {
+				var content = countryDiv.textContent || countryDiv.innerText;
+				if (content.includes(item)) {
+					var eventText = $($('#countries').children()[floor]).children()[country].querySelector('.event');
+					if (eventText) executeAction(eventText.textContent);
+					var targetToThrow = (specificObjId !== undefined) ? specificObjId : currentInteractingObject;
+					if (targetToThrow !== null && targetToThrow !== undefined) {
+						throwOject(parseInt(targetToThrow, 10), 0);
+					}
+				}
+			}
+		}
+
+		function objectCountryHasItem(item) {
+			var found = false;
+			$('#monsters .name').each(function () {
+				if ($(this).text().includes(item)) {
+					found = true;
+					return false;
+				}
+			});
+			return found;
+		}
+
+		function gotItem(item) {
+			return bag.includes("" + item);
+		}
+
+		function addItemToBag(x) {
+			bag.push("" + x);
+			var tag = "<span class='item'><span class='id' style='display:none;'>" + x + "</span>" + adventure[parseInt(x, 10)][1] + "</span>";
+			$("#items").append(tag);
+		}
+
+		function getId(emoji) {
+			for (var i = 0; i < adventure.length; i++) {
+				if (emoji === adventure[i][1]) return i;
+			}
+			return -1;
+		}
+
+		function toggleBackground() {
+			var b = $('body');
+			if (b.hasClass('toggleWhite')) {
+				b.removeClass('toggleWhite').addClass('toggleBlack');
+			} else {
+				b.removeClass('toggleBlack').addClass('toggleWhite');
+			}
+		}
+
+		function d02() {
+			consoleMessage('🪦');
+			var damage = gotItem(getId(String.fromCharCode(0x269C, 0xFE0F))) ? 0 : Math.floor(Math.random() * 6) + 1;
+
+			setTimeout(function () {
+				if (life > 0) {
+					sfxrPlay(aCross);
+					consoleMessage('✔');
+					$("#console").prepend('<span class="line"></span>');
+					setTimeout(function () {
+						sfxrPlay(aDoor);
+						nextD();
+					}, speed * 2);
+				} else {
+					updateStats();
+				}
+			}, (speed * 2) * (damage + 2));
+
+			for (var i = damage - 1; i >= 0; i--) {
+				(function(idx) {
+					setTimeout(function () {
+						if (life > 0) {
+							life--;
+							updateStats();
+							sfxrPlay(aStrike);
+							sfxrPlay(aHurt);
+							consoleMessage('❌');
+						}
+					}, (speed * 2) * (idx + 1));
+				})(i);
+			}
+		}
+
+		function d12() {
+			consoleMessage('🌀');
+			$('.inner').toggle();
+			var dropList = [];
+			for (var i = bag.length - 1; i >= 0; i--) {
+				if (Math.floor(Math.random() * 6) + 1 <= 2 && (adventure[bag[i]][0] === 4 || adventure[bag[i]][0] === 7)) {
+					dropList.push(bag[i]);
+				}
+			}
+
+			setTimeout(function () {
+				sfxrPlay(aCross);
+				consoleMessage('✔');
+				$("#console").prepend('<span class="line"></span>');
+				setTimeout(function () {
+					sfxrPlay(aDoor);
+					nextD();
+				}, speed * 2);
+			}, (speed * 2) * (dropList.length + 2));
+
+			for (var k = dropList.length - 1; k >= 0; k--) {
+				(function(idx) {
+					setTimeout(function () {
+						var targetId = dropList[idx];
+						$("#monsters").append("<span class='lost'>" + adventure[targetId][1] + "</span>");
+						var bIdx = bag.indexOf('' + targetId);
+						if (bIdx !== -1) bag.splice(bIdx, 1);
+						consoleMessage('❌');
+
+						$('#items .item').each(function () {
+							if ($(this).find('.id').text() === '' + targetId) {
+								$(this).remove();
+								if (Number(targetId) !== getId('🪞')) executeAction(adventure[targetId][4]);
+								return false;
+							}
+						});
+						sfxrPlay(aStrike);
+						sfxrPlay(aHurt);
+					}, (speed * 2) * (dropList.length - idx));
+				})(k);
+			}
+		}
+
+		function d22() {
+			consoleMessage('🕳');
+			var dropList = [];
+			for (var i = bag.length - 1; i >= 0; i--) {
+				if (Math.floor(Math.random() * 6) + 1 <= 2 && adventure[bag[i]][0] === 5) {
+					dropList.push(bag[i]);
+				}
+			}
+
+			setTimeout(function () {
+				sfxrPlay(aCross);
+				consoleMessage('✔');
+				$("#console").prepend('<span class="line"></span>');
+				setTimeout(function () {
+					sfxrPlay(aDoor);
+					nextD();
+				}, speed * 2);
+			}, (speed * 2) * (dropList.length + 2));
+
+			for (var k = dropList.length - 1; k >= 0; k--) {
+				(function(idx) {
+					setTimeout(function () {
+						var targetId = dropList[idx];
+						$("#monsters").append("<span class='lost'>" + adventure[targetId][1] + "</span>");
+						var bIdx = bag.indexOf('' + targetId);
+						if (bIdx !== -1) bag.splice(bIdx, 1);
+						consoleMessage('❌');
+
+						$('#followers .item').each(function () {
+							if ($(this).find('.id').text() === '' + targetId) {
+								$(this).remove();
+								executeAction(adventure[targetId][4]);
+								return false;
+							}
+						});
+						sfxrPlay(aStrike);
+						sfxrPlay(aHurt);
+					}, (speed * 2) * (dropList.length - idx));
+				})(k);
+			}
+		}
+
+		function bossWin() {
+			sfxrPlay(win);
+			$('#country').html($('#climax').html());
+			setTimeout(function () {
+				if (!objectCountryHasItem('🏆')) {
+					sfxrPlay(aSpawn);
+					addCountrySingleObject(floor, country, '🏆');
+				}
+			}, speed * 16);
+		}
+
+		function grail() {
+			sfxrPlay(aCross);
+			consoleMessage('✔');
+			$("#console").prepend('<span class="line"></span>');
+			if (floor === 2 && country === 4) return;
+			setTimeout(function () {
+				sfxrPlay(aTravel);
+				sfxrPlay(aDoor);
+				floor = 2; country = 4; setCountry(country);
+			}, speed * 8);
+		}
+
+		function bossLoose() {
+			setTimeout(function () {
+				if (life > 0) {
+					$("#console").prepend('<span class="line"></span>');
+					consoleMessage('🌪');
+					sfxrPlay(aTornado);
+				}
+			}, speed * 4);
+			setTimeout(function () {
+				if (life > 0) {
+					consoleMessage('✔');
+					$("#console").prepend('<span class="line"></span>');
+					floor = 1;
+					country = Math.floor(Math.random() * countriesObjects[floor].length);
+					setCountry(country);
+				}
+			}, speed * 8);
+		}
+
+		function d151() {
+			floor = 2; country = 0; setCountry(country);
+		}
+
+		function nextD() {
+			setTimeout(function () {
+				sfxrPlay(aTravel);
+				floor = 2;
+				country++;
+				setCountry(country);
+				$('#country').css('opacity', '1');
+			}, speed * 4);
+		}
+
+		function mirrorMode() {
+			if ($('div#monsters').children().length > 0) {
+				sfxrPlay(anime);
+				mirror = true;
+				hideGame(1);
+				$("#monsters, #monsters span.name, #monsters span.monsterStats, #monsters span.monsterStatsPower").css("opacity", "1");
+				achieve('🪞');
+			} else {
+				sfxrPlay(aN);
+			}
+		}
+
+		function giveItemBag(emoji) {
+			if (!emoji) return;
+			var stuff = getId(emoji);
+			bag.push('' + stuff);
+			$("#items").append("<span class='item'><span class='id' style='display:none;'>" + stuff + "</span>" + adventure[stuff][1] + "</span>");
+			executeAction(adventure[stuff][3]);
+			adventureDrawn.push(stuff);
+		}
+
+		function ancestralRecall(x) {
+			for (var i = 0; i < x; i++) {
+				(function(idx) {
+					setTimeout(function () {
+						travelReady++;
+						sfxrPlay(aSpawn);
+						drawAdventure();
+						if (travelReady === x) {
+							setTimeout(isMonstersClicked, speed);
+						}
+					}, speed + (idx * 4) * speed);
+				})(i);
+			}
+		}
+
+		function getMonsterList() {
+			var ids = [];
+			document.querySelectorAll('#monsters .id').forEach(function (el) {
+				ids.push(el.textContent);
+			});
+			return ids;
+		}
+
+		// --- KONAMI CODE CHEAT ENGINE ---
+		(function initKonami() {
+			var konamiCode = [
+				"ArrowUp", "ArrowUp",
+				"ArrowDown", "ArrowDown",
+				"ArrowLeft", "ArrowRight",
+				"ArrowLeft", "ArrowRight",
+				"KeyB", "KeyA"
+			];
+			var konamiIndex = 0;
+
+			window.addEventListener("keydown", function(e) {
+				var expected = konamiCode[konamiIndex];
+				var pressed = e.code;
+				
+				if (!pressed) {
+					if (e.key === "ArrowUp") pressed = "ArrowUp";
+					else if (e.key === "ArrowDown") pressed = "ArrowDown";
+					else if (e.key === "ArrowLeft") pressed = "ArrowLeft";
+					else if (e.key === "ArrowRight") pressed = "ArrowRight";
+					else if (e.key === "b" || e.key === "B") pressed = "KeyB";
+					else if (e.key === "a" || e.key === "A") pressed = "KeyA";
+				}
+
+				if (pressed === expected) {
+					konamiIndex++;
+					if (konamiIndex === konamiCode.length) {
+						konamiIndex = 0;
+						triggerKonamiCheat();
+					}
+				} else {
+					konamiIndex = (pressed === "ArrowUp") ? 1 : 0;
+				}
+			});
+
+			function triggerKonamiCheat() {
+				try {
+					var audio = new Audio("/c/users/windows93/interface/sounds/KONAMI.ogg");
+					audio.volume = 0.8;
+					audio.play().catch(function(err) {
+						console.warn("Konami audio playback error:", err);
+					});
+				} catch (err) {
+					console.warn("Could not load /c/sys/sounds/KONAMI.ogg", err);
+				}
+
+				maxLife += 30;
+				life += 30;
+				force += 10;
+				mana += 10;
+				gold += 99;
+				updateStats();
+
+				giveItemBag('🔫');
+				giveItemBag('🗝');
+
+				achieve('🎮');
+				consoleMessage('🎮');
+				consoleMessage('✨');
+
+				var sys42 = window.sys42 || window.parent?.sys42;
+				if (sys42 && sys42.alert) {
+					sys42.alert("30 LIVES GRANTED!\n\nContra military protocol engaged.\n+30 ❤️ | +10 ✊ | +10 ✨ | +99 💰\nLaser Weapon & Skeleton Key injected into bag.", {
+						label: "KONAMI CODE DETECTED",
+						icon: "info",
+						width: 380
+					});
+				} else {
+					alert("KONAMI CODE DETECTED:\n\n30 Lives Granted!\n+30 HP, +10 Force, +10 Mana, +99 Gold.");
+				}
+			}
+		})();
+	</script>
+</body>
+</html>

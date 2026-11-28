@@ -1,0 +1,19 @@
+{
+  name: "C&C: Red Alert",
+  command: "redalert",
+  description: "Command & Conquer: Red Alert real-time strategy engine in WebAssembly.",
+  categories: ["Games", "Strategy"],
+  about: "./about.md",
+
+  dialog: {
+    width: 1024,
+    height: 768,
+    resizable: true,
+    maximizable: true,
+    minimizable: true,
+    pivot: "center",
+    inset: false,
+  },
+
+  module: "./RedAlert.js",
+}

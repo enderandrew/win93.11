@@ -1,0 +1,20 @@
+{
+  "name": "Storage Sense of Dread",
+  "command": "storageinspect",
+  "description": "Read-only virtual filesystem and origin storage inventory.",
+  "categories": [
+    "System",
+    "Utility"
+  ],
+  "solo": true,
+  "dialog": {
+    "width": 520,
+    "height": 410,
+    "resizable": true,
+    "maximizable": true,
+    "minimizable": true,
+    "pivot": "center"
+  },
+  "module": "./StorageInspector.js",
+  "about": "./about.md"
+}

@@ -1,0 +1,19 @@
+{
+  name: "Massive Decks",
+  command: "massivedecks",
+  description: "Play Cards Against Humanity online with friends.",
+  categories: ["Game", "CAH"],
+
+  dialog: {
+    width: 1110,
+    height: 1300,
+    resizable: true,
+    maximizable: true,
+    minimizable: true,
+    pivot: "center",
+    inset: false,
+  },
+
+  about: "./about.md",
+  module: "./MassiveDecks.js",
+}

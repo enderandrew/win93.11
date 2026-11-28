@@ -1,0 +1,20 @@
+{
+  "name": "Scheduled Tasks",
+  "command": "taskschd93",
+  "description": "Schedule explicitly selected apps during active desktop sessions.",
+  "categories": [
+    "System",
+    "Utility"
+  ],
+  "solo": true,
+  "dialog": {
+    "width": 680,
+    "height": 530,
+    "resizable": true,
+    "maximizable": true,
+    "minimizable": true,
+    "pivot": "center"
+  },
+  "module": "./ScheduledTasks93.js",
+  "about": "./about.md"
+}

@@ -1,0 +1,13 @@
+{
+  name: "About Windows 93",
+  command: "winver",
+  categories: ["System"],
+
+  inset: false,
+  width: 419,
+  height: 510,
+  maximizable: false,
+  resizable: false,
+  minimizable: false,
+  document: "./winver.html",
+}

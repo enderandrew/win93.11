@@ -1,0 +1,20 @@
+{
+  "name": "Windows Experience Indigestion",
+  "command": "winsat",
+  "description": "A small JavaScript assessment with fictional Windows ratings.",
+  "categories": [
+    "System",
+    "Utility"
+  ],
+  "solo": true,
+  "dialog": {
+    "width": 520,
+    "height": 410,
+    "resizable": true,
+    "maximizable": true,
+    "minimizable": true,
+    "pivot": "center"
+  },
+  "module": "./ExperienceIndigestion.js",
+  "about": "./about.md"
+}

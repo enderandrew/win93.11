@@ -1,0 +1,9 @@
+{
+	name: "cal",
+	command: "cal",
+	categories: ["Terminal", "System"],
+	module: "cal.js",
+	terminal: true,
+	multiple: true,
+	catalogable: false,
+}

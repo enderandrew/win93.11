@@ -1,0 +1,507 @@
+/**
+ * Name: Cyberpunk 2077 HUD
+ * Parody OS Theme: Windows 93.11
+ * Style: Kiroshi Optics Cyberdeck & Quickhacks Interface
+ */
+
+@font-face {
+  font-family: ControlFreak;
+  src:
+    url("./cyberpunk/fonts/control-freak/ControlFreak.woff2") format("woff2"),
+    url("./cyberpunk/fonts/control-freak/ControlFreak.woff") format("woff"),
+    url("./cyberpunk/fonts/control-freak/ControlFreak.ttf") format("opentype");
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+  size-adjust: 120%;
+}
+
+@font-face {
+  font-family: PolenticalNeon;
+  src:
+    url("./cyberpunk/fonts/polentical-neon/PolenticalNeon.woff2") format("woff2"),
+    url("./cyberpunk/fonts/polentical-neon/PolenticalNeon.woff") format("woff"),
+    url("./cyberpunk/fonts/polentical-neon/PolenticalNeon.ttf") format("opentype");
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+  size-adjust: 95%;
+}
+
+@font-face {
+  font-family: Induction;
+  src:
+    url("./cyberpunk/fonts/induction/Induction.woff2") format("woff2"),
+    url("./cyberpunk/fonts/induction/Induction.woff") format("woff"),
+    url("./cyberpunk/fonts/induction/Induction.otf") format("opentype");
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+.theme--cyberpunk,
+:root:not(.themed) {
+  --theme: "cyberpunk";
+  --theme-light: false;
+  --theme-dark: true;
+
+  /* --- Cyberpunk 2077 Color Palette --- */
+  --cp-cyan: #00f0ff;
+  --cp-cyan-dim: rgba(0, 240, 255, 0.25);
+  --cp-cyan-bg: rgba(0, 240, 255, 0.08);
+  --cp-red: #ff003c;
+  --cp-red-dim: rgba(255, 0, 60, 0.3);
+  --cp-red-bg: rgba(255, 0, 60, 0.12);
+  --cp-yellow: #fcee0a;
+  --cp-black: #040609;
+  --cp-dark-panel: rgba(6, 10, 15, 0.88);
+
+  --main-fg: var(--cp-cyan);
+  --main-bg: var(--cp-black);
+  --main-accent-bg: var(--cp-cyan);
+
+  --caret-color: var(--cp-cyan);
+  --highlight-bg: var(--cp-cyan);
+  --highlight-fg: var(--cp-black);
+
+  --group-button-gap: 2px;
+  --dialog-gap: 6px;
+
+  /* HUD Borders & Tech Insets */
+  --inset-bds: solid;
+  --inset-shallow-bdw: 1px;
+  --inset-bdw: 1px;
+  --outset-bds: solid;
+  --outset-shallow-bdw: 1px;
+  --outset-bdw: 1px;
+
+  --field-bds: solid;
+  --field-bdw: 1px;
+  --field-bg: var(--cp-cyan-bg);
+  --field-bdc: var(--cp-cyan);
+  --field-bsh: inset 0 0 8px rgba(0, 240, 255, 0.12);
+  --field-focus-bsh: 0 0 10px rgba(0, 240, 255, 0.5), inset 0 0 10px rgba(0, 240, 255, 0.25);
+
+  --button-bds: solid;
+  --button-bdw: 1px;
+  --button-fg: var(--cp-cyan);
+  --button-bg: rgba(0, 240, 255, 0.08);
+  --button-bdc: var(--cp-cyan);
+  --button-gap: 6px;
+  --button-pa-x: 10px 14px;
+  --button-pa-y: 6px 4px;
+
+  --button-active-fg: var(--cp-black);
+  --button-active-bg: var(--cp-cyan);
+  --button-active-bdc: var(--cp-cyan);
+  --button-toggled-bdc: var(--cp-cyan);
+
+  --menu-bds: solid;
+  --menu-bdw: 1px;
+  --menu-bsh: 0 0 15px rgba(0, 240, 255, 0.35), 0 0 0 1px var(--cp-cyan);
+
+  --balloon-bsh: 0 0 12px rgba(0, 240, 255, 0.4);
+
+  --font-sans: ControlFreak;
+  --font-sans-fs: 12px;
+
+  --heading-ff: PolenticalNeon, sans-serif;
+  --heading-lh: 1.1;
+
+  --button-ff: PolenticalNeon, sans-serif;
+  --button-fs: 11px;
+
+  --icon-fs: 10px;
+  --desktop__icon-bg: rgba(0, 0, 0, 0.7);
+
+  --control-focus-ol: none;
+  --control-transition: all 0.15s ease-out;
+
+  --panel-bg: var(--cp-dark-panel);
+  --field-bdr: 0;
+  --field-sel-bg: var(--cp-cyan);
+  --field-sel-fg: var(--cp-black);
+
+  --disabled-opacity: 0.35;
+  --field-disabled-tsh: none;
+  --field-disabled-bsh: none;
+  --button-disabled-tsh: none;
+  --button-disabled-bsh: none;
+
+  letter-spacing: 0.75px;
+
+  /* --- Cyberdeck Segmented RAM Meter --- */
+  --dotted:
+    repeating-linear-gradient(
+      90deg,
+      var(--cp-cyan) 0px,
+      var(--cp-cyan) 7px,
+      transparent 7px,
+      transparent 10px
+    );
+
+  --progress__value-bg: var(--dotted);
+  --range__track-inactive-bg: rgba(0, 240, 255, 0.15);
+  --range__thumb-bg: var(--cp-cyan);
+  --range__thumb-bdc: var(--cp-cyan);
+  --range__thumb-w: 6px;
+  --range__thumb-h: 14px;
+  --range__thumb-bdr: 0;
+
+  /* --- Alerts / Breach / Combat Quickhacks (Red Variant) --- */
+  .ui-dialog-alert--error,
+  .ui-dialog--combat,
+  .ui-dialog[data-alert="true"] {
+    --main-fg: var(--cp-red);
+    --bdc: var(--cp-red);
+    --fg: var(--cp-red);
+    --button-fg: var(--cp-red);
+    --button-bg: var(--cp-red-bg);
+    --button-bdc: var(--cp-red);
+    --field-bdc: var(--cp-red);
+    --field-bg: var(--cp-red-bg);
+    --field-bsh: inset 0 0 8px rgba(255, 0, 60, 0.2);
+    --inset-shallow-bdc: var(--cp-red);
+    filter: drop-shadow(0 0 10px rgba(255, 0, 60, 0.45));
+  }
+
+  /* --- Inputs & Selection Fields (Chamfered Tech Cutouts) --- */
+  select,
+  textarea,
+  meter,
+  progress,
+  ui-pathpicker,
+  ui-reply,
+  ui-code,
+  ui-combobox,
+  input:not(
+    [type="button"],
+    [type="checkbox"],
+    [type="radio"],
+    [type="range"],
+    [type="reset"],
+    [type="submit"]),
+  .field {
+    background: rgba(0, 240, 255, 0.04);
+    border: 1px solid var(--cp-cyan);
+    color: var(--cp-cyan);
+    text-shadow: 0 0 3px rgba(0, 240, 255, 0.4);
+    clip-path: polygon(
+      0 0,
+      calc(100% - 8px) 0,
+      100% 8px,
+      100% 100%,
+      8px 100%,
+      0 calc(100% - 8px)
+    );
+  }
+
+  /* --- Quickhack / Cyberpunk Angular Buttons --- */
+  .button,
+  input:is(
+    [type="button"],
+    [type="reset"],
+    [type="submit"]),
+  button {
+    text-transform: uppercase;
+    font-weight: 700;
+    min-width: 0;
+    letter-spacing: 1px;
+    background: rgba(0, 240, 255, 0.08);
+    border: 1px solid var(--cp-cyan);
+    color: var(--cp-cyan);
+    position: relative;
+    transition: var(--control-transition);
+    clip-path: polygon(
+      0 0,
+      calc(100% - 8px) 0,
+      100% 8px,
+      100% 100%,
+      8px 100%,
+      0 calc(100% - 8px)
+    );
+
+    &:hover {
+      background: var(--cp-cyan);
+      color: var(--cp-black);
+      box-shadow: 0 0 12px var(--cp-cyan);
+      text-shadow: none;
+    }
+
+    &:active {
+      background: #fff;
+      border-color: #fff;
+      color: var(--cp-black);
+    }
+  }
+
+  .ui-dialog__button {
+    --fg: var(--cp-cyan);
+    --bg: transparent;
+    --bdc: transparent;
+    --bsh: none;
+    clip-path: none !important;
+
+    &:hover {
+      background: var(--cp-cyan) !important;
+      color: var(--cp-black) !important;
+    }
+  }
+
+  /* --- Checkboxes & Radios (Tech Diamond & Sharp Reticle Style) --- */
+  input[type="checkbox"],
+  input[type="radio"] {
+    background: rgba(0, 240, 255, 0.08);
+    border: 1px solid var(--cp-cyan);
+    accent-color: var(--cp-cyan);
+  }
+
+  input[type="radio"] {
+    border-radius: 0;
+    transform: rotate(45deg);
+  }
+
+  input[type="checkbox"] {
+    border-radius: 0;
+    --speed: 0.12s;
+    --size: 14px;
+
+    &:checked {
+      background: var(--cp-cyan);
+      box-shadow: 0 0 8px var(--cp-cyan);
+    }
+  }
+
+  /* --- Fieldsets (Technical Data Brackets) --- */
+  fieldset:not([role="none"]) {
+    position: relative;
+    border: 1px solid rgba(0, 240, 255, 0.4);
+    background: rgba(0, 240, 255, 0.02);
+    clip-path: polygon(
+      0 0,
+      100% 0,
+      100% calc(100% - 12px),
+      calc(100% - 12px) 100%,
+      0 100%
+    );
+
+    &::after {
+      content: "";
+      position: absolute;
+      right: 2px;
+      bottom: 2px;
+      width: 10px;
+      height: 10px;
+      background: linear-gradient(-45deg, var(--cp-cyan) 35%, transparent 35%);
+      pointer-events: none;
+    }
+
+    legend {
+      font-family: var(--heading-ff);
+      text-transform: uppercase;
+      font-size: 10px;
+      color: var(--cp-cyan);
+      padding: 0 6px;
+      background: var(--cp-black);
+      border-left: 2px solid var(--cp-cyan);
+    }
+  }
+
+  /* --- Cyberdeck Window HUD (ui-dialog) --- */
+  --dialog-backdrop-bg: rgba(4, 6, 9, 0.82);
+  --dialog-backdrop-filter: blur(2px);
+
+  ui-dialog {
+    background: none;
+    border: none;
+    box-shadow: none;
+    padding-bottom: 14px;
+
+    &:not([maximized]) {
+      padding-right: 12px;
+    }
+
+    filter: drop-shadow(0 0 14px rgba(0, 240, 255, 0.25));
+
+    /* Window Background Plate with HUD corner cuts */
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      right: 6px;
+      bottom: 8px;
+      z-index: -1;
+      background:
+        repeating-linear-gradient(
+          0deg,
+          rgba(0, 240, 255, 0.02) 0px,
+          rgba(0, 240, 255, 0.02) 1px,
+          transparent 1px,
+          transparent 3px
+        ),
+        var(--cp-dark-panel);
+      border: 1px solid var(--cp-cyan);
+      clip-path: polygon(
+        0 0,
+        calc(100% - 16px) 0,
+        100% 16px,
+        100% calc(100% - 10px),
+        calc(100% - 10px) 100%,
+        12px 100%,
+        0 calc(100% - 12px)
+      );
+    }
+
+    /* Bottom Technical Telemetry Badge */
+    &::before {
+      content: "// KIROSHI_OPTICS [SYS: " attr(id) "] //";
+      font-size: 7px;
+      letter-spacing: 1px;
+      font-family: var(--font-sans);
+      color: var(--cp-cyan);
+      padding: 1px 8px;
+      position: absolute;
+      bottom: 1px;
+      left: 12px;
+      background: var(--cp-black);
+      border: 1px solid var(--cp-cyan-dim);
+      border-top: none;
+      clip-path: polygon(0 0, 100% 0, calc(100% - 4px) 100%, 4px 100%);
+      opacity: 0.85;
+    }
+
+    /* Top Corner HUD Bracket Tick */
+    .ui-dialog__header::after {
+      content: "";
+      position: absolute;
+      background: var(--cp-cyan);
+      top: 0;
+      right: 16px;
+      width: 24px;
+      height: 2px;
+      box-shadow: 0 0 6px var(--cp-cyan);
+    }
+
+    .ui-dialog__header {
+      background: rgba(0, 240, 255, 0.08);
+      border-bottom: 1px solid var(--cp-cyan-dim);
+      padding: 4px 8px;
+    }
+
+    .ui-dialog__title {
+      font-family: var(--heading-ff);
+      color: var(--cp-cyan);
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      text-shadow: 0 0 6px rgba(0, 240, 255, 0.6);
+    }
+
+    &[maximized]::before {
+      display: none;
+    }
+
+    &[maximized]::after {
+      right: 0;
+      bottom: 0;
+      clip-path: none;
+      border-radius: 0;
+    }
+  }
+
+  /* --- Tabs (Cyberdeck Interface Headers) --- */
+  --tabs-gap: 2px;
+  --tabs__tab-pa-y: 6px;
+  --tabs__tab-pa-x: 12px 16px;
+
+  .ui-tabs__tab {
+    background: rgba(0, 240, 255, 0.08);
+    border: 1px solid var(--cp-cyan-dim);
+    color: var(--cp-cyan);
+    font-family: var(--heading-ff);
+    text-transform: uppercase;
+    clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 100%, 0 100%);
+    transition: var(--control-transition);
+
+    &:hover {
+      background: rgba(0, 240, 255, 0.2);
+    }
+
+    &[aria-selected="true"] {
+      background: var(--cp-cyan);
+      color: var(--cp-black);
+      border-color: var(--cp-cyan);
+      font-weight: bold;
+      box-shadow: 0 0 10px var(--cp-cyan);
+    }
+  }
+
+  /* --- Taskbar & Clock (HUD Overlay Bar) --- */
+  #taskbar,
+  #notificationArea,
+  ui-command-palette {
+    background: rgba(4, 6, 9, 0.92);
+    border-top: 1px solid var(--cp-cyan);
+    box-shadow: 0 -2px 10px rgba(0, 240, 255, 0.2);
+  }
+
+  #clock {
+    font-family: Induction, monospace;
+    font-size: 20px;
+    letter-spacing: 2px;
+    color: var(--cp-red);
+    text-shadow: 0 0 8px rgba(255, 0, 60, 0.7);
+    padding: 0 10px;
+    min-width: 140px !important;
+    text-align: right;
+    border-left: 1px solid rgba(255, 0, 60, 0.3);
+
+    &::before {
+      content: "TIME [ ";
+      font-size: 11px;
+      font-family: var(--heading-ff);
+      color: var(--cp-cyan);
+      vertical-align: middle;
+      text-shadow: none;
+    }
+
+    &::after {
+      content: " ]";
+      font-size: 11px;
+      font-family: var(--heading-ff);
+      color: var(--cp-cyan);
+      vertical-align: middle;
+      text-shadow: none;
+    }
+  }
+
+  /* --- Drag / Selection Box (Cyberpunk Targeting Reticle) --- */
+  .rubberband {
+    stroke: var(--cp-cyan);
+    fill: rgba(0, 240, 255, 0.1);
+    stroke-width: 1px;
+    stroke-dasharray: 6 3;
+    filter: drop-shadow(0 0 4px var(--cp-cyan));
+  }
+
+  /* --- Desktop Wallpaper Grid (Scanner HUD & Targeting Lines) --- */
+  --grid-cyan: rgba(0, 240, 255, 0.07);
+  --subgrid-cyan: rgba(0, 240, 255, 0.025);
+  --scanline: rgba(0, 0, 0, 0.4);
+
+  --desktop-bg:
+    linear-gradient(rgba(18, 2, 4, 0.35), rgba(4, 6, 9, 0.95)),
+    repeating-linear-gradient(
+      0deg,
+      transparent 0px,
+      transparent 2px,
+      var(--scanline) 2px,
+      var(--scanline) 4px
+    ),
+    linear-gradient(90deg, var(--grid-cyan) 1px, transparent 1px) 0 0 / 80px 80px,
+    linear-gradient(0deg, var(--grid-cyan) 1px, transparent 1px) 0 0 / 80px 80px,
+    linear-gradient(90deg, var(--subgrid-cyan) 1px, transparent 1px) 0 0 / 16px 16px,
+    linear-gradient(0deg, var(--subgrid-cyan) 1px, transparent 1px) 0 0 / 16px 16px,
+    #05080c;
+
+  --balloon-bg: rgba(6, 10, 15, 0.95);
+}

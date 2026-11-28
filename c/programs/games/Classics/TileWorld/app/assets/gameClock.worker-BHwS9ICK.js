@@ -1,0 +1,1 @@
+let t=50,e=null;function s(){e!==null&&(self.clearTimeout(e),e=null)}function a(){s();const l=Math.max(0,t);e=self.setTimeout(()=>{e=null,self.postMessage({nowMs:performance.now(),type:"pulse"}),a()},l)}self.onmessage=l=>{if(l.data.type==="stop"){s(),self.close();return}t=l.data.heartbeatMs,a()};

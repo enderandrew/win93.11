@@ -1,0 +1,20 @@
+{
+  "name": "Crash Reporting",
+  "command": "crashreport93",
+  "description": "Inspect real incident records and simulate a harmless blue screen.",
+  "categories": [
+    "System",
+    "Utility"
+  ],
+  "solo": true,
+  "dialog": {
+    "width": 680,
+    "height": 530,
+    "resizable": true,
+    "maximizable": true,
+    "minimizable": true,
+    "pivot": "center"
+  },
+  "module": "./CrashReporting93.js",
+  "about": "./about.md"
+}

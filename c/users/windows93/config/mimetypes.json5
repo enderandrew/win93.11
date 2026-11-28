@@ -1,0 +1,4043 @@
+{
+  application: {
+    json: {
+      mimetype: "application/json",
+      charset: "utf-8",
+      keep: true,
+      extnames: [
+        ".json",
+        ".map",
+        ".topojson",
+        ".qrs"
+      ],
+      apps: [
+        "code",
+        "text",
+        "qrstudio",
+        "model"
+      ],
+      openers: {
+        ".qrs": "qrstudio"
+      }
+    },
+    json5: {
+      mimetype: "application/json5",
+      keep: true,
+      extnames: [
+        ".json5"
+      ],
+      apps: [
+        "code",
+        "text"
+      ]
+    },
+    "atom+xml": {
+      mimetype: "application/atom+xml",
+      charset: "utf-8",
+      keep: true,
+      extnames: [
+        ".atom"
+      ]
+    },
+    cbor: {
+      mimetype: "application/cbor",
+      keep: true,
+      extnames: [
+        ".cbor"
+      ]
+    },
+    "octet-stream": {
+      mimetype: "application/octet-stream",
+      keep: true,
+      extnames: [
+        ".bin",
+        ".apfs",
+        ".apm",
+        ".b64",
+        ".obj",
+        ".cramfs",
+        ".elf",
+        ".ext",
+        ".ext2",
+        ".ext3",
+        ".ext4",
+        ".fat",
+        ".gpt",
+        ".mbr",
+        ".hfs",
+        ".hfsx",
+        ".hxs",
+        ".hxi",
+        ".hxr",
+        ".hxq",
+        ".hxw",
+        ".lit",
+        ".ihex",
+        ".lpimg",
+        ".macho",
+        ".mslz",
+        ".mub",
+        ".ntfs",
+        ".nsis",
+        ".pmd",
+        ".simg",
+        ".001",
+        ".te",
+        ".scap",
+        ".uefif",
+        ".udf",
+        ".lzma86",
+        ".ipa"
+      ],
+      apps: [
+        "psx",
+        "threedo",
+        "a7800",
+        "archiver"
+      ],
+      openers: {
+        ".apfs": "archiver",
+        ".apm": "archiver",
+        ".b64": "archiver",
+        ".obj": "archiver",
+        ".cramfs": "archiver",
+        ".elf": "archiver",
+        ".ext": "archiver",
+        ".ext2": "archiver",
+        ".ext3": "archiver",
+        ".ext4": "archiver",
+        ".fat": "archiver",
+        ".gpt": "archiver",
+        ".mbr": "archiver",
+        ".hfs": "archiver",
+        ".hfsx": "archiver",
+        ".hxs": "archiver",
+        ".hxi": "archiver",
+        ".hxr": "archiver",
+        ".hxq": "archiver",
+        ".hxw": "archiver",
+        ".lit": "archiver",
+        ".ihex": "archiver",
+        ".lpimg": "archiver",
+        ".macho": "archiver",
+        ".mslz": "archiver",
+        ".mub": "archiver",
+        ".ntfs": "archiver",
+        ".nsis": "archiver",
+        ".pmd": "archiver",
+        ".simg": "archiver",
+        ".001": "archiver",
+        ".te": "archiver",
+        ".scap": "archiver",
+        ".uefif": "archiver",
+        ".udf": "archiver",
+        ".lzma86": "archiver",
+        ".ipa": "archiver"
+      }
+    },
+    "ld+json": {
+      mimetype: "application/ld+json",
+      charset: "utf-8",
+      keep: true,
+      extnames: [
+        ".jsonld"
+      ]
+    },
+    "manifest+json": {
+      mimetype: "application/manifest+json",
+      charset: "utf-8",
+      keep: true,
+      extnames: [
+        ".webmanifest"
+      ],
+      basenames: [
+        "manifest.json"
+      ]
+    },
+    msgpack: {
+      mimetype: "application/msgpack",
+      keep: true,
+      extnames: [
+        ".msp",
+        ".msgpack"
+      ]
+    },
+    pdf: {
+      mimetype: "application/pdf",
+      keep: true,
+      extnames: [
+        ".pdf"
+      ],
+      apps: [
+		"jspaint",
+        "pdfreader"
+      ],
+      openers: {
+		".pdf": "pdfreader"
+      }
+    },
+    "rss+xml": {
+      mimetype: "application/rss+xml",
+      charset: "utf-8",
+      keep: true,
+      extnames: [
+        ".rss"
+      ],
+      apps: [
+        "code",
+        "text"
+      ]
+    },
+    "vnd.geo+json": {
+      mimetype: "application/vnd.geo+json",
+      charset: "utf-8",
+      keep: true,
+      extnames: [
+        ".geojson"
+      ]
+    },
+    "vnd.ms-fontobject": {
+      mimetype: "application/vnd.ms-fontobject",
+      keep: true,
+      extnames: [
+        ".eot"
+      ]
+    },
+    wasm: {
+      mimetype: "application/wasm",
+      keep: true,
+      extnames: [
+        ".wasm"
+      ]
+    },
+    webbundle: {
+      mimetype: "application/webbundle",
+      keep: true,
+      extnames: [
+        ".wbn"
+      ]
+    },
+    "x-ndjson": {
+      mimetype: "application/x-ndjson",
+      keep: true,
+      extnames: [
+        ".ndjson"
+      ]
+    },
+    "x-piskel": {
+      mimetype: "application/x-piskel",
+      keep: true,
+      extnames: [
+        ".piskel"
+      ],
+      apps: [
+        "piskel"
+      ],
+      openers: {
+        ".piskel": "piskel"
+      }
+    },
+    "x-web-app-manifest+json": {
+      mimetype: "application/x-web-app-manifest+json",
+      charset: "utf-8",
+      keep: true,
+      extnames: [
+        ".webapp"
+      ]
+    },
+    xml: {
+      mimetype: "application/xml",
+      charset: "utf-8",
+      keep: true,
+      extnames: [
+        ".xml",
+		".xsd",
+        ".rdf"
+      ],
+      apps: [
+        "code",
+        "text"
+      ]
+    },
+    "xslt+xml": {
+      mimetype: "application/xslt+xml",
+      keep: true,
+      extnames: [
+        ".xslt"
+      ]
+    },
+    "x-shockwave-flash": {
+      mimetype: "application/x-shockwave-flash",
+      keep: true,
+      extnames: [
+        ".swf"
+      ],
+      apps: [
+        "flash",
+        "archiver"
+      ]
+    },
+    "x-navi-animation": {
+      mimetype: "application/x-navi-animation",
+      keep: true,
+      extnames: [
+        ".ani"
+      ]
+    },
+    gzip: {
+      mimetype: "application/gzip",
+      keep: true,
+      extnames: [
+        ".gz",
+        ".tgz",
+        ".gzip"
+      ],
+      apps: [
+        "archiver"
+      ],
+      openers: {
+        ".gzip": "archiver"
+      }
+    },
+    "vnd.rar": {
+      mimetype: "application/vnd.rar",
+      keep: true,
+      extnames: [
+        ".rar",
+        ".r00"
+      ],
+      apps: [
+        "archiver"
+      ],
+      openers: {
+        ".r00": "archiver"
+      }
+    },
+    "x-7z-compressed": {
+      mimetype: "application/x-7z-compressed",
+      keep: true,
+      extnames: [
+        ".7z"
+      ],
+      apps: [
+        "a2600",
+        "a5200",
+        "coleco",
+        "a500",
+        "arcade",
+        "dmg",
+        "c64",
+        "cpc",
+        "gg",
+        "gba",
+        "jaguar",
+        "mame",
+        "smd",
+        "lynx",
+        "nes",
+        "nds",
+        "n64",
+        "ngp",
+        "neogeo",
+        "doom",
+        "pce",
+        "psx",
+        "pcfx",
+        "snes",
+        "sms",
+        "virtualboy",
+        "ws",
+        "threedo",
+        "a7800",
+        "saturn",
+        "zx81",
+        "zxspectrum",
+        "archiver"
+      ],
+      openers: {
+        ".7z": "archiver",
+      }
+    },
+    "x-tar": {
+      mimetype: "application/x-tar",
+      keep: true,
+      extnames: [
+        ".tar"
+      ],
+      apps: [
+        "archiver"
+      ]
+    },
+    zip: {
+      mimetype: "application/zip",
+      keep: true,
+      extnames: [
+        ".zip",
+        ".z01",
+        ".zipx",
+        ".sb3",
+        ".sb2",
+        ".sb"
+      ],
+      apps: [
+        "a2600",
+        "a5200",
+        "coleco",
+        "a500",
+        "arcade",
+        "dmg",
+        "c64",
+        "cpc",
+        "gg",
+        "gba",
+        "jaguar",
+        "mame",
+        "smd",
+        "lynx",
+        "nes",
+        "nds",
+        "n64",
+        "ngp",
+        "neogeo",
+        "doom",
+        "pce",
+        "psx",
+        "pcfx",
+        "snes",
+        "sms",
+        "virtualboy",
+        "ws",
+        "threedo",
+        "a7800",
+        "saturn",
+        "zx81",
+        "zxspectrum",
+        "archiver",
+        "scratch",
+        "model"
+      ],
+      openers: {
+        ".zip": "archiver",
+		".z01": "archiver",
+        ".zipx": "archiver",
+        ".sb3": "scratch",
+        ".sb2": "scratch",
+        ".sb": "scratch",
+      }
+    },
+    "x-nimo+json": {
+      mimetype: "application/x-nimo+json",
+      extnames: [
+        ".nimo"
+      ],
+      apps: [
+        "nimoloop"
+      ],
+      openers: {
+        ".nimo": "nimoloop"
+      }
+    },
+    "x-fxb": {
+      mimetype: "application/x-fxb",
+      extnames: [
+        ".fxb"
+      ],
+      apps: [
+        "obxd"
+      ],
+      openers: {
+        ".fxb": "obxd"
+      }
+    },
+    "x-atari2600-rom": {
+      mimetype: "application/x-atari2600-rom",
+      extnames: [
+        ".a26"
+      ],
+      apps: [
+        "a2600"
+      ],
+      openers: {
+        ".a26": "a2600"
+      }
+    },
+    "x-atarist-rom": {
+      mimetype: "application/x-atarist-rom",
+      extnames: [
+        ".ipf",
+        ".idf",
+      ],
+      apps: [
+        "atarist"
+      ],
+      openers: {
+        ".ipf": "atarist",
+      }
+    },
+    "x-chips-challenge": {
+      mimetype: "application/x-chips-challenge",
+      extnames: [
+        ".dat",
+        ".ccl",
+      ],
+      apps: [
+        "tworld"
+      ],
+      openers: {
+        ".ccl": "tworld",
+		".dat": "tworld",
+      }
+    },
+    "x-vox": {
+      mimetype: "application/x-vox",
+      extnames: [
+        ".vox"
+      ],
+      apps: [
+        "webvox"
+      ],
+      openers: {
+        ".vox": "webvox"
+      }
+    },
+    "x-atari7800-rom": {
+      mimetype: "application/x-atari7800-rom",
+      extnames: [
+        ".a78"
+      ],
+      apps: [
+        "a7800"
+      ],
+      openers: {
+        ".a78": "a7800"
+      }
+    },
+    "x-zx81-program": {
+      mimetype: "application/x-zx81-program",
+      extnames: [
+        ".p",
+        ".t81"
+      ],
+      apps: [
+        "zx81"
+      ],
+      openers: {
+        ".p": "zx81",
+        ".t81": "zx81"
+      }
+    },
+    "x-tzx": {
+      mimetype: "application/x-tzx",
+      extnames: [
+        ".tzx"
+      ],
+      apps: [
+        "zxspectrum",
+        "zx81"
+      ],
+      openers: {
+        ".tzx": "zxspectrum"
+      }
+    },
+    "x-spectrum-tap": {
+      mimetype: "application/x-spectrum-tap",
+      extnames: [
+        ".tap"
+      ],
+      apps: [
+        "zxspectrum"
+      ],
+      openers: {
+        ".tap": "zxspectrum"
+      }
+    },
+    "x-spectrum-snapshot": {
+      mimetype: "application/x-spectrum-snapshot",
+      extnames: [
+        ".z80",
+        ".sna",
+        ".szx"
+      ],
+      apps: [
+        "zxspectrum"
+      ],
+      openers: {
+        ".z80": "zxspectrum",
+        ".sna": "zxspectrum",
+        ".szx": "zxspectrum"
+      }
+    },
+    "x-spectrum-rzx": {
+      mimetype: "application/x-spectrum-rzx",
+      extnames: [
+        ".rzx"
+      ],
+      apps: [
+        "zxspectrum"
+      ],
+      openers: {
+        ".rzx": "zxspectrum"
+      }
+    },
+    "x-trdos": {
+      mimetype: "application/x-trdos",
+      extnames: [
+        ".trd",
+        ".scl"
+      ],
+      apps: [
+        "zxspectrum"
+      ],
+      openers: {
+        ".trd": "zxspectrum",
+        ".scl": "zxspectrum"
+      }
+    },
+    "x-clonecd": {
+      mimetype: "application/x-clonecd",
+      extnames: [
+        ".ccd"
+      ],
+      apps: [
+        "saturn"
+      ],
+      openers: {
+        ".ccd": "saturn"
+      }
+    },
+    "x-mds": {
+      mimetype: "application/x-mds",
+      extnames: [
+        ".mds"
+      ],
+      apps: [
+        "saturn"
+      ],
+      openers: {
+        ".mds": "saturn"
+      }
+    },
+    "x-atari5200-rom": {
+      mimetype: "application/x-atari5200-rom",
+      extnames: [
+        ".a52"
+      ],
+      apps: [
+        "a5200"
+      ],
+      openers: {
+        ".a52": "a5200"
+      }
+    },
+    "x-coleco-rom": {
+      mimetype: "application/x-coleco-rom",
+      extnames: [
+        ".col"
+      ],
+      apps: [
+        "coleco"
+      ],
+      openers: {
+        ".col": "coleco"
+      }
+    },
+    "x-a500-rom": {
+      mimetype: "application/x-a500-rom",
+      extnames: [
+        ".adf"
+      ],
+      apps: [
+        "a500"
+      ],
+      openers: {
+        ".adf": "a500"
+      }
+    },
+    "x-gameboy-rom": {
+      mimetype: "application/x-gameboy-rom",
+      extnames: [
+        ".gb",
+        ".dmg"
+      ],
+      apps: [
+        "dmg"
+      ],
+      openers: {
+        ".gb": "dmg",
+        ".dmg": "dmg"
+      }
+    },
+    "x-gameboy-color-rom": {
+      mimetype: "application/x-gameboy-color-rom",
+      extnames: [
+        ".gbc"
+      ],
+      apps: [
+        "dmg"
+      ],
+      openers: {
+        ".gbc": "dmg"
+      }
+    },
+    "x-c64-rom": {
+      mimetype: "application/x-c64-rom",
+      extnames: [
+        ".d64",
+        ".t64"
+      ],
+      apps: [
+        "c64"
+      ],
+      openers: {
+        ".d64": "c64",
+        ".t64": "c64"
+      }
+    },
+    "x-cpc-rom": {
+      mimetype: "application/x-cpc-rom",
+      extnames: [
+        ".dsk"
+      ],
+      apps: [
+        "cpc"
+      ],
+      openers: {
+        ".dsk": "cpc"
+      }
+    },
+    "x-jsdos-rom": {
+      mimetype: "application/x-jsdos-rom",
+      extnames: [
+        ".jsdos"
+      ],
+      apps: [
+        "dosbox"
+      ],
+      openers: {
+        ".jsdos": "dosbox"
+      }
+    },
+    "x-gamegear-rom": {
+      mimetype: "application/x-gamegear-rom",
+      extnames: [
+        ".gg"
+      ],
+      apps: [
+        "gg"
+      ],
+      openers: {
+        ".gg": "gg"
+      }
+    },
+    "x-gba-rom": {
+      mimetype: "application/x-gba-rom",
+      extnames: [
+        ".gba"
+      ],
+      apps: [
+        "gba"
+      ],
+      openers: {
+        ".gba": "gba"
+      }
+    },
+    "x-jaguar-rom": {
+      mimetype: "application/x-jaguar-rom",
+      extnames: [
+        ".j64"
+      ],
+      apps: [
+        "jaguar"
+      ],
+      openers: {
+        ".j64": "jaguar"
+      }
+    },
+    "x-genesis-rom": {
+      mimetype: "application/x-genesis-rom",
+      extnames: [
+        ".smd",
+        ".md",
+        ".gen"
+      ],
+      apps: [
+        "smd"
+      ],
+      openers: {
+        ".smd": "smd",
+        ".md": "smd",
+        ".gen": "smd"
+      }
+    },
+    "x-lynx-rom": {
+      mimetype: "application/x-lynx-rom",
+      extnames: [
+        ".lnx"
+      ],
+      apps: [
+        "lynx"
+      ],
+      openers: {
+        ".lnx": "lynx"
+      }
+    },
+    "x-nes-rom": {
+      mimetype: "application/x-nes-rom",
+      extnames: [
+        ".nes",
+        ".fds",
+        ".unif",
+        ".unf"
+      ],
+      apps: [
+        "nes"
+      ],
+      openers: {
+        ".nes": "nes",
+        ".fds": "nes",
+        ".unif": "nes",
+        ".unf": "nes"
+      }
+    },
+    "x-nintendo-ds-rom": {
+      mimetype: "application/x-nintendo-ds-rom",
+      extnames: [
+        ".nds"
+      ],
+      apps: [
+        "nds"
+      ],
+      openers: {
+        ".nds": "nds"
+      }
+    },
+    "x-n64-rom": {
+      mimetype: "application/x-n64-rom",
+      extnames: [
+        ".n64",
+        ".v64",
+        ".z64"
+      ],
+      apps: [
+        "n64"
+      ],
+      openers: {
+        ".n64": "n64",
+        ".v64": "n64",
+        ".z64": "n64"
+      }
+    },
+    "x-ngp-rom": {
+      mimetype: "application/x-ngp-rom",
+      extnames: [
+        ".ngp",
+        ".ngc"
+      ],
+      apps: [
+        "ngp"
+      ],
+      openers: {
+        ".ngp": "ngp",
+        ".ngc": "ngp"
+      }
+    },
+    "x-wad-rom": {
+      mimetype: "application/x-wad-rom",
+      extnames: [
+        ".wad"
+      ],
+      apps: [
+        "doom"
+      ],
+      openers: {
+        ".wad": "doom"
+      }
+    },
+    "x-doom-savegame": {
+      mimetype: "application/x-doom-savegame",
+      extnames: [
+        ".dsg"
+      ],
+      apps: [
+        "doom"
+      ],
+      openers: {
+        ".dsg": "doom"
+      }
+    },
+    "x-pce-rom": {
+      mimetype: "application/x-pce-rom",
+      extnames: [
+        ".pce"
+      ],
+      apps: [
+        "pce"
+      ],
+      openers: {
+        ".pce": "pce"
+      }
+    },
+    "x-mame-chd": {
+      mimetype: "application/x-mame-chd",
+      extnames: [
+        ".chd"
+      ],
+      apps: [
+        "psx",
+        "threedo",
+        "cdi",
+        "saturn"
+      ],
+      openers: {
+        ".chd": "psx"
+      }
+    },
+    "vnd.efi.img": {
+      mimetype: "application/vnd.efi.img",
+      extnames: [
+        ".img"
+      ],
+      apps: [
+        "psx",
+        "archiver"
+      ],
+      openers: {
+        ".img": "psx"
+      }
+    },
+    "x-cue": {
+      mimetype: "application/x-cue",
+      extnames: [
+        ".cue"
+      ],
+      apps: [
+        "psx",
+        "threedo",
+        "cdi",
+        "saturn"
+      ],
+      openers: {
+        ".cue": "psx"
+      }
+    },
+    "vnd.nintendo.snes.rom": {
+      mimetype: "application/vnd.nintendo.snes.rom",
+      extnames: [
+        ".smc",
+        ".sfc",
+        ".swc",
+        ".fig",
+        ".bs",
+        ".st"
+      ],
+      apps: [
+        "snes"
+      ],
+      openers: {
+        ".smc": "snes",
+        ".sfc": "snes",
+        ".swc": "snes",
+        ".fig": "snes",
+        ".bs": "snes",
+        ".st": "snes"
+      }
+    },
+    "x-sms-rom": {
+      mimetype: "application/x-sms-rom",
+      extnames: [
+        ".sms"
+      ],
+      apps: [
+        "sms"
+      ],
+      openers: {
+        ".sms": "sms"
+      }
+    },
+    "x-vb-rom": {
+      mimetype: "application/x-vb-rom",
+      extnames: [
+        ".vb"
+      ],
+      apps: [
+        "virtualboy"
+      ],
+      openers: {
+        ".vb": "virtualboy"
+      }
+    },
+    "x-ws-rom": {
+      mimetype: "application/x-ws-rom",
+      extnames: [
+        ".ws"
+      ],
+      apps: [
+        "ws"
+      ],
+      openers: {
+        ".ws": "ws"
+      }
+    },
+    "x-wsc-rom": {
+      mimetype: "application/x-wsc-rom",
+      extnames: [
+        ".wsc"
+      ],
+      apps: [
+        "ws"
+      ],
+      openers: {
+        ".wsc": "ws"
+      }
+    },
+    "x-theme": {
+      mimetype: "application/x-theme",
+      extnames: [
+        ".theme"
+      ],
+      apps: [
+        "appearance"
+      ],
+      openers: {
+        ".theme": "appearance"
+      }
+    },
+    javascript: {
+      mimetype: "application/javascript",
+      apps: [
+        "js"
+      ]
+    },
+    "x-compressed-tar": {
+      mimetype: "application/x-compressed-tar",
+      extnames: [
+        ".tgz",
+        ".tpz"
+      ],
+      apps: [
+        "archiver"
+      ],
+      openers: {
+        ".tgz": "archiver",
+        ".tpz": "archiver"
+      }
+    },
+    "x-bzip2": {
+      mimetype: "application/x-bzip2",
+      extnames: [
+        ".bz2",
+        ".bzip2"
+      ],
+      apps: [
+        "archiver"
+      ],
+      openers: {
+        ".bz2": "archiver",
+        ".bzip2": "archiver"
+      }
+    },
+    "x-bzip2-compressed-tar": {
+      mimetype: "application/x-bzip2-compressed-tar",
+      extnames: [
+        ".tbz",
+        ".tbz2"
+      ],
+      apps: [
+        "archiver"
+      ],
+      openers: {
+        ".tbz": "archiver",
+        ".tbz2": "archiver"
+      }
+    },
+    "x-xz": {
+      mimetype: "application/x-xz",
+      extnames: [
+        ".xz"
+      ],
+      apps: [
+        "archiver"
+      ],
+      openers: {
+        ".xz": "archiver"
+      }
+    },
+    "x-xz-compressed-tar": {
+      mimetype: "application/x-xz-compressed-tar",
+      extnames: [
+        ".txz"
+      ],
+      apps: [
+        "archiver"
+      ],
+      openers: {
+        ".txz": "archiver"
+      }
+    },
+    zstd: {
+      mimetype: "application/zstd",
+      extnames: [
+        ".zst"
+      ],
+      apps: [
+        "archiver"
+      ],
+      openers: {
+        ".zst": "archiver"
+      }
+    },
+    "x-zstd-compressed-tar": {
+      mimetype: "application/x-zstd-compressed-tar",
+      extnames: [
+        ".tzst"
+      ],
+      apps: [
+        "archiver"
+      ],
+      openers: {
+        ".tzst": "archiver"
+      }
+    },
+    "x-lzma": {
+      mimetype: "application/x-lzma",
+      extnames: [
+        ".lzma"
+      ],
+      apps: [
+        "archiver"
+      ],
+      openers: {
+        ".lzma": "archiver"
+      }
+    },
+    "x-compress": {
+      mimetype: "application/x-compress",
+      extnames: [
+        ".z"
+      ],
+      apps: [
+        "archiver"
+      ],
+      openers: {
+        ".z": "archiver"
+      }
+    },
+    "x-tarz": {
+      mimetype: "application/x-tarz",
+      extnames: [
+        ".taz"
+      ],
+      apps: [
+        "archiver"
+      ],
+      openers: {
+        ".taz": "archiver"
+      }
+    },
+    "x-archive": {
+      mimetype: "application/x-archive",
+      extnames: [
+        ".ar",
+        ".a",
+        ".lib"
+      ],
+      apps: [
+        "archiver"
+      ],
+      openers: {
+        ".ar": "archiver",
+        ".a": "archiver",
+        ".lib": "archiver"
+      }
+    },
+    "x-arj": {
+      mimetype: "application/x-arj",
+      extnames: [
+        ".arj"
+      ],
+      apps: [
+        "archiver"
+      ],
+      openers: {
+        ".arj": "archiver"
+      }
+    },
+    "x-cpio": {
+      mimetype: "application/x-cpio",
+      extnames: [
+        ".cpio"
+      ],
+      apps: [
+        "archiver"
+      ],
+      openers: {
+        ".cpio": "archiver"
+      }
+    },
+    "x-lha": {
+      mimetype: "application/x-lha",
+      extnames: [
+        ".lzh",
+        ".lha"
+      ],
+      apps: [
+        "archiver"
+      ],
+      openers: {
+        ".lzh": "archiver",
+        ".lha": "archiver"
+      }
+    },
+    "x-xar": {
+      mimetype: "application/x-xar",
+      extnames: [
+        ".xar",
+        ".pkg",
+        ".xip"
+      ],
+      apps: [
+        "archiver"
+      ],
+      openers: {
+        ".xar": "archiver",
+        ".pkg": "archiver",
+        ".xip": "archiver"
+      }
+    },
+    "vnd.ms-cab-compressed": {
+      mimetype: "application/vnd.ms-cab-compressed",
+      extnames: [
+        ".cab"
+      ],
+      apps: [
+        "archiver"
+      ],
+      openers: {
+        ".cab": "archiver"
+      }
+    },
+    "vnd.debian.binary-package": {
+      mimetype: "application/vnd.debian.binary-package",
+      extnames: [
+        ".deb",
+        ".udeb"
+      ],
+      apps: [
+        "archiver"
+      ],
+      openers: {
+        ".deb": "archiver",
+        ".udeb": "archiver"
+      }
+    },
+    "x-rpm": {
+      mimetype: "application/x-rpm",
+      extnames: [
+        ".rpm"
+      ],
+      apps: [
+        "archiver"
+      ],
+      openers: {
+        ".rpm": "archiver"
+      }
+    },
+    "x-msi": {
+      mimetype: "application/x-msi",
+      extnames: [
+        ".msi",
+        ".msp"
+      ],
+      apps: [
+        "archiver"
+      ],
+      openers: {
+        ".msi": "archiver",
+        ".msp": "archiver"
+      }
+    },
+    appx: {
+      mimetype: "application/appx",
+      extnames: [
+        ".appx"
+      ],
+      apps: [
+        "archiver"
+      ],
+      openers: {
+        ".appx": "archiver"
+      }
+    },
+    "vnd.android.package-archive": {
+      mimetype: "application/vnd.android.package-archive",
+      extnames: [
+        ".apk"
+      ],
+      apps: [
+        "archiver"
+      ],
+      openers: {
+        ".apk": "archiver"
+      }
+    },
+    "java-archive": {
+      mimetype: "application/java-archive",
+      extnames: [
+        ".jar"
+      ],
+      apps: [
+        "archiver"
+      ],
+      openers: {
+        ".jar": "archiver"
+      }
+    },
+    "x-xpinstall": {
+      mimetype: "application/x-xpinstall",
+      extnames: [
+        ".xpi"
+      ],
+      apps: [
+        "archiver"
+      ],
+      openers: {
+        ".xpi": "archiver"
+      }
+    },
+    "vnd.ms-htmlhelp": {
+      mimetype: "application/vnd.ms-htmlhelp",
+      extnames: [
+        ".chm",
+        ".chi",
+        ".chq",
+        ".chw"
+      ],
+      apps: [
+        "archiver"
+      ],
+      openers: {
+        ".chm": "archiver",
+        ".chi": "archiver",
+        ".chq": "archiver",
+        ".chw": "archiver"
+      }
+    },
+    rtf: {
+      mimetype: "application/rtf",
+      extnames: [
+        ".rtf"
+      ],
+      apps: [
+        "wordpad"
+      ],
+      openers: {
+        ".rtf": "wordpad"
+      }
+    },
+    msword: {
+      mimetype: "application/msword",
+      extnames: [
+        ".doc"
+      ],
+      apps: [
+        "wordpad"
+      ],
+      openers: {
+        ".doc": "wordpad"
+      }
+    },
+    "vnd.ms-excel": {
+      mimetype: "application/vnd.ms-excel",
+      extnames: [
+        ".xls"
+      ],
+      apps: [
+        "excellent",
+        "archiver",
+      ],
+      openers: {
+        ".xls": "archiver"
+      }
+    },
+    "vnd.ms-powerpoint": {
+      mimetype: "application/vnd.ms-powerpoint",
+      extnames: [
+        ".ppt",
+        ".pps",
+      ],
+      apps: [
+        "powerpointless",
+		"archiver"
+      ],
+      openers: {
+        ".ppt": "powerpointless",
+        ".pps": "powerpointless",
+      }
+    },
+    "vnd.openxmlformats-officedocument.wordprocessingml.document": {
+      mimetype: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      extnames: [
+        ".docx"
+      ],
+      apps: [
+        "wordpad"
+      ],
+      openers: {
+        ".docx": "wordpad"
+      }
+    },
+    "vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+      mimetype: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      extnames: [
+        ".xlsx",
+        ".xlsm"
+      ],
+      apps: [
+        "excellent",
+        "archiver",
+      ],
+      openers: {
+        ".xlsm": "excellent",
+        ".xlsx": "excellent"
+      }
+    },
+    "vnd.openxmlformats-officedocument.presentationml.presentation": {
+      mimetype: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+      extnames: [
+        ".pptx",
+        ".ppsx",
+		".pptm",
+      ],
+      apps: [
+        "powerpointless",
+        "archiver",
+      ],
+      openers: {
+        ".pptx": "powerpointless",
+        ".ppsx": "powerpointless",
+		".pptm": "powerpointless",
+      }
+    },
+    "vnd.oasis.opendocument.text": {
+      mimetype: "application/vnd.oasis.opendocument.text",
+      extnames: [
+        ".odt"
+      ],
+      apps: [
+        "wordpad"
+      ],
+      openers: {
+        ".odt": "wordpad"
+      }
+    },
+    "vnd.oasis.opendocument.spreadsheet": {
+      mimetype: "application/vnd.oasis.opendocument.spreadsheet",
+      extnames: [
+        ".ods"
+      ],
+      apps: [
+        "excellent",
+        "archiver",
+      ],
+      openers: {
+        ".ods": "excellent"
+      }
+    },
+    "vnd.oasis.opendocument.presentation": {
+      mimetype: "application/vnd.oasis.opendocument.presentation",
+      extnames: [
+        ".odp"
+      ],
+      apps: [
+        "powerpointless",
+        "archiver",
+      ],
+      openers: {
+        ".odp": "powerpointless"
+      }
+    },
+    "epub+zip": {
+      mimetype: "application/epub+zip",
+      extnames: [
+        ".epub"
+      ],
+      apps: [
+        "epubjs",
+		"archiver",
+      ],
+      openers: {
+        ".epub": "epubjs"
+      }
+    },
+    "vnd.microsoft.portable-executable": {
+      mimetype: "application/vnd.microsoft.portable-executable",
+      extnames: [
+        ".exe",
+        ".dll",
+        ".sys"
+      ],
+      apps: [
+        "archiver"
+      ],
+      openers: {
+        ".exe": "archiver",
+        ".dll": "archiver",
+        ".sys": "archiver"
+      }
+    },
+    "x-apple-diskimage": {
+      mimetype: "application/x-apple-diskimage",
+      extnames: [
+        ".dmg"
+      ],
+      apps: [
+        "archiver"
+      ],
+      openers: {
+        ".dmg": "archiver"
+      }
+    },
+    "vnd.efi.iso": {
+      mimetype: "application/vnd.efi.iso",
+      extnames: [
+        ".iso"
+      ],
+      apps: [
+        "threedo",
+        "cdi",
+        "saturn",
+        "archiver"
+      ],
+      openers: {
+        ".iso": "archiver"
+      }
+    },
+    "x-qemu-disk": {
+      mimetype: "application/x-qemu-disk",
+      extnames: [
+        ".qcow",
+        ".qcow2",
+        ".qcow2c"
+      ],
+      apps: [
+        "archiver"
+      ],
+      openers: {
+        ".qcow": "archiver",
+        ".qcow2": "archiver",
+        ".qcow2c": "archiver"
+      }
+    },
+    "x-vdi-disk": {
+      mimetype: "application/x-vdi-disk",
+      extnames: [
+        ".vdi"
+      ],
+      apps: [
+        "archiver"
+      ],
+      openers: {
+        ".vdi": "archiver"
+      }
+    },
+    "x-vhd-disk": {
+      mimetype: "application/x-vhd-disk",
+      extnames: [
+        ".vhd"
+      ],
+      apps: [
+        "archiver"
+      ],
+      openers: {
+        ".vhd": "archiver"
+      }
+    },
+    "x-vhdx-disk": {
+      mimetype: "application/x-vhdx-disk",
+      extnames: [
+        ".vhdx",
+        ".avhdx"
+      ],
+      apps: [
+        "archiver"
+      ],
+      openers: {
+        ".vhdx": "archiver",
+        ".avhdx": "archiver"
+      }
+    },
+    "x-vmdk-disk": {
+      mimetype: "application/x-vmdk-disk",
+      extnames: [
+        ".vmdk"
+      ],
+      apps: [
+        "archiver"
+      ],
+      openers: {
+        ".vmdk": "archiver"
+      }
+    },
+    ovf: {
+      mimetype: "application/ovf",
+      extnames: [
+        ".ova"
+      ],
+      apps: [
+        "archiver"
+      ],
+      openers: {
+        ".ova": "archiver"
+      }
+    },
+    "x-ms-wim": {
+      mimetype: "application/x-ms-wim",
+      extnames: [
+        ".wim",
+        ".swm",
+        ".esd",
+        ".ppkg"
+      ],
+      apps: [
+        "archiver"
+      ],
+      openers: {
+        ".wim": "archiver",
+        ".swm": "archiver",
+        ".esd": "archiver",
+        ".ppkg": "archiver"
+      }
+    },
+    "vnd.squashfs": {
+      mimetype: "application/vnd.squashfs",
+      extnames: [
+        ".squashfs"
+      ],
+      apps: [
+        "archiver"
+      ],
+      openers: {
+        ".squashfs": "archiver"
+      }
+    },
+    "font-sfnt": {
+      mimetype: "application/font-sfnt",
+      extnames: [
+        ".ttf",
+        ".otf",
+        ".ttc"
+      ],
+      apps: [
+        "font"
+      ],
+      openers: {
+        ".ttf": "font",
+        ".otf": "font",
+        ".ttc": "font"
+      }
+    },
+    epub: {
+      mimetype: "application/epub",
+      extnames: [
+        ".epub"
+      ],
+      apps: [
+        "epubjs"
+      ],
+      openers: {
+        ".epub": "epubjs"
+      }
+    },
+    "x-doom": {
+      mimetype: "application/x-doom",
+      extnames: [
+        ".wad"
+      ],
+      apps: [
+        "doom"
+      ],
+      openers: {
+        ".wad": "doom"
+      }
+    },
+    "x-chess-pgn": {
+      mimetype: "application/x-chess-pgn",
+      extnames: [
+        ".pgn"
+      ],
+      apps: [
+        "chess960"
+      ],
+      openers: {
+        ".pgn": "chess960"
+      }
+    },
+    "vnd.rn-realmedia-vbr": {
+      mimetype: "application/vnd.rn-realmedia-vbr",
+      extnames: [
+        ".rmvb"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".rmvb": "media"
+      }
+    }
+  },
+  font: {
+    ttf: {
+      mimetype: "font/ttf",
+      keep: true,
+      extnames: [
+        ".ttf"
+      ],
+      apps: [
+        "font"
+      ]
+    },
+    woff: {
+      mimetype: "font/woff",
+      keep: true,
+      extnames: [
+        ".woff"
+      ],
+      apps: [
+        "font"
+      ]
+    },
+    woff2: {
+      mimetype: "font/woff2",
+      keep: true,
+      extnames: [
+        ".woff2"
+      ],
+      apps: [
+        "font"
+      ]
+    },
+    collection: {
+      mimetype: "font/collection",
+      keep: true,
+      extnames: [
+        ".ttc"
+      ]
+    },
+    otf: {
+      mimetype: "font/otf",
+      keep: true,
+      extnames: [
+        ".otf"
+      ],
+      apps: [
+        "font"
+      ]
+    }
+  },
+  audio: {
+    "x-mpegurl": {
+      mimetype: "audio/x-mpegurl",
+      extnames: [
+        ".m3u"
+      ],
+      apps: [
+        "saturn",
+        "media"
+      ]
+    },
+    mpeg: {
+      mimetype: "audio/mpeg",
+      keep: true,
+      extnames: [
+        ".mp3",
+        ".mpga",
+        ".mp2",
+        ".mp2a",
+        ".m2a",
+        ".m3a"
+      ],
+      apps: [
+        "media",
+        "dj"
+      ]
+    },
+    flac: {
+      mimetype: "audio/flac",
+      keep: true,
+      extnames: [
+        ".flac"
+      ],
+      apps: [
+        "media",
+        "dj"
+      ]
+    },
+    wav: {
+      mimetype: "audio/wav",
+      keep: true,
+      extnames: [
+        ".wav"
+      ],
+      apps: [
+        "media",
+        "datarecorder",
+        "dj"
+      ]
+    },
+    ogg: {
+      mimetype: "audio/ogg",
+      keep: true,
+      extnames: [
+        ".oga",
+        ".ogg",
+        ".spx",
+        ".opus"
+      ],
+      apps: [
+        "media",
+        "dj"
+      ]
+    },
+    aac: {
+      mimetype: "audio/aac",
+      keep: true,
+      extnames: [
+        ".adts",
+        ".aac"
+      ],
+      apps: [
+        "media",
+        "dj"
+      ]
+    },
+    midi: {
+      mimetype: "audio/midi",
+      keep: true,
+      extnames: [
+        ".mid",
+        ".midi",
+        ".kar",
+        ".rmi"
+      ],
+      apps: [
+        "media",
+        "dj"
+      ]
+    },
+    mp4: {
+      mimetype: "audio/mp4",
+      keep: true,
+      extnames: [
+        ".m4a",
+        ".f4a",
+        ".f4b",
+        ".mp4a"
+      ],
+      apps: [
+        "media",
+        "dj"
+      ]
+    },
+    webm: {
+      mimetype: "audio/webm",
+      keep: true,
+      extnames: [
+        ".weba"
+      ],
+      apps: [
+        "media",
+        "dj"
+      ]
+    },
+    "x-aiff": {
+      mimetype: "audio/x-aiff",
+      keep: true,
+      extnames: [
+        ".aif",
+        ".aiff",
+        ".aifc"
+      ],
+      apps: [
+        "media",
+        "dj"
+      ]
+    },
+    "x-mod": {
+      mimetype: "audio/x-mod",
+      extnames: [
+        ".mod"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".mod": "media"
+      }
+    },
+    "x-xm": {
+      mimetype: "audio/x-xm",
+      extnames: [
+        ".xm",
+        ".oxm"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".xm": "media",
+        ".oxm": "media"
+      }
+    },
+    "x-ft": {
+      mimetype: "audio/x-ft",
+      extnames: [
+        ".ft",
+        ".flx",
+        ".4c2",
+        ".mus",
+        ".mot",
+        ".zak"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".ft": "media",
+        ".flx": "media",
+        ".4c2": "media",
+        ".mus": "media",
+        ".mot": "media",
+        ".zak": "media"
+      }
+    },
+    "x-it": {
+      mimetype: "audio/x-it",
+      extnames: [
+        ".it"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".it": "media"
+      }
+    },
+    "x-s3m": {
+      mimetype: "audio/x-s3m",
+      extnames: [
+        ".s3m",
+        ".stm",
+        ".stx"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".s3m": "media",
+        ".stm": "media",
+        ".stx": "media"
+      }
+    },
+    "prs.sid": {
+      mimetype: "audio/prs.sid",
+      extnames: [
+        ".sid",
+        ".psid"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".sid": "media",
+        ".psid": "media"
+      }
+    },
+    "x-sc68": {
+      mimetype: "audio/x-sc68",
+      extnames: [
+        ".sc68",
+        ".snd",
+        ".sndh"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".sc68": "media",
+        ".snd": "media",
+        ".sndh": "media"
+      }
+    },
+    "x-vgm": {
+      mimetype: "audio/x-vgm",
+      extnames: [
+        ".vgm",
+        ".vgz",
+        ".gym",
+        ".s98",
+        ".dro",
+        ".nsf",
+        ".nsfe",
+        ".spc",
+        ".gbs"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".vgm": "media",
+        ".vgz": "media",
+        ".gym": "media",
+        ".s98": "media",
+        ".dro": "media",
+        ".nsf": "media",
+        ".nsfe": "media",
+        ".spc": "media",
+        ".gbs": "media"
+      }
+    },
+    "x-ay": {
+      mimetype: "audio/x-ay",
+      extnames: [
+        ".ay",
+        ".emul"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".ay": "media",
+        ".emul": "media"
+      }
+    },
+    "x-ym": {
+      mimetype: "audio/x-ym",
+      extnames: [
+        ".ym",
+        ".asc",
+        ".as0"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".ym": "media",
+        ".asc": "media",
+        ".as0": "media"
+      }
+    },
+    "x-ftc": {
+      mimetype: "audio/x-ftc",
+      extnames: [
+        ".ftc"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".ftc": "media"
+      }
+    },
+    "x-mdx": {
+      mimetype: "audio/x-mdx",
+      extnames: [
+        ".mdx",
+        ".m"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".mdx": "media",
+        ".m": "media"
+      }
+    },
+    "x-669": {
+      mimetype: "audio/x-669",
+      extnames: [
+        ".669"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".669": "media"
+      }
+    },
+    "x-amf": {
+      mimetype: "audio/x-amf",
+      extnames: [
+        ".amf"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".amf": "media"
+      }
+    },
+    "x-dbm": {
+      mimetype: "audio/x-dbm",
+      extnames: [
+        ".dbm"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".dbm": "media"
+      }
+    },
+    "x-digi": {
+      mimetype: "audio/x-digi",
+      extnames: [
+        ".digi"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".digi": "media"
+      }
+    },
+    "x-dtm": {
+      mimetype: "audio/x-dtm",
+      extnames: [
+        ".dtm"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".dtm": "media"
+      }
+    },
+    "x-emod": {
+      mimetype: "audio/x-emod",
+      extnames: [
+        ".emod"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".emod": "media"
+      }
+    },
+    "x-far": {
+      mimetype: "audio/x-far",
+      extnames: [
+        ".far"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".far": "media"
+      }
+    },
+    "x-fnk": {
+      mimetype: "audio/x-fnk",
+      extnames: [
+        ".fnk"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".fnk": "media"
+      }
+    },
+    "x-gdm": {
+      mimetype: "audio/x-gdm",
+      extnames: [
+        ".gdm"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".gdm": "media"
+      }
+    },
+    "x-gmc": {
+      mimetype: "audio/x-gmc",
+      extnames: [
+        ".gmc"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".gmc": "media"
+      }
+    },
+    "x-j2b": {
+      mimetype: "audio/x-j2b",
+      extnames: [
+        ".j2b"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".j2b": "media"
+      }
+    },
+    "x-kris": {
+      mimetype: "audio/x-kris",
+      extnames: [
+        ".kris"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".kris": "media"
+      }
+    },
+    "x-liq": {
+      mimetype: "audio/x-liq",
+      extnames: [
+        ".liq"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".liq": "media"
+      }
+    },
+    "x-mdl": {
+      mimetype: "audio/x-mdl",
+      extnames: [
+        ".mdl"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".mdl": "media"
+      }
+    },
+    "x-med": {
+      mimetype: "audio/x-med",
+      extnames: [
+        ".med"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".med": "media"
+      }
+    },
+    "x-wow": {
+      mimetype: "audio/x-wow",
+      extnames: [
+        ".wow"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".wow": "media"
+      }
+    },
+    "x-mtm": {
+      mimetype: "audio/x-mtm",
+      extnames: [
+        ".mtm",
+        ".mt"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".mtm": "media",
+        ".mt": "media"
+      }
+    },
+    "x-okt": {
+      mimetype: "audio/x-okt",
+      extnames: [
+        ".okt",
+        ".okta"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".okt": "media",
+        ".okta": "media"
+      }
+    },
+    "x-psm": {
+      mimetype: "audio/x-psm",
+      extnames: [
+        ".psm"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".psm": "media"
+      }
+    },
+    "x-ptm": {
+      mimetype: "audio/x-ptm",
+      extnames: [
+        ".ptm"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".ptm": "media"
+      }
+    },
+    "x-rtm": {
+      mimetype: "audio/x-rtm",
+      extnames: [
+        ".rtm"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".rtm": "media"
+      }
+    },
+    "x-sfx": {
+      mimetype: "audio/x-sfx",
+      extnames: [
+        ".sfx",
+        ".sfx2"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".sfx": "media",
+        ".sfx2": "media"
+      }
+    },
+    "x-st26": {
+      mimetype: "audio/x-st26",
+      extnames: [
+        ".st26"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".st26": "media"
+      }
+    },
+    "x-ult": {
+      mimetype: "audio/x-ult",
+      extnames: [
+        ".ult"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".ult": "media"
+      }
+    },
+    "x-umx": {
+      mimetype: "audio/x-umx",
+      extnames: [
+        ".umx",
+        ".unr",
+        ".u"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".umx": "media",
+        ".unr": "media",
+        ".u": "media"
+      }
+    },
+    "x-sap": {
+      mimetype: "audio/x-sap",
+      extnames: [
+        ".sap"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".sap": "media"
+      }
+    },
+    "x-cmc": {
+      mimetype: "audio/x-cmc",
+      extnames: [
+        ".cmc",
+        ".cm3",
+        ".cmr",
+        ".cms",
+        ".dmc"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".cmc": "media",
+        ".cm3": "media",
+        ".cmr": "media",
+        ".cms": "media",
+        ".dmc": "media"
+      }
+    },
+    "x-dlt": {
+      mimetype: "audio/x-dlt",
+      extnames: [
+        ".dlt"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".dlt": "media"
+      }
+    },
+    "x-mpt": {
+      mimetype: "audio/x-mpt",
+      extnames: [
+        ".mpt",
+        ".mpd"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".mpt": "media",
+        ".mpd": "media"
+      }
+    },
+    "x-rmt": {
+      mimetype: "audio/x-rmt",
+      extnames: [
+        ".rmt"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".rmt": "media"
+      }
+    },
+    "x-tmc": {
+      mimetype: "audio/x-tmc",
+      extnames: [
+        ".tmc",
+        ".tm8",
+        ".tm2"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".tmc": "media",
+        ".tm8": "media",
+        ".tm2": "media"
+      }
+    },
+    "x-fc": {
+      mimetype: "audio/x-fc",
+      extnames: [
+        ".fc"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".fc": "media"
+      }
+    },
+    "x-rad": {
+      mimetype: "audio/x-rad",
+      extnames: [
+        ".rad"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".rad": "media"
+      }
+    },
+    "x-a2m": {
+      mimetype: "audio/x-a2m",
+      extnames: [
+        ".a2m"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".a2m": "media"
+      }
+    },
+    "x-adlib": {
+      mimetype: "audio/x-adlib",
+      extnames: [
+        ".adlib"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".adlib": "media"
+      }
+    },
+    "x-amd": {
+      mimetype: "audio/x-amd",
+      extnames: [
+        ".amd"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".amd": "media"
+      }
+    },
+    "x-as3m": {
+      mimetype: "audio/x-as3m",
+      extnames: [
+        ".as3m"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".as3m": "media"
+      }
+    },
+    "x-bam": {
+      mimetype: "audio/x-bam",
+      extnames: [
+        ".bam"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".bam": "media"
+      }
+    },
+    "x-cff": {
+      mimetype: "audio/x-cff",
+      extnames: [
+        ".cff"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".cff": "media"
+      }
+    },
+    "x-cmf": {
+      mimetype: "audio/x-cmf",
+      extnames: [
+        ".cmf",
+        ".ddt"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".cmf": "media",
+        ".ddt": "media"
+      }
+    },
+    "x-d00": {
+      mimetype: "audio/x-d00",
+      extnames: [
+        ".d00"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".d00": "media"
+      }
+    },
+    "x-dfm": {
+      mimetype: "audio/x-dfm",
+      extnames: [
+        ".dfm"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".dfm": "media"
+      }
+    },
+    "x-dmo": {
+      mimetype: "audio/x-dmo",
+      extnames: [
+        ".dmo"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".dmo": "media"
+      }
+    },
+    "x-hsc": {
+      mimetype: "audio/x-hsc",
+      extnames: [
+        ".hsc"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".hsc": "media"
+      }
+    },
+    "x-jbm": {
+      mimetype: "audio/x-jbm",
+      extnames: [
+        ".jbm"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".jbm": "media"
+      }
+    },
+    "x-laa": {
+      mimetype: "audio/x-laa",
+      extnames: [
+        ".laa"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".laa": "media"
+      }
+    },
+    "x-lds": {
+      mimetype: "audio/x-lds",
+      extnames: [
+        ".lds"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".lds": "media"
+      }
+    },
+    "x-mad": {
+      mimetype: "audio/x-mad",
+      extnames: [
+        ".mad"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".mad": "media"
+      }
+    },
+    "x-mkj": {
+      mimetype: "audio/x-mkj",
+      extnames: [
+        ".mkj"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".mkj": "media"
+      }
+    },
+    "x-mtk": {
+      mimetype: "audio/x-mtk",
+      extnames: [
+        ".mtk"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".mtk": "media"
+      }
+    },
+    "x-mtr": {
+      mimetype: "audio/x-mtr",
+      extnames: [
+        ".mtr"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".mtr": "media"
+      }
+    },
+    "x-pis": {
+      mimetype: "audio/x-pis",
+      extnames: [
+        ".pis"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".pis": "media"
+      }
+    },
+    "x-raw": {
+      mimetype: "audio/x-raw",
+      extnames: [
+        ".raw"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".raw": "media"
+      }
+    },
+    "x-sa2": {
+      mimetype: "audio/x-sa2",
+      extnames: [
+        ".sat",
+        ".sa2"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".sat": "media",
+        ".sa2": "media"
+      }
+    },
+    "x-sng": {
+      mimetype: "audio/x-sng",
+      extnames: [
+        ".sng"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".sng": "media"
+      }
+    },
+    "x-xad": {
+      mimetype: "audio/x-xad",
+      extnames: [
+        ".xad"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".xad": "media"
+      }
+    },
+    "x-xms": {
+      mimetype: "audio/x-xms",
+      extnames: [
+        ".xms"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".xms": "media"
+      }
+    },
+    "x-xsm": {
+      mimetype: "audio/x-xsm",
+      extnames: [
+        ".xsm"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".xsm": "media"
+      }
+    },
+    "*": {
+      mimetype: "audio/*",
+      apps: [
+        "media"
+      ]
+    },
+    "x-ms-wma": {
+      mimetype: "audio/x-ms-wma",
+      extnames: [
+        ".wma"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".wma": "media"
+      }
+    },
+    ac3: {
+      mimetype: "audio/ac3",
+      extnames: [
+        ".ac3"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".ac3": "media"
+      }
+    },
+    eac3: {
+      mimetype: "audio/eac3",
+      extnames: [
+        ".eac3"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".eac3": "media"
+      }
+    },
+    "vnd.dts": {
+      mimetype: "audio/vnd.dts",
+      extnames: [
+        ".dts"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".dts": "media"
+      }
+    },
+    amr: {
+      mimetype: "audio/amr",
+      extnames: [
+        ".amr"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".amr": "media"
+      }
+    },
+    "amr-wb": {
+      mimetype: "audio/amr-wb",
+      extnames: [
+        ".awb"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".awb": "media"
+      }
+    },
+    "x-pn-realaudio": {
+      mimetype: "audio/x-pn-realaudio",
+      extnames: [
+        ".ra",
+        ".ram",
+        ".rm"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".ra": "media",
+        ".ram": "media",
+        ".rm": "media"
+      }
+    },
+    aiff: {
+      mimetype: "audio/aiff",
+      extnames: [
+        ".aif",
+        ".aiff",
+        ".aifc"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".aif": "media",
+        ".aiff": "media",
+        ".aifc": "media"
+      }
+    },
+    basic: {
+      mimetype: "audio/basic",
+      extnames: [
+        ".au"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".au": "media"
+      }
+    },
+    "x-voc": {
+      mimetype: "audio/x-voc",
+      extnames: [
+        ".voc"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".voc": "media"
+      }
+    },
+    ape: {
+      mimetype: "audio/ape",
+      extnames: [
+        ".ape"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".ape": "media"
+      }
+    },
+    "x-caf": {
+      mimetype: "audio/x-caf",
+      extnames: [
+        ".caf"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".caf": "media"
+      }
+    },
+    "x-tta": {
+      mimetype: "audio/x-tta",
+      extnames: [
+        ".tta"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".tta": "media"
+      }
+    },
+    "x-wavpack": {
+      mimetype: "audio/x-wavpack",
+      extnames: [
+        ".wv"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".wv": "media"
+      }
+    },
+    "x-musepack": {
+      mimetype: "audio/x-musepack",
+      extnames: [
+        ".mpc"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".mpc": "media"
+      }
+    },
+    "x-matroska": {
+      mimetype: "audio/x-matroska",
+      extnames: [
+        ".mka"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".mka": "media"
+      }
+    }
+  },
+  video: {
+    mp4: {
+      mimetype: "video/mp4",
+      keep: true,
+      extnames: [
+        ".mp4",
+        ".f4v",
+        ".f4p",
+        ".m4v",
+        ".mp4v",
+        ".mpg4"
+      ],
+      apps: [
+        "media"
+      ]
+    },
+    webm: {
+      mimetype: "video/webm",
+      keep: true,
+      extnames: [
+        ".webm"
+      ],
+      apps: [
+        "media"
+      ]
+    },
+    "3gpp": {
+      mimetype: "video/3gpp",
+      keep: true,
+      extnames: [
+        ".3gp",
+        ".3g2"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".3g2": "media"
+      }
+    },
+    ogg: {
+      mimetype: "video/ogg",
+      keep: true,
+      extnames: [
+        ".ogv"
+      ],
+      apps: [
+        "media"
+      ]
+    },
+    quicktime: {
+      mimetype: "video/quicktime",
+      keep: true,
+      extnames: [
+        ".mov"
+      ],
+      apps: [
+        "media"
+      ]
+    },
+    "x-flv": {
+      mimetype: "video/x-flv",
+      keep: true,
+      extnames: [
+        ".flv",
+        ".f4v"
+      ],
+      apps: [
+        "media",
+        "archiver"
+      ],
+      openers: {
+        ".f4v": "media"
+      }
+    },
+    "x-matroska": {
+      mimetype: "video/x-matroska",
+      keep: true,
+      extnames: [
+        ".mkv"
+      ],
+      apps: [
+        "media"
+      ]
+    },
+    "x-ms-wmv": {
+      mimetype: "video/x-ms-wmv",
+      keep: true,
+      extnames: [
+        ".wmv"
+      ],
+      apps: [
+        "media"
+      ]
+    },
+    "x-msvideo": {
+      mimetype: "video/x-msvideo",
+      keep: true,
+      extnames: [
+        ".avi",
+        ".divx"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".divx": "media"
+      }
+    },
+    "x-cdg": {
+      mimetype: "video/x-cdg",
+      extnames: [
+        ".cdg"
+      ],
+      apps: [
+        "media",
+        "karaoke"
+      ],
+      openers: {
+        ".cdg": "karaoke"
+      }
+    },
+    "*": {
+      mimetype: "video/*",
+      apps: [
+        "media"
+      ]
+    },
+    "x-ms-asf": {
+      mimetype: "video/x-ms-asf",
+      extnames: [
+        ".asf"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".asf": "media"
+      }
+    },
+    mp2t: {
+      mimetype: "video/mp2t",
+      extnames: [
+        ".mts",
+        ".m2ts"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".mts": "media",
+        ".m2ts": "media"
+      }
+    },
+    mpeg: {
+      mimetype: "video/mpeg",
+      extnames: [
+        ".mpg",
+        ".mpeg",
+        ".m1v",
+        ".m2v",
+        ".vob"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".mpg": "media",
+        ".mpeg": "media",
+        ".m1v": "media",
+        ".m2v": "media",
+        ".vob": "media"
+      }
+    },
+    "x-dv": {
+      mimetype: "video/x-dv",
+      extnames: [
+        ".dv"
+      ],
+      apps: [
+        "media"
+      ],
+      openers: {
+        ".dv": "media"
+      }
+    }
+  },
+  image: {
+    jpeg: {
+      mimetype: "image/jpeg",
+      keep: true,
+      extnames: [
+        ".jpg",
+        ".jpeg",
+        ".jpe",
+		".jfif",
+		".pjpeg",
+		".pjp",
+      ],
+      apps: [
+        "image",
+		"jspaint",
+		"piskel",
+		"qrstudio"
+      ],
+      openers: {
+		".jfif": "jspaint",
+		".jpe": "jspaint",
+		".pjpeg": "jspaint",
+		".pjp": "jspaint",
+		".jpg": "jspaint",
+		".jpeg": "jspaint",
+      }
+    },
+    gif: {
+      mimetype: "image/gif",
+      keep: true,
+      extnames: [
+        ".gif"
+      ],
+      apps: [
+        "image",
+		"jspaint",
+		"piskel",
+		"qrstudio"
+      ],
+      openers: {
+		".gif": "jspaint",
+      }
+    },
+    png: {
+      mimetype: "image/png",
+      keep: true,
+      extnames: [
+        ".png",
+        ".p8.png",
+      ],
+      apps: [
+		"image",
+		"jspaint",
+		"piskel",
+		"tilegb",
+		"pico8",
+		"qrstudio"
+      ],
+      openers: {
+		".p8.png": "pico8",
+		".png": "jspaint",
+      }
+    },
+    webp: {
+      mimetype: "image/webp",
+      keep: true,
+      extnames: [
+        ".webp"
+      ],
+      apps: [
+        "image",
+		"jspaint",
+        "qrstudio"
+      ],
+      openers: {
+        ".webp": "jspaint"
+      }
+    },
+    "svg+xml": {
+      mimetype: "image/svg+xml",
+      charset: "utf-8",
+      keep: true,
+      extnames: [
+        ".svg",
+        ".svgz"
+      ],
+      apps: [
+        "image",
+		"jspaint",
+        "qrstudio",
+        "model"
+      ],
+      openers: {
+		".svg": "jspaint",
+      }
+    },
+    bmp: {
+      mimetype: "image/bmp",
+      keep: true,
+      extnames: [
+        ".bmp",
+        ".dib"
+      ],
+      apps: [
+        "image",
+		"jspaint",
+		"piskel",
+		"qrstudio"
+      ],
+      openers: {
+		".bmp": "jspaint",
+		".dib": "jspaint"
+      }
+    },
+    apng: {
+      mimetype: "image/apng",
+      keep: true,
+      extnames: [
+        ".apng"
+      ],
+      apps: [
+        "image",
+        "qrstudio"
+      ]
+    },
+    avif: {
+      mimetype: "image/avif",
+      keep: true,
+      extnames: [
+        ".avif"
+      ],
+      apps: [
+        "image",
+		"jspaint",
+        "qrstudio"
+      ],
+      openers: {
+		".avif": "jspaint"
+      }
+    },
+    tiff: {
+      mimetype: "image/tiff",
+      keep: true,
+      extnames: [
+        ".tif",
+        ".tiff"
+      ],
+      apps: [
+        "image",
+		"jspaint",
+        "qrstudio"
+      ],
+      openers: {
+		".tiff": "jspaint",
+		".tif": "jspaint"
+      }
+    },
+    "x-icon": {
+      mimetype: "image/x-icon",
+      keep: true,
+      extnames: [
+        ".ico",
+        ".cur"
+      ],
+      apps: [
+        "image",
+		"jspaint",
+        "qrstudio"
+      ],
+      openers: {
+		".ico": "jspaint",
+		".cur": "jspaint"
+      }
+    },
+    // ImageViewer decodes these itself (42/formats/image/decodeImage.js)
+    "x-tga": {
+      mimetype: "image/x-tga",
+      keep: true,
+      extnames: [
+        ".tga",
+        ".icb",
+        ".vda",
+        ".vst"
+      ],
+      apps: [
+        "image"
+      ],
+      openers: {
+        ".tga": "image",
+        ".icb": "image",
+        ".vda": "image",
+        ".vst": "image"
+      }
+    },
+    "x-pcx": {
+      mimetype: "image/x-pcx",
+      keep: true,
+      extnames: [
+        ".pcx"
+      ],
+      apps: [
+        "image"
+      ],
+      openers: {
+        ".pcx": "image"
+      }
+    },
+    "vnd.adobe.photoshop": {
+      mimetype: "image/vnd.adobe.photoshop",
+      keep: true,
+      extnames: [
+        ".psd",
+        ".psb"
+      ],
+      apps: [
+        "image"
+      ],
+      openers: {
+        ".psd": "image",
+        ".psb": "image"
+      }
+    },
+    qoi: {
+      mimetype: "image/qoi",
+      keep: true,
+      extnames: [
+        ".qoi"
+      ],
+      apps: [
+        "image"
+      ],
+      openers: {
+        ".qoi": "image"
+      }
+    },
+    "x-portable-bitmap": {
+      mimetype: "image/x-portable-bitmap",
+      keep: true,
+      extnames: [
+        ".pbm"
+      ],
+      apps: [
+        "image"
+      ],
+      openers: {
+        ".pbm": "image"
+      }
+    },
+    "x-portable-graymap": {
+      mimetype: "image/x-portable-graymap",
+      keep: true,
+      extnames: [
+        ".pgm"
+      ],
+      apps: [
+        "image"
+      ],
+      openers: {
+        ".pgm": "image"
+      }
+    },
+    "x-portable-pixmap": {
+      mimetype: "image/x-portable-pixmap",
+      keep: true,
+      extnames: [
+        ".ppm"
+      ],
+      apps: [
+        "image"
+      ],
+      openers: {
+        ".ppm": "image"
+      }
+    },
+    "x-portable-anymap": {
+      mimetype: "image/x-portable-anymap",
+      keep: true,
+      extnames: [
+        ".pnm"
+      ],
+      apps: [
+        "image"
+      ],
+      openers: {
+        ".pnm": "image"
+      }
+    },
+    "x-portable-arbitrarymap": {
+      mimetype: "image/x-portable-arbitrarymap",
+      keep: true,
+      extnames: [
+        ".pam"
+      ],
+      apps: [
+        "image"
+      ],
+      openers: {
+        ".pam": "image"
+      }
+    },
+    "x-xbitmap": {
+      mimetype: "image/x-xbitmap",
+      keep: true,
+      extnames: [
+        ".xbm"
+      ],
+      apps: [
+        "image"
+      ],
+      openers: {
+        ".xbm": "image"
+      }
+    },
+    "x-xpixmap": {
+      mimetype: "image/x-xpixmap",
+      keep: true,
+      extnames: [
+        ".xpm"
+      ],
+      apps: [
+        "image"
+      ],
+      openers: {
+        ".xpm": "image"
+      }
+    },
+    "x-ilbm": {
+      mimetype: "image/x-ilbm",
+      keep: true,
+      extnames: [
+        ".iff",
+        ".ilbm",
+        ".lbm",
+        ".ham"
+      ],
+      apps: [
+        "image"
+      ],
+      openers: {
+        ".iff": "image",
+        ".ilbm": "image",
+        ".lbm": "image",
+        ".ham": "image"
+      }
+    },
+    "x-icns": {
+      mimetype: "image/x-icns",
+      keep: true,
+      extnames: [
+        ".icns"
+      ],
+      apps: [
+        "image"
+      ],
+      openers: {
+        ".icns": "image"
+      }
+    },
+    heic: {
+      mimetype: "image/heic",
+      keep: true,
+      extnames: [
+        ".heic",
+        ".hif"
+      ],
+      apps: [
+        "image"
+      ],
+      openers: {
+        ".heic": "image",
+        ".hif": "image"
+      }
+    },
+    heif: {
+      mimetype: "image/heif",
+      keep: true,
+      extnames: [
+        ".heif",
+        ".avci"
+      ],
+      apps: [
+        "image"
+      ],
+      openers: {
+        ".heif": "image",
+        ".avci": "image"
+      }
+    },
+    jxl: {
+      mimetype: "image/jxl",
+      keep: true,
+      extnames: [
+        ".jxl"
+      ],
+      apps: [
+        "image"
+      ],
+      openers: {
+        ".jxl": "image"
+      }
+    },
+    "x-3ds": {
+      mimetype: "image/x-3ds",
+      extnames: [
+        ".3ds"
+      ],
+      apps: [
+        "image",
+        "model"
+      ],
+      openers: {
+        ".3ds": "model"
+      }
+    },
+    harmony: {
+      mimetype: "image/harmony",
+      keep: true,
+      extnames: [
+        ".harmony",
+        ".harmony.gz",
+      ],
+      apps: [
+        "harmony",
+        "image"
+      ],
+      openers: {
+        ".harmony": "harmony",
+        ".harmony.gz": "harmony"
+      }
+    },
+    "*": {
+      mimetype: "image/*",
+      apps: [
+        "image"
+      ]
+    }
+  },
+  text: {
+    plain: {
+      mimetype: "text/plain",
+      charset: "utf-8",
+      keep: true,
+      extnames: [
+        ".txt",
+        ".conf",
+        ".log",
+        ".me",
+        ".faq",
+        ".desktop",
+        ".directory",
+        ".pd",
+        ".flf"
+      ],
+      basenames: [
+        "about",
+        "authors",
+        "contributor",
+        "copying",
+        "license",
+        "readme",
+        "todo",
+        "ABOUT",
+        "AUTHORS",
+        "CONTRIBUTOR",
+        "COPYING",
+        "LICENSE",
+        "README",
+        "TODO"
+      ],
+      apps: [
+        "code",
+        "pd",
+        "text",
+		"wordpad",
+		"hexed",
+        "ansilove"
+      ],
+      openers: {
+        ".pd": "pd",
+        ".flf": "text"
+      }
+    },
+    html: {
+      mimetype: "text/html",
+      charset: "utf-8",
+      keep: true,
+      extnames: [
+        ".html",
+        ".htm",
+        ".xhtml"
+      ],
+      apps: [
+        "iframe",
+        "code",
+        "text",
+		"wordpad",
+		"jspaint",
+        "hexed"
+      ]
+    },
+    css: {
+      mimetype: "text/css",
+      charset: "utf-8",
+      keep: true,
+      extnames: [
+        ".css"
+      ],
+      apps: [
+        "code",
+        "text",
+        "hexed"
+      ]
+    },
+    javascript: {
+      mimetype: "text/javascript",
+      charset: "utf-8",
+      keep: true,
+      extnames: [
+        ".js",
+        ".mjs",
+        ".bytebeat.js"
+      ],
+      apps: [
+        "code",
+        "bytebeat",
+        "text",
+        "js",
+        "model",
+        "hexed"
+      ],
+      openers: {
+        ".bytebeat.js": "bytebeat"
+      }
+    },
+    basic: {
+      mimetype: "text/basic",
+      charset: "utf-8",
+      keep: true,
+      extnames: [
+        ".bas",
+      ],
+      apps: [
+        "basic",
+		"code",
+        "text",
+        "hexed",
+      ],
+      openers: {
+        ".bas": "basic"
+      }
+    },	
+    markdown: {
+      mimetype: "text/markdown",
+      charset: "utf-8",
+      keep: true,
+      extnames: [
+        ".md",
+        ".markdown"
+      ],
+      apps: [
+        "markdown",
+        "code",
+        "text",
+        "hexed"
+      ]
+    },
+    "cache-manifest": {
+      mimetype: "text/cache-manifest",
+      charset: "utf-8",
+      keep: true,
+      extnames: [
+        ".manifest",
+        ".mf",
+        ".appcache"
+      ],
+      apps: [
+        "code",
+        "text",
+        "hexed"
+      ]
+    },
+    calendar: {
+      mimetype: "text/calendar",
+      charset: "utf-8",
+      keep: true,
+      extnames: [
+        ".ics"
+      ],
+      apps: [
+        "code",
+        "text",
+        "hexed"
+      ]
+    },
+    csv: {
+      mimetype: "text/csv",
+      keep: true,
+      extnames: [
+        ".csv"
+      ],
+      apps: [
+        "excellent",
+        "code",
+        "text",
+        "hexed"
+      ]
+    },
+    php: {
+      mimetype: "text/php",
+      keep: true,
+      extnames: [
+        ".php"
+      ],
+      apps: [
+        "code",
+        "text",
+        "hexed"
+      ]
+    },
+    "tab-separated-values": {
+      mimetype: "text/tab-separated-values",
+      keep: true,
+      extnames: [
+        ".tsv"
+      ],
+      apps: [
+        "excellent",
+        "code",
+        "text",
+        "hexed"
+      ]
+    },
+    vcard: {
+      mimetype: "text/vcard",
+      charset: "utf-8",
+      keep: true,
+      extnames: [
+        ".vcard",
+        ".vcf"
+      ],
+      apps: [
+        "code",
+        "text",
+        "hexed"
+      ]
+    },
+    "vnd.rim.location.xloc": {
+      mimetype: "text/vnd.rim.location.xloc",
+      keep: true,
+      extnames: [
+        ".xloc"
+      ],
+      apps: [
+        "code",
+        "text",
+        "hexed"
+      ]
+    },
+    vtt: {
+      mimetype: "text/vtt",
+      charset: "utf-8",
+      keep: true,
+      extnames: [
+        ".vtt"
+      ],
+      apps: [
+        "code",
+        "text",
+        "hexed"
+      ]
+    },
+    "x-ansi": {
+      mimetype: "text/x-ansi",
+      keep: true,
+      extnames: [
+        ".ans"
+      ],
+      apps: [
+        "code",
+        "text",
+        "ansilove",
+        "hexed"
+      ]
+    },
+    "x-component": {
+      mimetype: "text/x-component",
+      charset: "utf-8",
+      keep: true,
+      extnames: [
+        ".htc"
+      ],
+      apps: [
+        "code",
+        "text",
+        "hexed"
+      ]
+    },
+    "x-nfo": {
+      mimetype: "text/x-nfo",
+      keep: true,
+      extnames: [
+        ".nfo"
+      ],
+      apps: [
+        "code",
+        "text",
+        "hexed"
+      ]
+    },
+    "x-bytebeat": {
+      mimetype: "text/x-bytebeat",
+      extnames: [
+        ".bytebeat"
+      ],
+      apps: [
+        "bytebeat",
+        "code",
+        "text",
+        "hexed"
+      ],
+      openers: {
+        ".bytebeat": "bytebeat"
+      }
+    },
+    "x-glsl": {
+      mimetype: "text/x-glsl",
+      extnames: [
+        ".glsl"
+      ],
+      apps: [
+        "code",
+        "shader",
+        "hexed"
+      ],
+      openers: {
+        ".glsl": "shader"
+      }
+    },
+    "*": {
+      mimetype: "text/*",
+      apps: [
+        "code",
+		"hexed"
+      ]
+    },
+    rtf: {
+      mimetype: "text/rtf",
+      extnames: [
+        ".rtf"
+      ],
+      apps: [
+        "wordpad"
+      ],
+      openers: {
+        ".rtf": "wordpad"
+      }
+    }
+  },
+  "*": {
+    "*": {
+      mimetype: "*/*",
+      apps: [
+        "qrdrop",
+		"hexed",
+        "base64"
+      ]
+    }
+  },  
+  message: {
+    "*": {
+      mimetype: "message/rfc822",
+      extnames: [
+        ".eml",
+      ],
+      apps: [
+        "outlook"
+      ],
+      openers: {
+        ".eml": "outlook",
+      }
+    },
+    rfc822: {
+      mimetype: "message/rfc822",
+      extnames: [
+        ".eml"
+      ],
+      apps: [
+        "outlook"
+      ],
+      openers: {
+        ".eml": "outlook"
+      }
+    },
+  },
+  model: {
+    "*": {
+      mimetype: "model/*",
+      extnames: [
+        ".amf",
+        ".dae",
+        ".drc",
+        ".fbx",
+        ".glb",
+        ".gltf",
+        ".kmz",
+        ".ldr",
+        ".md2",
+        ".mpd",
+        ".obj",
+        ".pcd",
+        ".ply",
+        ".stl",
+        ".usdz",
+        ".vox",
+        ".vtk",
+        ".vtp",
+        ".wrl",
+        ".xyz"
+      ],
+      apps: [
+        "model"
+      ],
+      openers: {
+        ".amf": "model",
+        ".dae": "model",
+        ".drc": "model",
+        ".fbx": "model",
+        ".glb": "model",
+        ".gltf": "model",
+        ".kmz": "model",
+        ".ldr": "model",
+        ".md2": "model",
+        ".mpd": "model",
+        ".obj": "model",
+        ".pcd": "model",
+        ".ply": "model",
+        ".stl": "model",
+        ".usdz": "model",
+        ".vox": "model",
+        ".vtk": "model",
+        ".vtp": "model",
+        ".wrl": "model",
+        ".xyz": "model"
+      }
+    },
+    "3mf": {
+      mimetype: "model/3mf",
+      extnames: [
+        ".3mf"
+      ],
+      apps: [
+        "model"
+      ],
+      openers: {
+        ".3mf": "model"
+      }
+    },
+    "vnd.3dm+json": {
+      mimetype: "model/vnd.3dm+json",
+      extnames: [
+        ".3dm"
+      ],
+      apps: [
+        "model"
+      ],
+      openers: {
+        ".3dm": "model"
+      }
+    }
+  }
+}

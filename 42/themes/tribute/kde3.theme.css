@@ -1,0 +1,198 @@
+/**
+ * Name: KDE 3
+ * Style: Classic KDE 3.5 Plastik & Keramik Desktop
+ */
+
+@import url("./assets/pixel-font-fix.css");
+
+.theme--kde3,
+:root:not(.themed) {
+  --theme: "kde3";
+
+  --theme-light: true;
+  --theme-dark: false;
+
+  --font-sans: "DejaVu Sans", "Bitstream Vera Sans", "Helvetica Neue", sans-serif;
+  --font-sans-fs: 11px;
+  --font-sans-lh: 1.3;
+
+  --font-mono: "DejaVu Sans Mono", "Courier New", monospace;
+  --font-mono-fs: 11px;
+
+  /* --- KDE 3 Plastik Color Tokens --- */
+  --kde-base: #ede9e3;
+  --kde-light: #ffffff;
+  --kde-midlight: #f7f5f1;
+  --kde-shadow: #b3ada2;
+  --kde-dark: #666157;
+  --kde-border: #4d483e;
+
+  /* Classic KDE Titlebar Royal Blue */
+  --kde-blue-start: #2a6fc9;
+  --kde-blue-mid: #498de4;
+  --kde-blue-end: #6ba7f7;
+  --kde-blue-inactive: #9ea8b5;
+
+  --main-bg: var(--kde-base);
+  --main-fg: #1a1a1a;
+  --main-bdr: 3px;
+
+  --highlight-bg: #2a6fc9;
+  --highlight-fg: #ffffff;
+
+  --dialog-pa: 0;
+  --dialog-gap: 0;
+  --dialog-bdw: 1px;
+  --button-bdw: 1px;
+
+  /* Elevation Shadows */
+  --dialog-bsh: 0 4px 16px rgba(0, 0, 0, 0.28), 0 0 0 1px var(--kde-dark);
+  --menu-bsh: 2px 3px 10px rgba(0, 0, 0, 0.25);
+  --balloon-bsh: 2px 3px 8px rgba(0, 0, 0, 0.2);
+
+  /* --- Desktop: KDE 3 Default "Blue Bend" Gradient --- */
+  --desktop-bg:
+    linear-gradient(
+      to bottom left,
+      #5989c4 0%,
+      #3b6ba5 38%,
+      #234b7f 75%,
+      #132b4d 100%
+    );
+  --desktop-fg: #ffffff;
+  --desktop__icon-bg: transparent;
+
+  .ui-icon__label {
+    border-radius: 2px;
+    padding: 1px 4px;
+    color: #ffffff;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9), 0 0 3px rgba(0, 0, 0, 0.8);
+  }
+
+  /* --- Window Chrome (Plastik Header & Action Buttons) --- */
+  ui-dialog {
+    background: var(--kde-base);
+    border: 1px solid var(--kde-border);
+    border-radius: 4px 4px 0 0;
+    overflow: hidden;
+  }
+
+  .ui-dialog__header {
+    background: linear-gradient(to right, var(--kde-blue-inactive) 0%, #b8c0cc 100%);
+    color: #f0f0f0;
+    padding: 3px 6px;
+    height: 20px;
+    border-bottom: 1px solid var(--kde-shadow);
+
+    ui-dialog[active] & {
+      background:
+        linear-gradient(
+          to right,
+          var(--kde-blue-start) 0%,
+          var(--kde-blue-mid) 55%,
+          var(--kde-blue-end) 100%
+        );
+      color: #ffffff;
+    }
+  }
+
+  .ui-dialog__title {
+    font-weight: bold;
+    font-size: 11px;
+    letter-spacing: 0.3px;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+    padding-left: 2px;
+  }
+
+  /* Plastik Circular Window Gadgets */
+  .ui-dialog__button {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    margin: 1px 2px;
+    border: 1px solid rgba(0, 0, 0, 0.35);
+    background: linear-gradient(to bottom, #ffffff 0%, var(--kde-base) 60%, #c8c2b7 100%);
+    box-shadow: inset 0 1px 1px #ffffff, 0 1px 2px rgba(0, 0, 0, 0.2);
+
+    &:hover {
+      background: linear-gradient(to bottom, #ffffff 0%, #fef3d6 60%, #fbd589 100%);
+    }
+
+    &:is(:active, .active) {
+      background: #c2bcb0;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.4);
+    }
+  }
+
+  /* --- KDE Plastik Buttons --- */
+  --button-bg:
+    linear-gradient(
+      to bottom,
+      #ffffff 0%,
+      var(--kde-midlight) 20%,
+      var(--kde-base) 80%,
+      #dcd6cc 100%
+    );
+  --button-fg: #1a1a1a;
+
+  button,
+  .button,
+  input:is([type="button"], [type="reset"], [type="submit"]) {
+    font-family: var(--font-sans);
+    background: var(--button-bg);
+    border: 1px solid var(--kde-dark);
+    border-radius: 3px;
+    padding: 3px 10px;
+    box-shadow:
+      inset 0 1px 0 #ffffff,
+      inset 0 -1px 0 rgba(0, 0, 0, 0.08),
+      0 1px 2px rgba(0, 0, 0, 0.12);
+
+    &:hover:not(:disabled) {
+      border-color: #1f5cb0;
+      box-shadow:
+        inset 0 1px 0 #ffffff,
+        0 0 3px rgba(42, 111, 201, 0.5);
+    }
+
+    &:is(:active, .active):not(:disabled) {
+      background: linear-gradient(to bottom, #cfc8be 0%, var(--kde-base) 80%, #ffffff 100%);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.3);
+    }
+  }
+
+  /* --- Inputs --- */
+  input:not([type="button"], [type="checkbox"], [type="radio"], [type="range"], [type="reset"], [type="submit"]),
+  textarea,
+  select {
+    background: #ffffff;
+    border: 1px solid var(--kde-dark);
+    border-radius: 2px;
+    padding: 2px 4px;
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.15);
+
+    &:focus {
+      outline: none;
+      border-color: var(--highlight-bg);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.15), 0 0 4px rgba(42, 111, 201, 0.45);
+    }
+  }
+
+  /* --- Kicker (Taskbar) --- */
+  #taskbar {
+    background: linear-gradient(to bottom, #f0ece6 0%, var(--kde-base) 45%, #d8d2c7 100%);
+    border-top: 1px solid #ffffff;
+    box-shadow: 0 -1px 0 var(--kde-shadow);
+  }
+
+  ui-dock > button {
+    border-radius: 2px;
+    margin: 1px;
+
+    &[aria-pressed="true"] {
+      background: linear-gradient(to bottom, #cfc8be 0%, var(--kde-base) 100%);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.3);
+      border-bottom: 2px solid var(--kde-blue-start);
+    }
+  }
+}

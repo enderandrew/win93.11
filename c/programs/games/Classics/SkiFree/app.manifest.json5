@@ -1,0 +1,14 @@
+{
+  name: "SkiFree",
+  command: "skifree",
+  description: "Use the mouse or WASD to control the player.<br><br>Original game by Chris Pirih.<br>Recreated by Dan Hough (@basicallydan).",
+
+  inset: true,
+  width: 680,
+  height: 680,
+  maximizable: true,
+  minimizable: true,
+  resizable: true,
+
+  document: "./index.html",
+}

@@ -1,0 +1,19 @@
+{
+  name: "Dungeon Rush",
+  command: "dungeonrush",
+  description: "Arcade dungeon crawler mixing Snake movement with RPG heroes and loot.",
+  categories: ["Games", "RPG", "Arcade"],
+  about: "./about.md",
+
+  dialog: {
+    width: 960,
+    height: 720,
+    resizable: true,
+    maximizable: true,
+    minimizable: true,
+    pivot: "center",
+    inset: false,
+  },
+
+  module: "./DungeonRush.js",
+}

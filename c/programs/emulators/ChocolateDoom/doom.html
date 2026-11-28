@@ -1,0 +1,96 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Chocolate Doom</title>
+    <!-- lets the Windows 93.11 mixer hear the game -->
+    <script src="/42/core.js"></script>
+    <style>
+      html,
+      body {
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #000;
+      }
+      #screen {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+      }
+      /* the canvas must not have a border or padding, or the mouse is off */
+      canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        image-rendering: pixelated;
+        outline: none;
+        background: #000;
+      }
+      body.smooth canvas {
+        image-rendering: auto;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="screen">
+      <canvas id="canvas" tabindex="-1" oncontextmenu="event.preventDefault()"></canvas>
+    </div>
+    <script>
+      // The Windows 93.11 app (ChocolateDoom.js) calls bootDoom() once this page
+      // has loaded: one page load = one run of the Doom, Heretic or
+      // Hexen engine. Restarting reloads the page.
+      // engineJS and wasmBinary, when given, are the engine already fetched by
+      // the app (so it isn't downloaded again); otherwise the page loads it.
+      window.bootDoom = function ({ engine = "doom", engineJS, wasmBinary, files = [], args = [], print, printErr, onExit, onReady }) {
+        const canvas = document.getElementById("canvas")
+        window.Module = {
+          noInitialRun: true,
+          canvas,
+          print: (text) => print?.(text),
+          printErr: (text) => printErr?.(text),
+          onExit: (code) => onExit?.(code),
+          onAbort: (what) => onExit?.(-1, what),
+          locateFile: (path) => new URL(`./engine/${path}`, location.href).href,
+          ...(wasmBinary ? { wasmBinary } : {}),
+          preRun: [
+            () => {
+              const { FS } = window.Module
+              for (const { path, data } of files) {
+                const dir = path.slice(0, path.lastIndexOf("/"))
+                if (dir) FS.mkdirTree(dir)
+                FS.writeFile(path, data)
+              }
+            },
+          ],
+          onRuntimeInitialized() {
+            onReady?.(window.Module)
+            // keep focus on the game when clicked
+            canvas.addEventListener("pointerdown", () => canvas.focus())
+            canvas.focus()
+            try {
+              window.Module.callMain(args)
+            } catch (err) {
+              if (err !== "unwind" && err?.name !== "ExitStatus") throw err
+            }
+          },
+        }
+        const script = document.createElement("script")
+        if (engineJS) {
+          script.textContent = `${engineJS}\n//# sourceURL=${new URL(`./engine/websockets-${engine}.js`, location.href).href}`
+          document.body.append(script)
+          return
+        }
+        script.src = `./engine/websockets-${engine}.js`
+        script.onerror = () => printErr?.(`Could not load the ${engine} engine (engine/websockets-${engine}.js).`)
+        document.body.append(script)
+      }
+      try {
+        window.frameElement?.dispatchEvent(new Event("cd-ready"))
+      } catch {}
+    </script>
+  </body>
+</html>

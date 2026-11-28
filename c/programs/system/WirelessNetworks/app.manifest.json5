@@ -1,0 +1,20 @@
+{
+  "name": "Wireless Networks",
+  "command": "wifi93",
+  "description": "Connect to fictional networks; report actual browser online status.",
+  "categories": [
+    "Network",
+    "Utility"
+  ],
+  "solo": true,
+  "dialog": {
+    "width": 650,
+    "height": 440,
+    "resizable": true,
+    "maximizable": true,
+    "minimizable": true,
+    "pivot": "center"
+  },
+  "module": "./WirelessNetworks.js",
+  "about": "./about.md"
+}

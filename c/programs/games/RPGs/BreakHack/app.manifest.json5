@@ -1,0 +1,19 @@
+{
+  name: "BreakHack",
+  command: "breakhack",
+  description: "Fast-paced roguelike dungeon crawler built on the UnBreakable engine in WebAssembly.",
+  categories: ["Games", "RPG"],
+  about: "./about.md",
+
+  dialog: {
+    width: 1024,
+    height: 768,
+    resizable: true,
+    maximizable: true,
+    minimizable: true,
+    pivot: "center",
+    inset: false,
+  },
+
+  module: "./BreakHack.js",
+}

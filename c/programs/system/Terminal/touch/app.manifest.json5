@@ -1,0 +1,9 @@
+{
+	name: "touch",
+	command: "touch",
+	categories: ["Terminal", "Filesystem"],
+	module: "touch.js",
+	terminal: true,
+	multiple: true,
+	catalogable: false,
+}

@@ -1,0 +1,20 @@
+{
+  "name": "Control Panel",
+  "command": "controlpanel93",
+  "description": "A hub for existing system utilities, recovery controls and actual settings.",
+  "categories": [
+    "System",
+    "Utility"
+  ],
+  "solo": true,
+  "dialog": {
+    "width": 680,
+    "height": 530,
+    "resizable": true,
+    "maximizable": true,
+    "minimizable": true,
+    "pivot": "center"
+  },
+  "module": "./ControlPanel93.js",
+  "about": "./about.md"
+}

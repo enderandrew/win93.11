@@ -1,0 +1,20 @@
+{
+  "name": "Problem Steps Recorder",
+  "command": "psr93",
+  "description": "Record desktop event types and application identifiers; export local troubleshooting notes.",
+  "categories": [
+    "System",
+    "Utility"
+  ],
+  "solo": true,
+  "dialog": {
+    "width": 680,
+    "height": 530,
+    "resizable": true,
+    "maximizable": true,
+    "minimizable": true,
+    "pivot": "center"
+  },
+  "module": "./ProblemSteps93.js",
+  "about": "./about.md"
+}

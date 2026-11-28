@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>This page won't sit in Cat Explorer</title>
+  <link rel="stylesheet" href="/style.css" />
+  <style>
+    html,
+    body {
+      block-size: 100%;
+      margin: 0;
+      background: #003366;
+      color: #fff;
+    }
+
+    main {
+      display: grid;
+      place-content: center;
+      min-block-size: 100%;
+      padding: 16px;
+      box-sizing: border-box;
+      text-align: center;
+    }
+
+    .cat {
+      font-size: 64px;
+      line-height: 1;
+    }
+
+    h1 {
+      margin: 8px 0;
+      font-size: 22px;
+    }
+
+    p {
+      max-inline-size: 460px;
+      margin: 6px auto;
+      line-height: 1.45;
+    }
+
+    code {
+      color: #ff9afe;
+    }
+
+    .buttons {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin: 14px 0 8px;
+    }
+
+    .small {
+      font-size: 11px;
+      opacity: 0.85;
+    }
+
+    a,
+    a:visited {
+      color: #ff9afe;
+      cursor: pointer;
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+    <div class="cat">🙀</div>
+    <h1>This page won't sit in Cat Explorer</h1>
+    <p><code id="url"></code></p>
+    <p>
+      <b id="host"></b> doesn't allow other pages to show it inside a frame. The site sends an
+      <code>X-Frame-Options</code> or <code>frame-ancestors</code> security header, and the browser obeys it.
+      Cats respect boundaries. Occasionally.
+    </p>
+    <p class="small">(Or the site only works over plain <code>http://</code>, which can't be shown inside a secure page.)</p>
+
+    <div class="buttons">
+      <button id="popout">↗ Open in a New Window</button>
+      <button id="wayback">🕰 Try the Wayback Machine</button>
+      <button id="anyway">Try Again Here</button>
+    </div>
+
+    <p class="small" id="memory"></p>
+  </main>
+
+  <script>
+    const url = new URLSearchParams(location.search).get("url") || ""
+    let host = url
+    try {
+      host = new URL(url).hostname.replace(/^www\./, "")
+    } catch {}
+    const browser = window.parent?.catex
+
+    document.getElementById("url").textContent = url
+    document.getElementById("host").textContent = host
+    document.getElementById("popout").onclick = () => browser?.popOut(url)
+    document.getElementById("wayback").onclick = () => browser?.wayback(url)
+    document.getElementById("anyway").onclick = () => browser?.forceLoad(url)
+
+    // Cat Explorer remembers which sites won't sit in a frame
+    const memory = document.getElementById("memory")
+    function showMemory() {
+      memory.textContent = ""
+      if (!browser?.remembers(host)) return
+      memory.append(`Cat Explorer will remember this about ${host}. `)
+      const forget = document.createElement("a")
+      forget.textContent = "Forget it"
+      forget.onclick = () => {
+        browser.forget(host)
+        memory.textContent = `Forgotten. Next time Cat Explorer will try ${host} again.`
+      }
+      memory.append(forget)
+    }
+    showMemory()
+  </script>
+</body>
+
+</html>

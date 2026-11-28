@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Pinball for Windows 93.11</title>
+    <link rel="stylesheet" href="/style.css">
+    <script src="/42/core.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #000000;
+            color: #000000;
+            font-family: "MS Sans Serif", Tahoma, Arial, sans-serif;
+            font-size: 11px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Classic Win95 / W93 Menu Bar */
+        .menubar {
+            display: flex;
+            background: #c0c0c0;
+            border-bottom: 1px solid #808080;
+            padding: 1px 2px;
+            font-size: 11px;
+            flex-shrink: 0;
+            z-index: 1000;
+        }
+
+        .menu-item {
+            position: relative;
+            padding: 2px 6px;
+            cursor: pointer;
+        }
+
+        .menu-item:hover, .menu-item.active {
+            background: #000080;
+            color: #ffffff;
+        }
+
+        .menu-dropdown {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            background: #c0c0c0;
+            color: #000000;
+            border: 2px outset #ffffff;
+            box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.4);
+            z-index: 10000;
+            min-width: 180px;
+            padding: 2px;
+        }
+
+        .menu-dropdown.show {
+            display: block;
+        }
+
+        .dropdown-entry {
+            padding: 3px 14px 3px 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .dropdown-entry:hover {
+            background: #000080;
+            color: #ffffff;
+        }
+
+        .dropdown-sep {
+            height: 1px;
+            background: #808080;
+            border-bottom: 1px solid #ffffff;
+            margin: 3px 2px;
+        }
+
+        .shortcut {
+            font-size: 10px;
+            opacity: 0.7;
+            padding-left: 14px;
+        }
+
+        /* Game Stage Container */
+        #stage {
+            flex: 1;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #000000;
+            overflow: hidden;
+        }
+
+        canvas#canvas {
+            height: 98% !important;
+            width: auto !important;
+            max-width: 100vw;
+            object-fit: contain;
+            display: block;
+            outline: none !important;
+        }
+
+        /* CRT Scanline Shader Overlay */
+        #crt-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%),
+                        linear-gradient(90deg, rgba(255, 0, 0, 0.05), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.05));
+            background-size: 100% 3px, 3px 100%;
+            pointer-events: none;
+            z-index: 999;
+            display: none;
+        }
+
+        /* js-dos container overrides */
+        #game-container {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #000;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="crt-overlay"></div>
+
+    <!-- W93 Menu Bar -->
+    <div class="menubar">
+        <div class="menu-item" id="m-game">Game
+            <div class="menu-dropdown" id="dd-game">
+                <div class="dropdown-entry" id="opt-new">New Game <span class="shortcut">F2</span></div>
+                <div class="dropdown-entry" id="opt-pause">Pause / Resume <span class="shortcut">F3</span></div>
+                <div class="dropdown-sep"></div>
+                <div class="dropdown-entry" id="opt-hiscores">High Scores...</div>
+                <div class="dropdown-sep"></div>
+                <div class="dropdown-entry" id="opt-exit">Exit</div>
+            </div>
+        </div>
+
+        <div class="menu-item" id="m-tables">Tables
+            <div class="menu-dropdown" id="dd-tables">
+                <div class="dropdown-entry" id="opt-table-cadet">Space Cadet (Default)</div>
+                <div class="dropdown-entry" id="opt-table-dragon">Dragon's Keep (DOS)</div>
+                <div class="dropdown-entry" id="opt-table-pirate">Skulduggery (DOS)</div>
+            </div>
+        </div>
+
+        <div class="menu-item" id="m-options">Options
+            <div class="menu-dropdown" id="dd-options">
+                <div class="dropdown-entry" id="opt-sound">Toggle Sound Effects [✓]</div>
+                <div class="dropdown-entry" id="opt-music">Toggle Music Track [✓]</div>
+                <div class="dropdown-entry" id="opt-crt">CRT Monitor Simulation [ ]</div>
+                <div class="dropdown-sep"></div>
+                <div class="dropdown-entry" id="opt-controls">Player Controls...</div>
+            </div>
+        </div>
+
+        <div class="menu-item" id="m-cheats">Cheats
+            <div class="menu-dropdown" id="dd-cheats">
+                <div class="dropdown-entry" id="opt-cheat-extra">Extra Ball (1MAX)</div>
+                <div class="dropdown-entry" id="opt-cheat-promo">Promote to Fleet Admiral</div>
+            </div>
+        </div>
+
+        <div class="menu-item" id="m-help">Help
+            <div class="menu-dropdown" id="dd-help">
+                <div class="dropdown-entry" id="opt-rules">How to Play...</div>
+                <div class="dropdown-sep"></div>
+                <div class="dropdown-entry" id="opt-about">About Pinball 93...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stage / Canvas Container -->
+    <div id="stage">
+        <div id="game-container" style="display: none;"></div>
+        <canvas id="canvas" tabindex="-1" oncontextmenu="event.preventDefault()"></canvas>
+    </div>
+
+    <script type="module">
+        import { alert as uiAlert } from "/42/ui/layout/dialog.js";
+        import { App } from "/42/api/os/App.js";
+
+        const app = new App();
+
+        window.alertModal = async (message, options = {}) => {
+            const formatted = {
+                tag: "div",
+                style: "white-space: pre-wrap; line-height: 1.45; font-family: inherit;",
+                content: message,
+            };
+            if (uiAlert) {
+                await uiAlert(formatted, {
+                    label: options.label ?? "Space Cadet Pinball",
+                    icon: options.icon ?? "info",
+                    width: options.width ?? 420,
+                });
+            } else if (window.top?.sys42?.alert) {
+                await window.top.sys42.alert(formatted, {
+                    label: options.label ?? "Space Cadet Pinball",
+                    icon: options.icon ?? "info",
+                    width: options.width ?? 420,
+                });
+            } else {
+                alert(message);
+            }
+        };
+
+        // Local High Scores Engine
+        const DEFAULT_HIGHSCORES = [
+            { name: "Cadet Bill", score: 5000000 },
+            { name: "Admiral Marfa", score: 2500000 },
+            { name: "Captain Clippy", score: 1000000 },
+            { name: "Space Cadet", score: 750000 },
+            { name: "Ground Crew", score: 250000 }
+        ];
+
+        function getHighScores() {
+            try {
+                const raw = localStorage.getItem("w93_pinball_hiscores");
+                if (raw) return JSON.parse(raw);
+            } catch (e) {}
+            return [...DEFAULT_HIGHSCORES];
+        }
+
+        function saveHighScores(scores) {
+            try {
+                localStorage.setItem("w93_pinball_hiscores", JSON.stringify(scores));
+            } catch (e) {}
+        }
+
+        window.showHighScoresDialog = async () => {
+            const scores = getHighScores();
+            let table = "SPACE CADET CADRE OF HONORS:\n\n";
+            scores.forEach((s, idx) => {
+                const rank = (idx + 1).toString().padStart(2, " ");
+                const pts = Number(s.score).toLocaleString("en-US");
+                table += `${rank}. ${s.name.padEnd(16, " ")} — ${pts}\n`;
+            });
+
+            await window.alertModal(table, {
+                label: "High Scores",
+                icon: "trophy",
+                width: 380
+            });
+        };
+
+        window.onPinballGameOver = async (finalScore) => {
+            if (!Number.isInteger(finalScore) || finalScore <= 0) return;
+            const scores = getHighScores();
+
+            if (finalScore > scores[scores.length - 1].score) {
+                const playerName = window.prompt("NEW HIGH SCORE!\nEnter your Cadet Call-Sign:", "Cadet") || "Cadet";
+                scores.push({ name: playerName.slice(0, 15), score: finalScore });
+                scores.sort((a, b) => b.score - a.score);
+                scores.splice(5);
+                saveHighScores(scores);
+                window.showHighScoresDialog();
+            }
+        };
+
+        // Menu Dropdown Functionality
+        const menuItems = document.querySelectorAll(".menu-item");
+        menuItems.forEach((item) => {
+            item.addEventListener("click", (e) => {
+                e.stopPropagation();
+                const dd = item.querySelector(".menu-dropdown");
+                const wasShown = dd.classList.contains("show");
+                document.querySelectorAll(".menu-dropdown").forEach((d) => d.classList.remove("show"));
+                menuItems.forEach((m) => m.classList.remove("active"));
+                if (!wasShown) {
+                    dd.classList.add("show");
+                    item.classList.add("active");
+                }
+            });
+        });
+
+        document.addEventListener("click", () => {
+            document.querySelectorAll(".menu-dropdown").forEach((d) => d.classList.remove("show"));
+            menuItems.forEach((m) => m.classList.remove("active"));
+        });
+
+        const getCanvas = () => document.getElementById("canvas");
+
+        // Game Actions
+        document.getElementById("opt-new").onclick = () => {
+            const c = getCanvas();
+            if (c) {
+                c.dispatchEvent(new KeyboardEvent("keydown", { key: "F2", code: "F2", keyCode: 113, bubbles: true }));
+                c.dispatchEvent(new KeyboardEvent("keyup", { key: "F2", code: "F2", keyCode: 113, bubbles: true }));
+                c.focus();
+            }
+        };
+
+        document.getElementById("opt-pause").onclick = () => {
+            const c = getCanvas();
+            if (c) {
+                c.dispatchEvent(new KeyboardEvent("keydown", { key: "F3", code: "F3", keyCode: 114, bubbles: true }));
+                c.dispatchEvent(new KeyboardEvent("keyup", { key: "F3", code: "F3", keyCode: 114, bubbles: true }));
+                c.focus();
+            }
+        };
+
+        document.getElementById("opt-hiscores").onclick = () => window.showHighScoresDialog();
+
+        document.getElementById("opt-exit").onclick = () => {
+            if (window.frameElement) {
+                const dialog = window.frameElement.closest("ui-dialog");
+                if (dialog && typeof dialog.close === "function") return dialog.close();
+            }
+            window.location.href = "about:blank";
+        };
+
+        // Table Switcher
+        const urlParams = new URLSearchParams(window.location.search);
+        const currentMap = urlParams.get('map') || 'cadet';
+
+        document.getElementById("opt-table-cadet").onclick = () => window.location.href = window.location.pathname + '?map=cadet';
+        document.getElementById("opt-table-dragon").onclick = () => window.location.href = window.location.pathname + '?map=dragon';
+        document.getElementById("opt-table-pirate").onclick = () => window.location.href = window.location.pathname + '?map=pirates';
+
+        // Options Actions
+        let soundEnabled = true;
+        document.getElementById("opt-sound").onclick = (e) => {
+            soundEnabled = !soundEnabled;
+            e.target.textContent = `Toggle Sound Effects [${soundEnabled ? "✓" : " "}]`;
+            const ctx = window.Module?.SDL2?.audioContext;
+            if (ctx) {
+                if (soundEnabled) ctx.resume();
+                else ctx.suspend();
+            }
+        };
+
+        let musicEnabled = true;
+        document.getElementById("opt-music").onclick = (e) => {
+            musicEnabled = !musicEnabled;
+            e.target.textContent = `Toggle Music Track [${musicEnabled ? "✓" : " "}]`;
+        };
+
+        let crtEnabled = false;
+        document.getElementById("opt-crt").onclick = (e) => {
+            crtEnabled = !crtEnabled;
+            document.getElementById("crt-overlay").style.display = crtEnabled ? "block" : "none";
+            e.target.textContent = `CRT Monitor Simulation [${crtEnabled ? "✓" : " "}]`;
+        };
+
+        document.getElementById("opt-controls").onclick = async () => {
+            await window.alertModal(
+                "SPACE CADET FLIGHT CONTROLS:\n\n" +
+                "• Plunger (Launch): [Spacebar] (Hold to charge power)\n" +
+                "• Left Flipper: [Z] or [Left Arrow]\n" +
+                "• Right Flipper: [/] or [Right Arrow]\n" +
+                "• Nudge Table Left: [X]\n" +
+                "• Nudge Table Right: [.]\n" +
+                "• Nudge Table Up: [Up Arrow]\n\n" +
+                "Warning: Excessive table nudging will engage the anti-cheat Tilt sensor!",
+                { label: "Controls", icon: "help" }
+            );
+        };
+
+        // Cheats Actions (Keyboard simulation for 1MAX and promotion)
+        document.getElementById("opt-cheat-extra").onclick = () => {
+            const c = getCanvas();
+            if (c) {
+                ["1", "m", "a", "x"].forEach((ch) => {
+                    c.dispatchEvent(new KeyboardEvent("keydown", { key: ch, code: "Digit1", bubbles: true }));
+                    c.dispatchEvent(new KeyboardEvent("keyup", { key: ch, code: "Digit1", bubbles: true }));
+                });
+            }
+            window.alertModal(
+                "RESERVE TANK ACTIVATED (1MAX):\n\n" +
+                "Backup planetary probe deployed into the magazine.",
+                { label: "Cheat Activated", icon: "trophy" }
+            );
+        };
+
+        document.getElementById("opt-cheat-promo").onclick = async () => {
+            await window.alertModal(
+                "SPACE CADET PROMOTION BOARD:\n\n" +
+                "Cadet rank: Fleet Admiral\n" +
+                "Pay grade: O-10\n" +
+                "Monthly salary: 0 Windows 93.11 credits.\n\n" +
+                "Now get back out there and hit the Hyperspace loop!",
+                { label: "Starfleet Registry", icon: "info" }
+            );
+        };
+
+        // Help Actions
+        document.getElementById("opt-rules").onclick = async () => {
+            await window.alertModal(
+                "3D PINBALL INSTRUCTIONS:\n\n" +
+                "1. Pull the plunger to launch the ball onto the field.\n" +
+                "2. Hit the three Mission Target lights on the left ramp to select an assignment.\n" +
+                "3. Shoot the ball up the launch ramp to begin your mission.\n" +
+                "4. Hit the blinking indicators to complete the objectives before the fuel timer expires!",
+                { label: "Mission Orders", icon: "help" }
+            );
+        };
+
+        document.getElementById("opt-about").onclick = async () => {
+            if (app && typeof app.about === "function") {
+                app.about();
+            } else if (window.top?.sys42?.about) {
+                window.top.sys42.about();
+            } else {
+                try {
+                    const res = await fetch("about.md");
+                    if (res.ok) {
+                        const md = await res.text();
+                        await window.alertModal(md, { label: "About Pinball 93", icon: "info" });
+                        return;
+                    }
+                } catch (e) {}
+                await window.alertModal(
+                    "3D Pinball for Windows 93.11\n\nOriginal Space Cadet Table by Maxis & Cinematronics.\nAdapted for Sys42 by enderandrew.",
+                    { label: "About Pinball 93", icon: "info" }
+                );
+            }
+        };
+
+        window.addEventListener("pointerdown", () => {
+            const ctx = window.Module?.SDL2?.audioContext;
+            if (ctx && ctx.state === "suspended" && soundEnabled) {
+                ctx.resume().catch(() => {});
+            }
+        }, { once: true });
+    </script>
+
+    <!-- Engine Bootloader: Space Cadet vs DOS Bundles -->
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const map = urlParams.get('map') || 'cadet';
+
+        if (map === 'cadet') {
+            document.getElementById('canvas').style.display = 'block';
+            document.getElementById('game-container').style.display = 'none';
+
+            window.Module = {
+                arguments: ['-table', 'SpaceCadet'],
+                canvas: document.getElementById('canvas'),
+                locateFile: function (path) {
+                    if (path.endsWith('.wasm')) return 'cadet.wasm';
+                    if (path.endsWith('.data')) return 'cadet.data';
+                    return path;
+                }
+            };
+
+            window.updatePinballScore = function (score) {};
+            window.updatePinballBall = function (ball) {};
+            window.updatePinballMission = function (txt) {};
+
+            var script = document.createElement('script');
+            script.src = 'cadet.js';
+            document.body.appendChild(script);
+
+        } else {
+            document.getElementById('canvas').style.display = 'none';
+            document.getElementById('game-container').style.display = 'block';
+
+            window.addEventListener('DOMContentLoaded', async () => {
+                window.emulators = { pathPrefix: "https://v8.js-dos.com/latest/emulators/" };
+                
+                const loadAsset = (tag, attrs) => new Promise((resolve, reject) => {
+                    const el = document.createElement(tag);
+                    Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
+                    el.onload = resolve; el.onerror = reject;
+                    document.head.appendChild(el);
+                });
+
+                await loadAsset('link', { rel: 'stylesheet', href: 'https://v8.js-dos.com/latest/js-dos.css' });
+                await loadAsset('script', { src: 'https://v8.js-dos.com/latest/js-dos.js' });
+
+                const bundleUrl = (map === 'dragon') ? './dragon.jsdos' : './pirates.jsdos';
+                const dosElement = document.getElementById("game-container");
+
+                Dos(dosElement, {
+                    url: bundleUrl,
+                    pathPrefix: "https://v8.js-dos.com/latest/emulators/",
+                    backend: "dosboxX",
+                    autoStart: true,
+                    mouseCapture: false
+                });
+            });
+        }
+    </script>
+</body>
+</html>

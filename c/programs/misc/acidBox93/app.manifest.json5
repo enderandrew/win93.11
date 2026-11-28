@@ -1,0 +1,12 @@
+{
+  name: "acidBox93",
+  command: "acidbox93",
+  categories: ["Amusement", "art"],
+
+  width: 640,
+  height: 480,
+  maximizable: true,
+  resizable: true,
+
+  document: "./index.html",
+}

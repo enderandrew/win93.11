@@ -1,0 +1,96 @@
+;-3
+; My slight tweak on the defaul Windows 93 theme for the fork. All the love to the original W93 team!
+
+[Theme]
+DisplayName=Windows 93
+
+[Control Panel\Colors]
+; Active titlebar: Vibrant Windows 93 magenta shifting into dark slate
+ActiveTitle=180 0 180
+GradientActiveTitle=48 54 65
+TitleText=255 255 255
+; The inactive caption bar: Cool muted slate tones
+InactiveTitle=88 84 94
+GradientInactiveTitle=138 144 155
+InactiveTitleText=215 220 228
+; Tooltip
+InfoWindow=255 251 230
+InfoText=17 17 17
+; Window 3D chrome: Classic retro beige-gray
+ButtonFace=214 211 204
+ButtonLight=236 234 229
+ButtonHilight=255 255 255
+ButtonShadow=135 132 124
+ButtonDkShadow=50 49 45
+; Other window colors
+ActiveBorder=214 211 204
+InactiveBorder=214 211 204
+MenuBar=234 231 224
+Menu=214 211 204
+WindowFrame=18 18 18
+Scrollbar=222 219 212
+Window=255 255 255
+ButtonAlternateFace=184 181 173
+; Background workspace: Windows 93 logo magenta base
+Background=180 0 180
+AppWorkspace=75 80 92
+; Selection: Logo magenta highlight
+MenuHilight=180 0 180
+HilightText=255 255 255
+Hilight=180 0 180
+; Text colors
+WindowText=10 10 10
+MenuText=10 10 10
+ButtonText=10 10 10
+GrayText=126 123 117
+HotTrackingColor=180 0 180
+
+[Control Panel\Desktop]
+Wallpaper=
+TileWallpaper=0
+WallpaperStyle=2
+Pattern=
+ScreenSaveActive=0
+
+[Control Panel\Desktop\WindowMetrics]
+
+[Metrics]
+IconMetrics=76 0 0 0 75 0 0 0 75 0 0 0 1 0 0 0 245 255 255 255 0 0 0 0 0 0 0 0 0 0 0 0 144 1 0 0 0 0 0 1 0 0 0 0 77 105 99 114 111 115 111 102 116 32 83 97 110 115 32 83 101 114 105 102 0 0 0 0 0 0 0 0 0 0 0 0
+NonclientMetrics=84 1 0 0 1 0 0 0 16 0 0 0 16 0 0 0 18 0 0 0 18 0 0 0 245 255 255 255 0 0 0 0 0 0 0 0 0 0 0 0 188 2 0 0 0 0 0 1 0 0 0 0 77 105 99 114 111 115 111 102 116 32 83 97 110 115 32 83 101 114 105 102 0 0 0 0 0 0 0 0 0 0 0 0 15 0 0 0 15 0 0 0 245 255 255 255 0 0 0 0 0 0 0 0 0 0 0 0 188 2 0 0 0 0 0 1 0 0 0 0 77 105 99 114 111 115 111 102 116 32 83 97 110 115 32 83 101 114 105 102 0 0 0 0 0 0 0 0 0 0 0 0 18 0 0 0 18 0 0 0 245 255 255 255 0 0 0 0 0 0 0 0 0 0 0 0 144 1 0 0 0 0 0 1 0 0 0 0 77 105 99 114 111 115 111 102 116 32 83 97 110 115 32 83 101 114 105 102 0 0 0 0 0 0 0 0 0 0 0 0 245 255 255 255 0 0 0 0 0 0 0 0 0 0 0 0 144 1 0 0 0 0 0 1 0 0 0 0 77 105 99 114 111 115 111 102 116 32 83 97 110 115 32 83 101 114 105 102 0 0 0 0 0 0 0 0 0 0 0 0 245 255 255 255 0 0 0 0 0 0 0 0 0 0 0 0 144 1 0 0 0 0 0 1 0 0 0 0 77 105 99 114 111 115 111 102 116 32 83 97 110 115 32 83 101 114 105 102 0 0 0 0 0 0 0 0 0 0 0 0
+
+[MasterThemeSelector]
+MTSM=DABJDKT
+ThemeColorBPP=4
+
+[VisualStyles]
+Path=
+ColorStyle=@themeui.dll,-854
+Size=@themeui.dll,-2019
+Transparency=0
+
+[boot]
+SCRNSAVE.EXE=
+
+[AppEvents\Schemes\Apps\.Default\SystemStart\.Current]
+DefaultValue=%ThemeDir%Windows 93\BOOT.ogg
+
+[AppEvents\Schemes\Apps\.Default\SystemExclamation\.Current]
+DefaultValue=%ThemeDir%Windows 93\QUACK.ogg
+
+[AppEvents\Schemes\Apps\.Default\SystemHand\.Current]
+DefaultValue=%ThemeDir%Windows 93\QUACK.ogg
+
+[css]
+--desktop-bg="linear-gradient(to bottom left, rgb(180, 0, 180) 0%, #7c156f 35%, #3e2048 68%, #1c222b 100%);"
+--desktop__icon-bg="#0000;"
+--desktop__icon-fg="#ffffff;"
+--desktop__icon-tsh="0 1px 2px rgba(0, 0, 0, 0.95), 0 0 4px rgba(0, 0, 0, 0.85);"
+
+--highlight-bg="rgb(180, 0, 180);"
+--highlight-fg="#ffffff;"
+
+--screen-fg="#caff04;"
+--volume__warm-color="#caff04;"
+
+--dialog-bsh="4px 4px 0 rgba(0, 0, 0, 0.28), 0 14px 28px rgba(10, 8, 14, 0.35);"
+--palette-bsh="4px 4px 0 rgba(0, 0, 0, 0.25), 0 8px 18px rgba(10, 8, 14, 0.25);"

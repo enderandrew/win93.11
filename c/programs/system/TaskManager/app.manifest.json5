@@ -1,0 +1,18 @@
+{
+  name: "Task Manager",
+  command: "taskmgr",
+  description: "See what's running, end what isn't responding, and watch the CPU graph pretend to mean something.",
+  categories: ["System", "Utility"],
+
+  dialog: {
+    width: 480,
+    height: 460,
+    resizable: true,
+    maximizable: true,
+    minimizable: true,
+    pivot: "center",
+  },
+
+  about: "./about.md",
+  module: "./TaskManager.js",
+}

@@ -1,0 +1,9 @@
+{
+	name: "format",
+	command: "format",
+	categories: ["Terminal", "Amusement"],
+	module: "format.js",
+	terminal: true,
+	multiple: true,
+	catalogable: false,
+}

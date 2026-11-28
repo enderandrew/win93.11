@@ -1,0 +1,9 @@
+{
+	name: "ping",
+	command: "ping",
+	categories: ["Terminal", "Amusement"],
+	module: "ping.js",
+	terminal: true,
+	multiple: true,
+	catalogable: false,
+}

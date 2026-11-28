@@ -1,0 +1,14 @@
+{
+  name: "Trollbox",
+  command: "trollbox",
+  categories: ["Network", "Chat"],
+
+  width: 770,
+  height: 480,
+  resizable: true,
+  maximizable: true,
+
+  about: "./about.md",
+  module: "./Trollbox.js",
+  document: "./index.html",
+}

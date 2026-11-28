@@ -1,0 +1,21 @@
+// One module, several names (the second ones are the MS-DOS names)
+[
+	{
+		name: "mkdir",
+		command: "mkdir",
+		categories: ["Terminal", "Filesystem"],
+		module: "mkdir.js",
+		terminal: true,
+		multiple: true,
+		catalogable: false,
+	},
+	{
+		name: "md",
+		command: "md",
+		categories: ["Terminal", "Filesystem"],
+		module: "mkdir.js",
+		terminal: true,
+		multiple: true,
+		catalogable: false,
+	},
+]

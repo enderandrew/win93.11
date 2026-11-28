@@ -1,0 +1,1630 @@
+<!doctype html>
+<!-- The mobileUI class is on <html> in the MARKUP, not added by JavaScript.
+     
+     css/mobile.css scopes every rule under html.mobileUI so it outranks the
+     desktop sheets: they qualify their selectors as `div#content`,
+     `div#header` and so on, and an element+id selector beats a bare id
+     regardless of source order. Loading last is not enough on its own.
+     
+     It has to be here rather than set in MobileUI.init(), which runs on
+     jQuery ready -- the page would otherwise paint the full desktop layout
+     first and snap to the mobile one, and would stay desktop entirely if the
+     script failed to load. -->
+<html class="mobileUI">
+<head>
+	<meta charset="UTF-8"/>
+	<!-- Real mobile viewport. Without this a phone renders at a ~980px virtual
+	     width and then scales the whole page down, which makes every tap target
+	     a third of its intended size regardless of the CSS. -->
+	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+	<meta name="mobile-web-app-capable" content="yes">
+	<meta name="apple-mobile-web-app-capable" content="yes">
+	<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+	<!--  
+		A Darker Room (v1.6-dev)
+		==================
+		
+		A minimalist text adventure by Michael Townsend and all his friends.
+		Inspired by Candy Box (http://candies.aniwey.net/)
+		Original on GitHub! (https://github.com/doublespeakgames/adarkroom/)
+		Slowly being forked by EnderAndrew (https://github.com/enderandrew/adarkroom/)
+	-->
+	<title>A Darker Room</title>
+	<meta itemprop="description" name="description" property="og:description" content="A minimalist text adventure">
+	<meta itemprop="image" property="og:image" content="img/adr.png" />
+	<meta itemprop="name" property="og:title" content="A Darker Room" />
+	<link rel="apple-touch-icon" sizes="180x180" href="./img/apple-touch-icon.png">
+	<link rel="icon" type="image/png" sizes="32x32" href="./img/favicon-32x32.png">
+	<link rel="icon" type="image/png" sizes="16x16" href="./img/favicon-16x16.png">
+	<link rel="manifest" href="./img/site.webmanifest">
+	<link rel="mask-icon" href="./img/safari-pinned-tab.svg" color="#5bbad5">
+	<link rel="shortcut icon" href="./img/favicon.ico">
+	<meta name="msapplication-TileColor" content="#da532c">
+	<meta name="msapplication-config" content="./img/browserconfig.xml">
+	<meta name="theme-color" content="#ffffff">
+	<link rel="image_src" href="img/adr.png" />
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/4.0.0/jquery.min.js" integrity="sha512-8LENNbXmzI/Gbj+OwXmqR6V4QaUAw0/porPzy1+dQoJqC0JPHedWoe0DDOTL2uHA5XXJyIsPtiMHH86pVlay6A==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+	<script>
+		if(!window.jQuery) {
+			document.write('<script src="lib/jquery.min.js"><\/script>')
+		}
+	</script>
+	<!-- Must load after jQuery is guaranteed present (including the
+	     document.write fallback above) and before jquery-color, which
+	     depends on the utility this restores. See the file for why. -->
+	<script src="lib/jquery-type-shim.js"></script>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-color/2.1.2/jquery.color.min.js" integrity="sha512-VjRpiWhUqdNa9bwBV7LnlG8CwsCVPenFyOQTSRTOGHw/tjtME96zthh0Vv9Itf3i8w4CkUrdYaS6+dAt1m1YXQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+	<!-- jquery.event.move and jquery.event.swipe removed: unmaintained
+	     plugins that hooked jQuery internals and depended on utilities
+	     jQuery 4 has removed. script/swipe.js does this natively with
+	     Pointer Events and emits the same four jQuery events. -->
+	<script src="adarkroom.min.js"></script>
+	
+	
+	<script>
+		// try to read "lang" param's from url
+		var lang = decodeURIComponent((new RegExp('[?|&]lang=' + '([^&;]+?)(&|#|;|$)').exec(location.search)||[,""])[1].replace(/\+/g, '%20'))||null;
+		// if no language requested, try to read it from local storage
+		if(!lang){
+			try {
+				lang = localStorage.lang;
+			} catch(e) {}
+		}
+		// if a language different than english requested, load all translations
+		if(lang && lang != 'en'){
+			document.write('<script src="lang/'+lang+'/strings.js"><\/script>');
+			document.write('<link rel="stylesheet" type="text/css" href="lang/'+lang+'/main.css" \/>');
+		}
+	</script>
+	
+	<!-- Event modules -->
+	
+	<script type='text/javascript'>
+		var oldIE = false;
+	</script>
+	<!--[if lt IE 9]> 
+		<script type="text/javascript">oldIE = true;</script> 
+	<![endif]-->
+	
+	<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Raleway">
+	<!-- The full desktop stylesheet set, THEN mobile.css as an override
+	     layer on top.
+	     
+	     An earlier version loaded mobile.css alone, on the theory that
+	     nothing should have to override a 700px-stage desktop rule. In
+	     practice that meant re-implementing every visual detail those sheets
+	     carry -- the flickering fire behind the stoke button, the combat
+	     status animations, the glyph puzzles, the maze renderer, the distress
+	     overlay -- and each one only surfaced as a bug report when it turned
+	     out missing. That tail is unbounded, and it silently diverges from
+	     the desktop every time a rule is added there.
+	     
+	     Loading them and overriding is the better trade. This is NOT the
+	     responsive approach that failed before: there, one stylesheet served
+	     both layouts through media queries and had to win conditionally.
+	     Here mobile.css loads last and applies unconditionally, so it is a
+	     plain override layer -- no media queries, no specificity war. It only
+	     needs to restate layout, and everything else comes for free and stays
+	     in sync.
+	     
+	     css/responsive.css is deliberately excluded: its whole job is
+	     adapting the desktop layout to narrow viewports, which is precisely
+	     what mobile.css replaces. Including it would put two layout systems
+	     in the cascade again. -->
+	<!-- lang/main.css is deliberately NOT loaded here. Its entire content is
+	     three fixed pixel widths forced with !important
+	     (.button{width:100px!important} and friends) to tune the desktop
+	     layout. On a fluid single column that is exactly wrong -- it is what
+	     squeezed buttons into ~100px boxes with the labels wrapping onto two
+	     lines -- and !important means the override layer cannot simply win on
+	     specificity. The per-language lang/<x>/main.css files carry the same
+	     rules and ARE still injected at runtime for non-English -- and the
+	     built page links the CSS bundle, which DOES contain lang/main.css --
+	     so css/mobile.css forces button width with !important regardless.
+	     Dropping the tag here keeps the loose-file page clean; the !important
+	     is what actually makes both paths behave the same. -->
+	<link rel="stylesheet" type="text/css" href="adarkroom.min.css" />
+	<!-- Last: the mobile layout override layer. -->
+	<style>
+/* ---------------------------------------------------------------------------
+ * Mobile stylesheet.
+ *
+ * Loaded ONLY by mobile.html, LAST, on top of the full desktop stylesheet set.
+ *
+ * This is an override layer, not a replacement. The desktop sheets supply
+ * every visual detail -- animations, combat panels, glyph puzzles, the maze
+ * renderer, the distress overlay -- and this file restates only what has to
+ * change for a single-column touch layout. An earlier version loaded alone
+ * and had to re-implement all of that; each omission surfaced as a bug
+ * report, and the list never stopped growing.
+ *
+ * Because it loads last and unconditionally there are no media queries and no
+ * specificity war -- ordinary rules win on source order. The single
+ * !important in the file is for css/dark.css, which is injected at runtime
+ * and so always lands after this one; see the note at that rule.
+ *
+ * Everything is a single column, full width, with generous tap targets.
+ * ------------------------------------------------------------------------ */
+/* Disable double-tap zoom delay on interactive elements */
+
+button, .button, #map, .mazeBtn, #spacePanel {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+
+:root {
+	--ink: #000;
+	--paper: #fff;
+	--muted: #999;
+	--line: #000;
+	--tap: 48px;          /* minimum comfortable tap target */
+	--cooldown: rgba(0, 0, 0, 0.16);
+}
+
+* { box-sizing: border-box; }
+
+/* ---------------------------------------------------------------------------
+ * Dark mode
+ *
+ * MobileUI.applyDark() toggles .mDark on <html>, but NO rule in this file
+ * ever responded to it -- the JS half of that feature shipped and the CSS
+ * half did not, so the class was being set and cleared against nothing.
+ * That is why dark mode appeared broken no matter what the detection did.
+ *
+ * Everything in this layer already draws from these four variables, so one
+ * block re-themes the whole thing. css/dark.css continues to handle the
+ * desktop-shaped selectors; this only keeps the mobile layer's own colours
+ * moving with it instead of staying light underneath.
+ * ------------------------------------------------------------------------ */
+
+html.mobileUI.mDark {
+	--ink: #eee;
+	--paper: #272823;
+	--muted: #8d9088;
+	--line: #eee;
+	--cooldown: rgba(255, 255, 255, 0.18);
+}
+
+html.mobileUI, html.mobileUI body {
+	/* main.css sets `body { display: flex; justify-content: center;
+	 * align-items: center }` -- in a compound rule with .tooltip and
+	 * select.menuBtn, which is why it is easy to miss. This layer never set
+	 * `display`, so on mobile body stayed a CENTRING FLEX CONTAINER:
+	 * #wrapper became a single shrink-to-fit, vertically centred flex item.
+	 * That is the large empty bands above and below the content, and it
+	 * stops the page growing downward normally as sections expand.
+	 *
+	 * Found from the DevTools cascade dump, not by reading the sheets. */
+	display: block;
+	margin: 0;
+	padding: 0;
+	/* Explicitly no decorative background.
+	 *
+	 * This page does not load css/main.css, so in principle the Logo0.png
+	 * body background cannot reach it -- but a tiled wall of "A DARKER ROOM"
+	 * behind an unusable page was the reported symptom of landing on the
+	 * DESKTOP page by mistake, and if that ever happens again (a stale
+	 * dist/, a partly-applied patch, a lang/*/main.css that grows a
+	 * background rule) this makes the failure quiet rather than total. */
+	/* See the dark-mode note above for why this one needs !important. */
+	background-image: none !important;
+	background: var(--paper);
+	color: var(--ink);
+	font-family: Raleway, "Times New Roman", Times, serif;
+	font-size: 17px;
+	line-height: 1.5;
+	-webkit-text-size-adjust: 100%;
+}
+
+/* Dark mode is css/dark.css, injected by Engine.turnLightsOff().
+ *
+ * This page previously carried its own, because dark.css restyles selectors
+ * that only main.css defines and dropped an unstyled logo onto the page. Both
+ * of those stop being true now that the desktop sheets are loaded: dark.css
+ * applies cleanly, and its logo rule carries its own no-repeat/size.
+ *
+ * The logo is still suppressed below -- it is decorative and there is no room
+ * for it on a phone -- with the one !important in this file, because dark.css
+ * is injected into <head> at RUNTIME and therefore always lands after this
+ * stylesheet in source order. !important is the only thing that beats a later
+ * rule of equal specificity, and it is scoped to a single property. */
+
+html.mobileUI #wrapper {
+	max-width: 700px;
+	margin: 0 auto;
+	padding: 12px 12px 40px 12px;
+}
+
+html.mobileUI #saveNotify {
+	position: fixed;
+	top: 8px;
+	right: 8px;
+	opacity: 0;
+	z-index: 30;
+	background: var(--paper);
+	padding: 4px 8px;
+	border: 1px solid var(--line);
+}
+
+/* --- location tabs ------------------------------------------------------ */
+
+html.mobileUI #header {
+	/* main.css pins this to height:20px with padding-bottom:20px, sized for
+	 * a single row of desktop tabs. On a phone the location names are wider
+	 * than the viewport, so they wrap and everything below the first 20px is
+	 * clipped -- the half-visible "A Firelit Room / A Silent Forest" in the
+	 * report. */
+	height: auto;
+	padding-bottom: 8px;
+	margin-bottom: 12px;
+	overflow-x: auto;
+	white-space: nowrap;
+	-webkit-overflow-scrolling: touch;
+}
+
+html.mobileUI #header .headerButton {
+	display: inline-block;
+	padding: 10px 14px;
+	min-height: var(--tap);
+	line-height: 28px;
+	cursor: pointer;
+	color: var(--muted);
+}
+
+html.mobileUI #header .headerButton.selected {
+	color: var(--ink);
+	text-decoration: underline;
+}
+
+/* The desktop slider machinery is meaningless in one column: panels are
+   shown and hidden outright instead of being slid between. */
+html.mobileUI #content, html.mobileUI #outerSlider, html.mobileUI #main, html.mobileUI #locationSlider {
+	position: static;
+	width: auto;
+	height: auto;
+	overflow: visible;
+	transform: none;
+	left: auto;
+	top: auto;
+}
+
+html.mobileUI .location {
+	position: static;
+	float: none;
+	width: auto;
+}
+
+/* --- collapsible sections ----------------------------------------------- */
+
+html.mobileUI .mSection {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	border: 1px solid var(--line);
+	padding: 0 14px;
+	min-height: var(--tap);
+	margin: 8px 0 0 0;
+	cursor: pointer;
+	font-weight: bold;
+	user-select: none;
+	-webkit-user-select: none;
+	-webkit-tap-highlight-color: transparent;
+}
+
+html.mobileUI .mSectionMark::after { content: '\2212'; }        /* minus: open */
+html.mobileUI .mSection.closed .mSectionMark::after { content: '+'; }
+
+html.mobileUI .mBody {
+	border: 1px solid var(--line);
+	border-top: none;
+	padding: 10px 14px;
+	position: static;
+	width: auto;
+	top: auto;
+	left: auto;
+	right: auto;
+}
+
+html.mobileUI .mClosed { display: none; }
+
+/* The stores/weapons boxes draw their own legend; the header above is that
+   name already. */
+html.mobileUI #stores::before, html.mobileUI #weapons::before { display: none; }
+
+/* --- buttons ------------------------------------------------------------ */
+
+html.mobileUI .button {
+	display: block;
+	/* !important is required, not preferred.
+	 *
+	 * lang/<x>/main.css forces .button{width:100px!important} and
+	 * #outsidePanel .button{width:115px!important}, and those sheets are
+	 * injected at runtime for any non-English language. Nothing but
+	 * !important beats !important, and a fixed 100px button in a fluid
+	 * column wraps its label onto two lines. */
+	width: 100% !important;
+	float: none;
+	border: 1px solid var(--line);
+	/* Padding alone gives the tap target.
+	 *
+	 * This was `min-height: var(--tap)` with `line-height: var(--tap)` (both
+	 * 48px) and `overflow: hidden`. A label that wraps produces two 48px
+	 * line boxes inside a 48px box and is clipped, and even unwrapped the
+	 * combination leaves nothing to fall back on if anything shifts. Plain
+	 * padding cannot clip. */
+	padding: 14px;
+	margin: 0 0 8px 0;
+	text-align: center;
+	cursor: pointer;
+	position: relative;
+	/* Colour forced so the label cannot lose to a desktop rule whichever
+	 * sheet loads last -- css/dark.css is injected at runtime. */
+	color: var(--ink) !important;
+	background-color: var(--paper);
+	-webkit-tap-highlight-color: transparent;
+}
+
+html.mobileUI .button:last-child { margin-bottom: 0; }
+
+html.mobileUI .button.disabled { color: var(--muted); border-color: var(--muted); cursor: default; }
+
+/* Cooldown fill, kept from the desktop design because it carries real
+   information about when a button is usable again. */
+html.mobileUI .button {
+	position: relative;
+	isolation: isolate;
+	overflow: hidden;
+}
+
+html.mobileUI .button .cooldown {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	background-color: var(--cooldown);
+	z-index: -1;
+	pointer-events: none;
+}
+
+/* Tooltips are hover-based and there is no hover on a touch screen. */
+html.mobileUI .tooltip { display: none; }
+
+/* --- rows (stores, workers, supplies) ----------------------------------- */
+
+html.mobileUI .storeRow, html.mobileUI .rowKey, html.mobileUI .row {
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
+	gap: 12px;
+	padding: 4px 0;
+}
+
+html.mobileUI .row_key, html.mobileUI .row_val {
+	float: none;
+	clear: none;
+}
+
+html.mobileUI .row_key { text-align: left; }
+html.mobileUI .row_val { text-align: right; white-space: nowrap; }
+
+/* Worker up/down controls need to be tappable, not 10px arrows. */
+html.mobileUI .upBtn, html.mobileUI .dnBtn, html.mobileUI .upManyBtn, html.mobileUI .dnManyBtn {
+	display: inline-block;
+	width: 34px;
+	height: 34px;
+	line-height: 34px;
+	text-align: center;
+	border: 1px solid var(--line);
+	margin-left: 4px;
+	cursor: pointer;
+}
+
+/* --- notifications ------------------------------------------------------ */
+
+html.mobileUI #notifications {
+	position: static;
+	width: auto;
+	height: 220px;
+	max-height: 40vh;
+	overflow-y: auto;
+	-webkit-overflow-scrolling: touch;
+	border: 1px solid var(--line);
+	padding: 10px 14px;
+	margin-top: 16px;
+	-webkit-mask-image: none;
+	mask-image: none;
+}
+
+html.mobileUI #notifications .notification {
+	opacity: 1;
+	margin-bottom: 8px;
+}
+
+html.mobileUI #notifyGradient { display: none; }
+
+/* --- events ------------------------------------------------------------- */
+
+html.mobileUI .eventPanel {
+	/* !important on the positioning, specifically.
+	 *
+	 * Reported: a combat panel rendered bottom-left instead of centred,
+	 * matching main.css's desktop default almost exactly
+	 * (position:absolute; left:250px; top:90px) -- which is what renders if
+	 * THIS rule fails to apply for any reason, not what renders if something
+	 * merely outranks it (nothing in this file did, checked directly).
+	 *
+	 * Events.startEvent() also sets an INLINE width for some scenes
+	 * (`Events.eventPanel().css('width', options.width)`), and inline
+	 * styles beat any non-!important rule outright. That call only touches
+	 * width today, but the panel is reused for combat, story and maze
+	 * scenes across a lot of code this stylesheet does not own, and a
+	 * future or overlooked call setting left/top/position inline would
+	 * silently reproduce exactly this. !important on the positioning
+	 * properties closes that off unconditionally rather than trusting every
+	 * call site to stay width-only forever. */
+	position: fixed !important;
+	top: 50% !important;
+	left: 50% !important;
+	right: auto !important;
+	bottom: auto !important;
+	transform: translate(-50%, -50%) !important;
+	width: calc(100vw - 24px);
+	max-width: 560px;
+	max-height: 85vh;
+	overflow-y: auto;
+	-webkit-overflow-scrolling: touch;
+	background: var(--paper);
+	border: 1px solid var(--line);
+	padding: 16px;
+	z-index: 40;
+}
+
+html.mobileUI .eventPanel .eventTitle {
+    position: relative !important;
+    top: 0 !important;
+    left: 0 !important;
+    display: block !important;
+    font-weight: bold;
+    text-align: center;
+    margin-bottom: 14px;
+}
+
+html.mobileUI .eventPanel .eventTitle::after {
+    display: none !important;
+}
+
+html.mobileUI #description { margin-bottom: 14px; }
+
+/* --- combat ------------------------------------------------------------- */
+
+html.mobileUI #fighterWrapper {
+	display: flex;
+	justify-content: space-between;
+	gap: 16px;
+	margin-bottom: 14px;
+}
+
+html.mobileUI .fighter { flex: 1 1 0; text-align: center; }
+
+/* --- world map ---------------------------------------------------------- */
+
+html.mobileUI #worldPanel { text-align: center; }
+
+html.mobileUI #map {
+	font-family: "Courier New", Courier, monospace;
+	font-size: 11px;
+	line-height: 11px;
+	letter-spacing: 0;
+	display: inline-block;
+	white-space: pre;
+	overflow: auto;
+	max-width: 100%;
+	-webkit-overflow-scrolling: touch;
+}
+
+html.mobileUI #worldPanel .row_key, html.mobileUI #worldPanel .row_val { display: inline-block; }
+
+/* On-screen movement controls: a phone has no arrow keys, and swipe alone
+   is easy to misfire when a wrong move costs supplies. */
+html.mobileUI #mDpad {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 6px;
+	max-width: 240px;
+	margin: 14px auto 0 auto;
+}
+
+html.mobileUI #mDpad div {
+	border: 1px solid var(--line);
+	min-height: var(--tap);
+	line-height: var(--tap);
+	text-align: center;
+	cursor: pointer;
+	-webkit-tap-highlight-color: transparent;
+}
+
+html.mobileUI #mDpad .spacer { border: none; }
+
+/* --- settings ----------------------------------------------------------- */
+
+html.mobileUI #mSettingsBtn { margin-top: 20px; }
+
+html.mobileUI #mSettingsPanel {
+	border: 1px solid var(--line);
+	border-top: none;
+	padding: 6px 0;
+}
+
+/* The desktop menu is a fixed corner overlay. Here it is a plain list. */
+html.mobileUI .mMenuList {
+	position: static;
+	display: block;
+	max-width: none;
+	text-align: left;
+	white-space: normal;
+	color: inherit;
+}
+
+html.mobileUI .mMenuList .menuBtn,
+html.mobileUI .mMenuList span {
+	display: block;
+	padding: 0 14px;
+	min-height: var(--tap);
+	line-height: var(--tap);
+	border-bottom: 1px solid #ddd;
+	cursor: pointer;
+}
+
+html.mobileUI .mMenuList .menuBtn:last-child { border-bottom: none; }
+
+/* The language picker's dropdown is absolutely positioned on desktop and
+   anchors to the corner. In the list it is just another expanding row. */
+html.mobileUI .mMenuList .customSelect {
+	position: relative;
+	width: auto;
+	height: auto;
+	padding: 0;
+}
+
+html.mobileUI .mMenuList .customSelectOptions,
+html.mobileUI .mMenuList .customSelectOptions > ul {
+	position: static;
+	width: auto;
+	max-height: none;
+	overflow: visible;
+	list-style: none;
+	padding: 0;
+	margin: 0;
+}
+
+html.mobileUI .mMenuList .customSelectOptions > ul > li {
+	padding: 0 14px;
+	min-height: var(--tap);
+	line-height: var(--tap);
+	border-bottom: 1px solid #ddd;
+}
+
+html.mobileUI .mMenuList .customSelectOptions > ul > li:first-child { font-weight: bold; }
+
+/* --- misc --------------------------------------------------------------- */
+
+html.mobileUI .logo { display: none; }
+html.mobileUI .clear { display: none; }
+
+@media (min-width: 560px) {
+	html.mobileUI, html.mobileUI body { font-size: 18px; }
+	html.mobileUI #map { font-size: 13px; line-height: 13px; }
+}
+
+
+/* ---------------------------------------------------------------------------
+ * One location at a time -- see MobileUI.showOnly.
+ *
+ * The desktop slides a wide strip behind an overflow-hidden window. In a
+ * static single column that does nothing and every panel stacks, so the Room
+ * showed the Forest's buttons too.
+ * ------------------------------------------------------------------------ */
+
+html.mobileUI .mHidden { display: none; }
+
+/* Buttons read better centred in a single column. */
+html.mobileUI #roomPanel > .button,
+html.mobileUI #outsidePanel > .button,
+html.mobileUI .mBody .button {
+	text-align: center;
+}
+
+/* ---------------------------------------------------------------------------
+ * Villager assignment controls
+ *
+ * Worker rows are .workerRow, NOT .storeRow -- an earlier pass styled the
+ * wrong class, so none of it applied. main.css also positions the four
+ * arrows `position: absolute` with offsets sized for the desktop row, which
+ * puts them off-screen once the row reflows into a single column. Returning
+ * them to flow is what actually makes them reachable.
+ * ------------------------------------------------------------------------ */
+
+html.mobileUI .workerRow {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	padding: 6px 0;
+	min-width: 0;
+}
+
+html.mobileUI .workerRow > .row_key {
+	flex: 1 1 auto;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+html.mobileUI .workerRow > .row_val {
+	flex: 0 0 auto;
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	white-space: nowrap;
+}
+
+html.mobileUI .workerRow > .row_val > span {
+	min-width: 2.5em;
+	text-align: right;
+}
+
+html.mobileUI .workerRow .upBtn,
+html.mobileUI .workerRow .dnBtn,
+html.mobileUI .workerRow .upManyBtn,
+html.mobileUI .workerRow .dnManyBtn {
+	position: static;
+	width: 30px;
+	height: 30px;
+	line-height: 28px;
+	text-align: center;
+	border: 1px solid var(--line);
+	margin: 0;
+	flex: 0 0 auto;
+}
+
+/* main.css draws the arrowheads with border tricks sized for a 14x12 box;
+   at 30px square they vanish, so a plain glyph is used instead. */
+html.mobileUI .workerRow .upBtn::before { content: '+'; }
+html.mobileUI .workerRow .dnBtn::before { content: '\2212'; }
+html.mobileUI .workerRow .upManyBtn::before { content: '\00BB'; }
+html.mobileUI .workerRow .dnManyBtn::before { content: '\00AB'; }
+
+html.mobileUI .workerRow .upBtn::after,
+html.mobileUI .workerRow .dnBtn::after,
+html.mobileUI .workerRow .upManyBtn::after,
+html.mobileUI .workerRow .dnManyBtn::after {
+	display: none;
+}
+
+html.mobileUI .workerRow .clear { display: none; }
+
+/* Stores/weapons: room.css pins div#stores to width:200px, which packed the
+   columns into a narrow box with the rest of the row empty. */
+html.mobileUI #stores,
+html.mobileUI #weapons {
+	width: 100%;
+	max-width: 100%;
+}
+
+/* ---------------------------------------------------------------------------
+ * Stores and weapons: grid, not multi-column
+ *
+ * column-count was the wrong tool here and kept failing for reasons that
+ * were hard to see:
+ *
+ *   - room.css pins div#stores to width:200px. Columns then divide 200px,
+ *     not the screen, so the 2nd and 3rd columns render inside a box far
+ *     narrower than the section -- content appears to run off to the right.
+ *   - Multi-column needs break-inside on every child to avoid splitting a
+ *     row, and interacts badly with the flex .storeRow children.
+ *   - Column boxes have no intrinsic width, so nothing reports overflow;
+ *     the layout fails silently rather than visibly.
+ *
+ * Grid has none of those problems: auto-fill divides the ACTUAL width,
+ * every row is an atomic grid item that cannot be split, and the column
+ * count adapts to the viewport without media queries. `columns: auto`
+ * first, to unset any earlier column-count regardless of where it came
+ * from.
+ *
+ * The height cap plus scroll is the belt-and-braces answer to the same
+ * question: even at one column on a very narrow phone, a full late-game
+ * store list can never take over the whole page again.
+ * ------------------------------------------------------------------------ */
+
+/* :not(.mClosed) is load-bearing, not decoration.
+ *
+ * Collapsing works by adding .mClosed, whose rule is `display: none` at
+ * class specificity. A `display: grid` keyed on #stores / #weapons is ID
+ * specificity and beats it outright -- which silently broke collapsing for
+ * exactly these two sections while every other section still worked.
+ * Excluding the collapsed state here means the two rules never compete, so
+ * no !important is needed. */
+html.mobileUI #stores:not(.mClosed),
+html.mobileUI #weapons:not(.mClosed) {
+	columns: auto;                 /* unset any inherited column-count */
+	column-count: auto;
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+	gap: 0 16px;
+	width: 100%;
+	max-width: 100%;
+	box-sizing: border-box;
+	max-height: 45vh;
+	overflow-y: auto;
+	-webkit-overflow-scrolling: touch;
+	font-size: 0.9em;
+}
+
+/* Each row is one grid cell: name left, value right, never split. */
+html.mobileUI #stores .storeRow,
+html.mobileUI #weapons .storeRow {
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
+	gap: 8px;
+	padding: 3px 0;
+	min-width: 0;
+}
+
+html.mobileUI #stores .storeRow .row_key,
+html.mobileUI #weapons .storeRow .row_key {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+html.mobileUI #stores .storeRow .row_val,
+html.mobileUI #weapons .storeRow .row_val {
+	flex: 0 0 auto;
+	white-space: nowrap;
+}
+
+/* The game inserts float-clearing divs between rows; in a grid each one
+   would occupy a cell and punch holes in the layout. */
+html.mobileUI #stores .clear,
+html.mobileUI #weapons .clear {
+	display: none;
+}
+
+/* The rows are NOT direct children of #stores.
+ *
+ * Room.updateStoresView puts them inside #resources and #special wrappers,
+ * so the grid saw two items, not thirty: every resource stacked inside one
+ * cell and 'compass' alone in the next -- 23 items in column one, 1 in
+ * column two, nothing in column three.
+ *
+ * display:contents removes the wrappers' own boxes and promotes their
+ * children to grid items, without the game needing to know. */
+html.mobileUI #stores > div,
+html.mobileUI #weapons > div {
+	display: contents;
+}
+
+/* ---------------------------------------------------------------------------
+ * Contain the slider strip
+ *
+ * THE root cause behind both the invisible button labels and the runaway
+ * column counts, found from a size badge in devtools: a build button
+ * measured 2350 x 52.3.
+ *
+ * Engine.updateSlider() sets the slider width INLINE, as
+ * (number of panels x panel width) -- 4 panels x 595px = 2380px -- because
+ * the desktop shows one panel through an overflow-hidden window and slides
+ * the strip left and right. Inline styles can only be beaten by !important,
+ * so the earlier `width: auto` on these containers never applied.
+ *
+ * Everything downstream then inherited that width. A button at
+ * `width: 100%` became 2350px wide with its label centred at ~1175px --
+ * present in the DOM, correctly coloured, and simply off-screen. That is
+ * why every inspection showed the text was there. The same 2350px made
+ * `repeat(auto-fill, minmax(8.5rem, 1fr))` resolve to about twelve columns,
+ * which is the reported 23-items-in-12-columns.
+ *
+ * MobileUI.showOnly() already hides all but the active panel, so the strip
+ * has no job here: pinning it to the viewport is safe and makes every
+ * percentage width downstream mean what it says.
+ * ------------------------------------------------------------------------ */
+
+html.mobileUI #outerSlider,
+html.mobileUI #locationSlider {
+	width: 100% !important;
+	left: 0 !important;
+	top: auto !important;
+}
+
+html.mobileUI .location {
+	width: 100%;
+	max-width: 100%;
+}
+
+/* With the width finally correct, a slightly wider minimum keeps the store
+   columns readable rather than shaving them to fit. */
+html.mobileUI #stores:not(.mClosed),
+html.mobileUI #weapons:not(.mClosed) {
+	grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+}
+
+/* ---------------------------------------------------------------------------
+ * Villager +/- controls: reset the desktop triangles properly
+ *
+ * main.css draws each arrow with ::before and ::after using
+ * `position: absolute; border: medium solid transparent` -- a CSS triangle
+ * sized for a 14x12 box. Setting `content` alone left all of that in place,
+ * so each control rendered as a positioned bordered box with a glyph inside
+ * it, overlapping its neighbours. The pseudo-elements have to be fully
+ * neutralised, not just re-labelled.
+ * ------------------------------------------------------------------------ */
+
+html.mobileUI .workerRow .upBtn::before,
+html.mobileUI .workerRow .dnBtn::before,
+html.mobileUI .workerRow .upManyBtn::before,
+html.mobileUI .workerRow .dnManyBtn::before {
+	position: static;
+	border: none;
+	width: auto;
+	height: auto;
+	margin: 0;
+	top: auto;
+	bottom: auto;
+	left: auto;
+	font-size: 1rem;
+	line-height: 1;
+	color: var(--ink);
+}
+
+html.mobileUI .workerRow .upBtn::after,
+html.mobileUI .workerRow .dnBtn::after,
+html.mobileUI .workerRow .upManyBtn::after,
+html.mobileUI .workerRow .dnManyBtn::after {
+	display: none;
+	content: none;
+}
+
+html.mobileUI .workerRow .upBtn.disabled,
+html.mobileUI .workerRow .dnBtn.disabled,
+html.mobileUI .workerRow .upManyBtn.disabled,
+html.mobileUI .workerRow .dnManyBtn.disabled {
+	opacity: 0.35;
+}
+
+/* ---------------------------------------------------------------------------
+ * The cooldown fill was painting behind the button
+ *
+ * main.css gives .cooldown `z-index: -1`, which works on desktop because the
+ * button has no background of its own -- the fill shows through. This layer
+ * sets an opaque background-color, and a negative-z child of a non-stacking
+ * parent paints BEHIND that background, so the animation vanished.
+ *
+ * `isolation: isolate` makes the button its own stacking context. Painting
+ * order inside one is: background, then negative-z descendants, then
+ * content -- which is exactly the desktop intent: fill above the background,
+ * label above the fill.
+ * ------------------------------------------------------------------------ */
+
+html.mobileUI .button {
+	isolation: isolate;
+}
+
+/* ---------------------------------------------------------------------------
+ * Outside panel buttons
+ *
+ * lang/main.css forces `#outsidePanel .button { width: 115px !important }`.
+ * Both that and this layer's rule are !important, so specificity decides,
+ * and an id beats two classes -- which is why gather wood and check traps
+ * stayed small and left-aligned while every other button went full width.
+ * Matching the id here wins it back.
+ *
+ * They also share a row, as suggested: they are the two things a player taps
+ * constantly, and side by side keeps both above the fold.
+ * ------------------------------------------------------------------------ */
+
+html.mobileUI #outsidePanel > .button {
+	width: 100% !important;
+}
+
+/* :not(.mHidden) -- the guard this rule was missing.
+ *
+ * An unguarded copy of this rule survived after the guarded version was
+ * added elsewhere in the file. `display: grid` keyed on an id beats
+ * `.mHidden { display: none }` at class specificity, so this copy won and
+ * the village, villagers, gather wood and check traps stayed visible on
+ * every screen no matter what showOnly did. */
+html.mobileUI #outsidePanel:not(.mHidden) {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+	gap: 0 8px;
+	align-items: start;
+}
+
+/* Panels that must span the full row rather than sit in a grid cell. */
+html.mobileUI #outsidePanel > .mSection,
+html.mobileUI #outsidePanel > .mBody,
+html.mobileUI #outsidePanel > #village,
+html.mobileUI #outsidePanel > #workers {
+	grid-column: 1 / -1;
+}
+
+/* ---------------------------------------------------------------------------
+ * Language picker label
+ *
+ * Collapsing the whole <ul> hid the first <li>, which IS the button's label
+ * ("language.") -- leaving an empty box in the settings menu. Closed now
+ * shows exactly that one row; open reveals the rest.
+ * ------------------------------------------------------------------------ */
+
+html.mobileUI .mMenuList .customSelectOptions > ul {
+	max-height: var(--tap);
+	overflow: hidden;
+}
+
+html.mobileUI .mMenuList .customSelect.open .customSelectOptions > ul {
+	max-height: 60vh;
+	overflow-y: auto;
+}
+
+html.mobileUI .mMenuList .customSelectOptions > ul > li:first-child {
+	font-weight: bold;
+	cursor: pointer;
+}
+
+/* ---------------------------------------------------------------------------
+ * Let the notification log use spare height
+ * ------------------------------------------------------------------------ */
+
+html.mobileUI #notifications {
+	height: auto;
+	min-height: 30vh;
+	max-height: 55vh;
+}
+
+/* ---------------------------------------------------------------------------
+ * Villager +/- controls: reset the desktop triangles properly
+ *
+ * main.css draws each arrow with ::before and ::after using
+ * `position: absolute; border: medium solid transparent` -- a CSS triangle
+ * sized for a 14x12 box. Setting `content` alone left all of that in place,
+ * so each control rendered as a positioned bordered box with a glyph inside
+ * it, overlapping its neighbours. The pseudo-elements have to be fully
+ * neutralised, not just re-labelled.
+ * ------------------------------------------------------------------------ */
+
+html.mobileUI .workerRow .upBtn::before,
+html.mobileUI .workerRow .dnBtn::before,
+html.mobileUI .workerRow .upManyBtn::before,
+html.mobileUI .workerRow .dnManyBtn::before {
+	position: static;
+	border: none;
+	width: auto;
+	height: auto;
+	margin: 0;
+	top: auto;
+	bottom: auto;
+	left: auto;
+	font-size: 1rem;
+	line-height: 1;
+	color: var(--ink);
+}
+
+html.mobileUI .workerRow .upBtn::after,
+html.mobileUI .workerRow .dnBtn::after,
+html.mobileUI .workerRow .upManyBtn::after,
+html.mobileUI .workerRow .dnManyBtn::after {
+	display: none;
+	content: none;
+}
+
+html.mobileUI .workerRow .upBtn.disabled,
+html.mobileUI .workerRow .dnBtn.disabled,
+html.mobileUI .workerRow .upManyBtn.disabled,
+html.mobileUI .workerRow .dnManyBtn.disabled {
+	opacity: 0.35;
+}
+
+/* ---------------------------------------------------------------------------
+ * The cooldown fill was painting behind the button
+ *
+ * main.css gives .cooldown `z-index: -1`, which works on desktop because the
+ * button has no background of its own -- the fill shows through. This layer
+ * sets an opaque background-color, and a negative-z child of a non-stacking
+ * parent paints BEHIND that background, so the animation vanished.
+ *
+ * `isolation: isolate` makes the button its own stacking context. Painting
+ * order inside one is: background, then negative-z descendants, then
+ * content -- which is exactly the desktop intent: fill above the background,
+ * label above the fill.
+ * ------------------------------------------------------------------------ */
+
+html.mobileUI .button {
+	isolation: isolate;
+}
+
+/* ---------------------------------------------------------------------------
+ * Outside panel buttons
+ *
+ * lang/main.css forces `#outsidePanel .button { width: 115px !important }`.
+ * Both that and this layer's rule are !important, so specificity decides,
+ * and an id beats two classes -- which is why gather wood and check traps
+ * stayed small and left-aligned while every other button went full width.
+ * Matching the id here wins it back.
+ *
+ * They also share a row, as suggested: they are the two things a player taps
+ * constantly, and side by side keeps both above the fold.
+ * ------------------------------------------------------------------------ */
+
+html.mobileUI #outsidePanel > .button {
+	width: 100% !important;
+}
+
+/* :not(.mHidden) is load-bearing.
+ *
+ * MobileUI.showOnly() hides inactive panels with .mHidden, which is class
+ * specificity. `display: grid` keyed on #outsidePanel is ID specificity and
+ * beats it, so the village, villagers, gather wood and check traps stayed
+ * visible on EVERY tab.
+ *
+ * This is the identical mistake the stores/weapons grid made against
+ * .mClosed, which I fixed and then wrote a warning about -- and then made
+ * again here. Any id-keyed `display` on a panel that gets hidden by class
+ * needs this guard. */
+html.mobileUI #outsidePanel:not(.mHidden) {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+	gap: 0 8px;
+	align-items: start;
+}
+
+/* Panels that must span the full row rather than sit in a grid cell. */
+html.mobileUI #outsidePanel > .mSection,
+html.mobileUI #outsidePanel > .mBody,
+html.mobileUI #outsidePanel > #village,
+html.mobileUI #outsidePanel > #workers {
+	grid-column: 1 / -1;
+}
+
+/* ---------------------------------------------------------------------------
+ * Language picker label
+ *
+ * Collapsing the whole <ul> hid the first <li>, which IS the button's label
+ * ("language.") -- leaving an empty box in the settings menu. Closed now
+ * shows exactly that one row; open reveals the rest.
+ * ------------------------------------------------------------------------ */
+
+html.mobileUI .mMenuList .customSelectOptions > ul {
+	max-height: var(--tap);
+	overflow: hidden;
+}
+
+html.mobileUI .mMenuList .customSelect.open .customSelectOptions > ul {
+	max-height: 60vh;
+	overflow-y: auto;
+}
+
+html.mobileUI .mMenuList .customSelectOptions > ul > li:first-child {
+	font-weight: bold;
+	cursor: pointer;
+}
+
+/* ---------------------------------------------------------------------------
+ * Let the notification log use spare height
+ * ------------------------------------------------------------------------ */
+
+html.mobileUI #notifications {
+	height: auto;
+	min-height: 30vh;
+	max-height: 55vh;
+}
+
+
+/* ---------------------------------------------------------------------------
+ * Supplies rows: the same treatment the villager rows got
+ *
+ * Path builds these as .outfitRow with the same .upBtn/.dnBtn CSS-triangle
+ * pseudo-elements, so they had the same overlapping, unusable controls.
+ * Sharing one rule set rather than duplicating it means the next row type
+ * the game adds only has to be named here.
+ * ------------------------------------------------------------------------ */
+
+html.mobileUI .outfitRow {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	padding: 6px 0;
+	min-width: 0;
+}
+
+html.mobileUI .outfitRow > .row_key {
+	flex: 1 1 auto;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+html.mobileUI .outfitRow > .row_val {
+	flex: 0 0 auto;
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	white-space: nowrap;
+}
+
+html.mobileUI .outfitRow > .row_val > span {
+	min-width: 2.5em;
+	text-align: right;
+}
+
+html.mobileUI .outfitRow .upBtn,
+html.mobileUI .outfitRow .dnBtn,
+html.mobileUI .outfitRow .upManyBtn,
+html.mobileUI .outfitRow .dnManyBtn {
+	position: static;
+	width: 30px;
+	height: 30px;
+	line-height: 28px;
+	text-align: center;
+	border: 1px solid var(--line);
+	margin: 0;
+	flex: 0 0 auto;
+}
+
+html.mobileUI .outfitRow .upBtn::before,
+html.mobileUI .outfitRow .dnBtn::before,
+html.mobileUI .outfitRow .upManyBtn::before,
+html.mobileUI .outfitRow .dnManyBtn::before {
+	position: static;
+	border: none;
+	width: auto;
+	height: auto;
+	margin: 0;
+	top: auto;
+	bottom: auto;
+	left: auto;
+	font-size: 1rem;
+	line-height: 1;
+	color: var(--ink);
+}
+
+html.mobileUI .outfitRow .upBtn::before { content: '+'; }
+html.mobileUI .outfitRow .dnBtn::before { content: '\2212'; }
+html.mobileUI .outfitRow .upManyBtn::before { content: '\00BB'; }
+html.mobileUI .outfitRow .dnManyBtn::before { content: '\00AB'; }
+
+html.mobileUI .outfitRow .upBtn::after,
+html.mobileUI .outfitRow .dnBtn::after,
+html.mobileUI .outfitRow .upManyBtn::after,
+html.mobileUI .outfitRow .dnManyBtn::after {
+	display: none;
+	content: none;
+}
+
+html.mobileUI .outfitRow .upBtn.disabled,
+html.mobileUI .outfitRow .dnBtn.disabled,
+html.mobileUI .outfitRow .upManyBtn.disabled,
+html.mobileUI .outfitRow .dnManyBtn.disabled {
+	opacity: 0.35;
+}
+
+html.mobileUI .outfitRow .clear { display: none; }
+
+/* The supplies list can be long once everything is unlocked. */
+html.mobileUI #outfitting {
+	max-height: 55vh;
+	overflow-y: auto;
+	-webkit-overflow-scrolling: touch;
+}
+
+/* ---------------------------------------------------------------------------
+ * Highlight the player on the map
+ *
+ * The map is a dense field of similar glyphs, and at phone size a bare '@'
+ * is genuinely hard to locate -- worst in light mode, where the low-contrast
+ * terrain characters and the player are much the same weight.
+ *
+ * Inverted block rather than a colour: it reads at a glance regardless of
+ * theme, needs no colour vision, and survives both palettes without a
+ * separate dark-mode rule.
+ * ------------------------------------------------------------------------ */
+
+html.mobileUI #map .player {
+	background-color: var(--ink);
+	color: var(--paper);
+	font-weight: bold;
+	border-radius: 2px;
+	padding: 0 1px;
+	margin: 0 -1px;          /* keep the monospace grid aligned */
+	position: relative;
+	z-index: 1;
+}
+
+/* A soft pulse so the eye finds it when the map first appears. */
+@keyframes mPlayerPulse {
+	0%, 100% { opacity: 1; }
+	50%      { opacity: 0.55; }
+}
+
+html.mobileUI #map .player {
+	animation: mPlayerPulse 1.6s ease-in-out infinite;
+}
+
+/* ---------------------------------------------------------------------------
+ * Highlight the player on the map
+ *
+ * The map is a dense field of similar glyphs, and at phone size a bare '@'
+ * is genuinely hard to locate -- worst in light mode, where the low-contrast
+ * terrain characters and the player are much the same weight.
+ *
+ * Inverted block rather than a colour: it reads at a glance regardless of
+ * theme, needs no colour vision, and survives both palettes without a
+ * separate dark-mode rule.
+ * ------------------------------------------------------------------------ */
+
+html.mobileUI #map .player {
+	background-color: var(--ink);
+	color: var(--paper);
+	font-weight: bold;
+	border-radius: 2px;
+	padding: 0 1px;
+	margin: 0 -1px;          /* keep the monospace grid aligned */
+	position: relative;
+	z-index: 1;
+}
+
+/* A soft pulse so the eye finds it when the map first appears. */
+@keyframes mPlayerPulse {
+	0%, 100% { opacity: 1; }
+	50%      { opacity: 0.55; }
+}
+
+html.mobileUI #map .player {
+	animation: mPlayerPulse 1.6s ease-in-out infinite;
+}
+
+/* ---------------------------------------------------------------------------
+ * Single-column flow for #wrapper's children
+ *
+ * #notifications and the settings panel are appended to #wrapper, and
+ * main.css positions div#notifications absolutely at width 200px. This file
+ * had grown three separate #notifications rules, so the effective result
+ * was no longer predictable and the log and settings ended up squeezed into
+ * a narrow strip beside the panel instead of below it.
+ *
+ * Rather than adjust one of those, this states the intent once, last: every
+ * direct child of #wrapper is a full-width block in normal flow, with
+ * positioned/floated/fixed-width desktop rules neutralised in one place.
+ *
+ * Deliberately does NOT set `display` -- .mHidden and .mClosed hide by
+ * display and a rule here would outrank them, which is exactly the bug
+ * being fixed above.
+ * ------------------------------------------------------------------------ */
+
+html.mobileUI #wrapper > * {
+	position: static;
+	float: none;
+	width: 100%;
+	max-width: 100%;
+	left: auto;
+	right: auto;
+	top: auto;
+	bottom: auto;
+	box-sizing: border-box;
+}
+
+html.mobileUI #notifications {
+	position: static;
+	width: 100%;
+	min-height: 30vh;
+	max-height: 55vh;
+	overflow-y: auto;
+}
+
+/* Stack 3D maze and automap vertically on narrow screens */
+@media (max-width: 600px) {
+    .eventPanel.maze-panel {
+        width: 95vw !important;
+        left: 2.5vw !important;
+        margin-left: 0 !important;
+        padding: 10px !important;
+    }
+
+    .mazeContainer {
+        flex-direction: column !important;
+        align-items: center !important;
+        gap: 8px !important;
+    }
+
+    pre.mazeView {
+        font-size: 11px !important;
+    }
+
+    pre.mazeMap {
+        font-size: 10px !important;
+    }
+}
+
+/* Prevent browser pull-to-refresh and elastic rubber-banding during gameplay */
+html, body {
+	overscroll-behavior: none;
+	touch-action: manipulation;
+	-webkit-touch-callout: none;
+	-webkit-user-select: none;
+	user-select: none;
+}
+
+/* Base mobile container accounting for hardware notches, bottom home bars, and dynamic islands */
+@media screen and (max-width: 768px) {
+	:root {
+		--panel-width: 100vw;
+		--notification-gutter: 0px;
+	}
+
+	div#wrapper {
+		width: 100vw;
+		padding: env(safe-area-inset-top, 10px) env(safe-area-inset-right, 12px) env(safe-area-inset-bottom, 15px) env(safe-area-inset-left, 12px);
+		box-sizing: border-box;
+	}
+
+	/* Ensure all buttons meet Apple/Google 44px-48px touch target accessibility standards */
+	div.button, .btn, .headerButton, .mazeBtn {
+		min-height: 44px;
+		min-width: 44px;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		touch-action: manipulation;
+		-webkit-tap-highlight-color: transparent;
+	}
+
+	/* Center modals and scale dynamically across 390px - 430px CSS viewports */
+	.eventPanel {
+		left: 50% !important;
+		transform: translateX(-50%) !important;
+		width: calc(100vw - 32px) !important;
+		max-width: 440px !important;
+		box-sizing: border-box !important;
+		padding: 16px !important;
+	}
+
+	.eventPanel.maze-panel {
+		width: calc(100vw - 24px) !important;
+		max-width: 460px !important;
+		margin-left: 0 !important;
+	}
+
+	#outerSlider > div {
+        width: 100vw !important;
+        height: 100vh !important;
+    }
+
+	/* --- Space Flight Mobile Viewport --- */
+	html.mobileUI #spacePanel {
+		display: none;
+	}
+	
+	html.mobileUI body.inSpace #spacePanel {
+		display: block !important;
+		position: fixed !important;
+		top: 0 !important;
+		left: 0 !important;
+		width: 100vw !important;
+		height: 100vh !important;
+		z-index: 100 !important;
+		overflow: hidden !important;
+		touch-action: none;
+		background: transparent !important;
+		color: #fff !important;
+	}
+	
+	html.mobileUI body.inSpace #ship {
+		color: #55ffff !important;
+		font-size: 22px;
+		font-weight: bold;
+		text-shadow: 0 0 6px #55ffff;
+	}
+	
+	html.mobileUI body.inSpace .asteroid {
+		color: #fff !important;
+	}
+	
+	html.mobileUI body.inSpace #hullRemaining {
+		position: absolute !important;
+		top: max(15px, env(safe-area-inset-top, 15px)) !important;
+		left: max(15px, env(safe-area-inset-left, 15px)) !important;
+		z-index: 110 !important;
+		color: #fff !important;
+		font-size: 16px;
+		font-weight: bold;
+		width: auto !important;
+	}
+	
+	html.mobileUI body.inSpace #starsContainer {
+		position: fixed !important;
+		top: 0 !important;
+		left: 0 !important;
+		width: 100vw !important;
+		height: 100vh !important;
+		z-index: 1 !important;
+		overflow: hidden !important;
+	}
+	
+	/* Hide standard UI elements while flying through space */
+	html.mobileUI body.inSpace #header,
+	html.mobileUI body.inSpace #main,
+	html.mobileUI body.inSpace #notifications,
+	html.mobileUI body.inSpace #mSettingsBtn,
+	html.mobileUI body.inSpace #mSettingsPanel {
+		display: none !important;
+	}
+}
+
+/* Prevent browser pull-to-refresh and elastic rubber-banding during gameplay */
+html, body {
+	overscroll-behavior: none;
+	touch-action: manipulation;
+	-webkit-touch-callout: none;
+	-webkit-user-select: none;
+	user-select: none;
+}
+
+/* Base mobile container accounting for hardware notches, bottom home bars, and dynamic islands */
+:root {
+	--panel-width: 100vw;
+	--notification-gutter: 0px;
+}
+
+div#wrapper {
+	width: 100vw;
+	padding: env(safe-area-inset-top, 10px) env(safe-area-inset-right, 12px) env(safe-area-inset-bottom, 15px) env(safe-area-inset-left, 12px);
+	box-sizing: border-box;
+}
+
+/* Ensure all buttons meet 44px-48px touch target accessibility standards */
+div.button, .btn, .headerButton, .mazeBtn {
+	min-height: 44px;
+	min-width: 44px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	touch-action: manipulation;
+	-webkit-tap-highlight-color: transparent;
+}
+
+/* Center modals and scale dynamically across mobile viewports */
+.eventPanel {
+	left: 50% !important;
+	transform: translateX(-50%) !important;
+	width: calc(100vw - 32px) !important;
+	max-width: 440px !important;
+	box-sizing: border-box !important;
+	padding: 16px !important;
+}
+
+.eventPanel.maze-panel {
+	width: calc(100vw - 24px) !important;
+	max-width: 460px !important;
+	margin-left: 0 !important;
+}
+
+/* --- Space Flight Mobile Viewport --- */
+html.mobileUI #spacePanel {
+	display: none;
+}
+
+html.mobileUI body.inSpace #outerSlider,
+html.mobileUI body.inSpace #content {
+	position: static !important;
+	width: 100% !important;
+	height: 100% !important;
+	overflow: visible !important;
+	top: 0 !important;
+	left: 0 !important;
+}
+
+html.mobileUI body.inSpace #spacePanel {
+	display: block !important;
+	position: fixed !important;
+	top: 0 !important;
+	left: 0 !important;
+	width: 100vw !important;
+	height: 100vh !important;
+	z-index: 100 !important;
+	overflow: hidden !important;
+	touch-action: none !important;
+	background: transparent !important;
+	color: #fff !important;
+}
+
+html.mobileUI body.inSpace #ship {
+	position: absolute !important;
+	color: #55ffff !important;
+	font-size: 24px !important;
+	font-weight: bold;
+	text-shadow: 0 0 6px #55ffff;
+	z-index: 105 !important;
+}
+
+html.mobileUI body.inSpace .asteroid {
+	position: absolute !important;
+	color: #fff !important;
+	font-size: 32px !important;
+	z-index: 102 !important;
+}
+
+html.mobileUI body.inSpace #hullRemaining {
+	position: absolute !important;
+	top: max(15px, env(safe-area-inset-top, 15px)) !important;
+	left: max(15px, env(safe-area-inset-left, 15px)) !important;
+	z-index: 110 !important;
+	color: #fff !important;
+	font-size: 16px;
+	font-weight: bold;
+	width: auto !important;
+}
+
+html.mobileUI body.inSpace #starsContainer {
+	position: fixed !important;
+	top: 0 !important;
+	left: 0 !important;
+	width: 100vw !important;
+	height: 100vh !important;
+	z-index: 1 !important;
+	overflow: hidden !important;
+}
+
+/* Hide standard UI elements completely while flying through space */
+html.mobileUI body.inSpace #header,
+html.mobileUI body.inSpace #main,
+html.mobileUI body.inSpace #notifications,
+html.mobileUI body.inSpace #mSettingsBtn,
+html.mobileUI body.inSpace #mSettingsPanel {
+	display: none !important;
+}
+	</style>
+
+	<meta name="google-site-verification" content="Fw32VtOfNNMYuxwq-LDxGbzuY7QIxjvQmLuWnv6FTGY" />
+	<script async src="https://www.googletagmanager.com/gtag/js?id=G-C7FZLTKS4Q"></script>
+		<script>
+		window.dataLayer = window.dataLayer || [];
+		function gtag(){dataLayer.push(arguments);}
+		gtag('js', new Date());
+		
+		gtag('config', 'G-C7FZLTKS4Q');
+	</script>	
+	<script src="script/mobileUI.js"></script>
+</head>
+<body>
+	<div id="wrapper">
+		<div id="saveNotify"><script>document.write(_("saved."));</script></div>
+		<div id="content">
+			<div id="outerSlider">
+				<div id="main">
+					<div id="header"></div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<script>
+		/* Deferred to jQuery ready, and queued AFTER Engine's own handler.
+		 *
+		 * engine.js calls Engine.init() inside $(function(){...}), so at the
+		 * point this inline script runs the engine has NOT booted and none of
+		 * the things MobileUI decorates exist yet -- including the settings
+		 * menu, which Engine.init appends to <body>. Calling init() here
+		 * directly built an empty settings panel and then let the real menu
+		 * land loose at the bottom of the page, which is exactly what was
+		 * reported. Registering our own ready handler puts us behind Engine's
+		 * in the queue. */
+		$(function() {
+			if (typeof MobileUI !== 'undefined') { MobileUI.init(); }
+		});
+	</script>
+</body>
+</html>

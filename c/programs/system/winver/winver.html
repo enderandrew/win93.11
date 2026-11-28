@@ -1,0 +1,117 @@
+<!--
+hello :)
+Windows 93.11 is an unofficial fork of Windows 93, by the Windows 93 crew:
+https://windows93.net
+-->
+<html class="in-iframe">
+  <head>
+    <link rel="stylesheet" href="/style.css"/>
+    <link rel="stylesheet" href="app.css"/>
+    <style>
+      .fork {
+        display: block;
+        margin: 6px 0;
+        padding: 4px 6px;
+        border: 1px solid;
+        border-color: #808080 #fff #fff #808080;
+        background: #ffffe1;
+        color: #000;
+        white-space: normal;
+      }
+      .licstatus.on { color: #006400; }
+      .licstatus.off { color: #a00000; }
+      .activate-link { margin-left: 4px; }
+    </style>
+    <script>
+      // The desktop's own modules, loaded in the desktop's realm, so this
+      // window shares settings and the Activate dialog with the watermark
+      // (42/ui/desktop/shell/activation.js) instead of getting a copy.
+      function desktopImport(url) {
+        return new parent.Function("url", "return import(url)")(url)
+      }
+
+      async function activationState() {
+        try {
+          const { getShellSettings } = await desktopImport("/42/ui/desktop/shell/settings.js")
+          const settings = await getShellSettings()
+          return { activated: Boolean(settings.activated), nags: settings.nags !== false }
+        } catch {
+          return undefined
+        }
+      }
+
+      async function showActivation() {
+        const el = document.querySelector(".licstatus")
+        const link = document.querySelector(".activate-link")
+        const state = await activationState()
+        if (!state) {
+          el.textContent = "[Activation status unknown. It's probably fine.]"
+          link.hidden = true
+          return
+        }
+        el.className = "licstatus " + (state.activated ? "on" : "off")
+        el.textContent = state.activated
+          ? "[Activated. Any product key works. Yours did.]"
+          : "[Not activated]"
+        link.textContent = state.activated ? "Change product key…" : "Activate Windows 93.11…"
+        link.hidden = false
+      }
+
+      async function activate(e) {
+        e.preventDefault()
+        try {
+          const { showActivationDialog } = await desktopImport("/42/ui/desktop/shell/activation.js")
+          const dialogEl = await showActivationDialog()
+          // the dialog lives on the desktop: catch up when it closes
+          dialogEl?.addEventListener?.("close", () => setTimeout(showActivation, 50))
+        } catch {}
+      }
+
+      function main() {
+        document.querySelector(".ver").textContent = parent.sys42?.env?.VERSION ?? "UNKNOWN"
+        showActivation()
+        let disposed = false
+        addEventListener("pagehide", () => { disposed = true }, {once:true})
+        desktopImport("/42/ui/desktop/shell/editions.js").then(({activeEdition}) => {
+          if (disposed) return
+          const refresh = () => { document.querySelector(".edition").textContent = activeEdition(parent.document.documentElement).name }
+          refresh()
+          const observer = new MutationObserver(refresh)
+          observer.observe(parent.document.documentElement, {attributes:true, attributeFilter:["class"]})
+          addEventListener("pagehide", () => observer.disconnect(), {once:true})
+        }).catch(console.warn)
+        // activation can also change from the desktop while this is open
+        addEventListener("focus", showActivation)
+        setInterval(showActivation, 2000)
+      }
+
+      function quit() {
+        parent.sys42.dialog.tracker.find(x=>x.id == APP_INIT.id).close();
+      }
+    </script>
+    <script src="/42/core.js"></script>
+  </head>
+  <body>
+     <div class="header"></div>
+        <div class="body">
+            SYS42 Windows 93.11 <span class="edition">Premium Edition</span>
+            Version 93.11 (build <span class="ver">UNKNOWN</span>)
+            <span class="licstatus"></span><a class="activate-link" href="#" hidden onclick="activate(event)"></a>
+
+            <span class="fork">Windows 93.11 is an <b>unofficial fork</b> of Windows 93. It is not the original or official Windows 93, and the Windows 93 crew isn't responsible for anything weird you find here. Windows 93 was created by the Windows 93 crew: <a href="https://windows93.net" target="_blank" rel="noopener">windows93.net</a></span>
+            Windows 93 Copyright (C) SYS42 2014 - 2026.
+            Windows 93.11 fork additions by enderandrew.com.
+
+            Windows 95 &amp; 98 icons (C) Microsoft Corporation.
+            Windows(tm) is a registered trademark of Microsoft Corporation.
+            Other trademarks and logos are property of their respective owners.
+            <br/>
+            <a class="cred" href="https://windows93.net" target="_blank" rel="noopener">Visit the original Windows 93</a>
+            <a class="support" onclick="parent.sys42.exec('supportus')" href="#">Support the Windows 93 crew</a>
+        </div>
+        <div class="buttons">
+            <button class="ok" onclick="quit()">OK</button>
+        </div>
+    <script>main();</script>
+  </body>
+</html>

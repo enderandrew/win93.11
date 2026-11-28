@@ -1,0 +1,25 @@
+{
+  name: "HedEx",
+  command: "hexed",
+  description: "HexCode Editor",
+  categories: ["Utility", "Editor", "Development"],
+
+  width: 640,
+  height: 470,
+  maximizable: true,
+  resizable: true,
+
+  decode: {
+    types: [
+      {
+        description: "Binary",
+        accept: [
+          "text/*",
+        ],
+      },
+    ],
+  },
+
+  about: "./about.md",
+  document: "./index.html",
+}

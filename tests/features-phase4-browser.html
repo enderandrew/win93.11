@@ -1,0 +1,64 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Windows 93.11 Feature Phase 4 — isolated browser smoke test</title>
+<link rel="stylesheet" href="../c/programs/misc/FX/fx.css">
+<style>
+body{font:14px system-ui;margin:20px;background:#e8e8e8;color:#222}
+#stage{position:relative;width:400px;height:250px;border:1px solid #555;overflow:hidden;background:#143b80}
+ui-dialog{display:block;position:relative;margin:20px;width:260px;height:140px;background:#c0c0c0;border:2px outset #ccc}
+</style>
+<h1>Feature Phase 4 — real browser smoke tests</h1>
+<p>Run from a local static HTTP server in a fresh browser profile. This does not load the complete desktop or modify virtual filesystem data.</p>
+<pre id="results"></pre>
+<div id="stage"></div>
+<script type="module">
+import {syncCRT, gpuMeltdown, incinerate, solitaireShutdown} from '../42/ui/desktop/shell/displayEffects.js'
+import {SAVERS} from '../42/ui/desktop/shell/screensavers.js'
+const stage=document.querySelector('#stage'), output=document.querySelector('#results')
+const results=[]
+const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms))
+const assert=(value,message)=>{if(!value)throw new Error(message)}
+const windowNode=()=>{const el=document.createElement('ui-dialog');el.textContent='Test window';stage.append(el);return el}
+async function test(name,fn){try{await fn();results.push({name,passed:true})}catch(error){results.push({name,passed:false,error:String(error)})}finally{output.textContent=results.map(r=>`${r.passed?'PASS':'FAIL'} — ${r.name}${r.error?' — '+r.error:''}`).join('\n')}}
+const previous=localStorage.getItem('w93.juice')
+try {
+  localStorage.setItem('w93.juice',JSON.stringify({quality:'high'}))
+  await test('CRT fixed overlay and per-window CSS filter',async()=>{
+    assert(syncCRT(true),'CRT not enabled');const overlay=document.querySelector('.ui-crt-display')
+    assert(getComputedStyle(overlay).pointerEvents==='none','CRT intercepts input')
+    assert(getComputedStyle(overlay).backgroundImage.includes('repeating-linear-gradient'),'Missing scanlines')
+    document.documentElement.classList.add('w93-visuals-enabled');const el=windowNode();el.classList.add('fx-crt')
+    assert(getComputedStyle(el,'::after').backgroundImage.includes('repeating-linear-gradient'),'Missing per-window scanlines')
+    el.remove();syncCRT(false);assert(!overlay.isConnected,'CRT overlay was retained')
+  })
+  await test('GPU corruption overlay is temporary and leaves live window intact',async()=>{
+    const el=windowNode();assert(gpuMeltdown(el),'GPU effect refused')
+    assert(document.querySelector('.ui-gpu-meltdown')?.children.length===10,'Invalid overlay')
+    await wait(1500);assert(!document.querySelector('.ui-gpu-meltdown'),'GPU overlay not removed');assert(el.isConnected,'Live window removed');el.remove()
+  })
+  await test('Incineration runs the real Web Animations API and completes',async()=>{
+    const el=windowNode();const completed=await incinerate(el);assert(completed,'Animation did not complete');assert(el.getAnimations().length===0,'Animation retained');el.remove()
+  })
+  await test('Solitaire shutdown renders a real static SVG image and releases its layer',async()=>{
+    const el=windowNode();const completion=solitaireShutdown([el],()=>undefined,{quality:'low'})
+    const layer=document.querySelector('.ui-solitaire-shutdown'),img=layer.querySelector('img');await img.decode()
+    assert(img.naturalWidth>0,'Snapshot image failed to decode');assert(await completion,'Bouncing animation did not complete');assert(!layer.isConnected,'Layer was retained');assert(el.isConnected,'Live application removed');el.remove()
+  })
+  for(const [id,name] of [['fishtank','Corporate Fish Tank'],['updates93','Installing Update 1 of 93']]){
+    await test(`${name}: real Canvas rendering and cleanup`,async()=>{
+      const stop=SAVERS[id].start(stage,{preview:true});const canvas=stage.querySelector('canvas');await wait(150)
+      const pixels=canvas.getContext('2d').getImageData(0,0,canvas.width,Math.max(1,Math.floor(canvas.height*.15))).data
+      let blue=0;for(let i=0;i<pixels.length;i+=4)if(pixels[i+2]>pixels[i]&&pixels[i+3]===255)blue++
+      assert(blue>pixels.length/8,'Canvas not painted');stop();assert(!canvas.isConnected&&canvas.width===1,'Canvas retained')
+    })
+  }
+  await test('Effects Off produces a static saver without a running animation',async()=>{
+    localStorage.setItem('w93.juice',JSON.stringify({quality:'off'}));const stop=SAVERS.updates93.start(stage,{preview:false});const canvas=stage.querySelector('canvas');const before=canvas.toDataURL();await wait(150);assert(canvas.toDataURL()===before,'Static saver changed');stop()
+  })
+}finally{
+  if(previous===null)localStorage.removeItem('w93.juice');else localStorage.setItem('w93.juice',previous)
+  document.documentElement.classList.remove('w93-visuals-enabled')
+  window.phase4BrowserResults=results
+  output.dataset.done='true'
+}
+</script>

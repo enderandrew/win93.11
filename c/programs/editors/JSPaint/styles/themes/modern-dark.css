@@ -1,0 +1,74 @@
+@import "./modern.css";
+
+:root {
+	--theme-loaded: "modern-dark.css";
+
+	--Hilight: #b400b4;
+	--HilightText: #ffffff;
+	--WindowText: #e6e9ef;
+	--ButtonText: #e6e9ef;
+
+	/* Windows 93 Dark Magenta & Dark Slate Accents */
+	--accent-color: #b400b4;
+	--accent-color-hover: #d600d6;
+	--window-frame-active-color: #1e242d;
+	--window-frame-inactive-color: #161a22;
+	--help-window-resizer-color: var(--window-frame-inactive-color);
+	--canvas-area-background-color: #1c222b;
+	--canvas-area-border-color: #0b0d11;
+	--window-background-color: #161920;
+	--window-text-color: #e6e9ef;
+	--menu-background-color: #161920;
+	--menu-text-color: #e6e9ef;
+	--menu-hover-color: #272c37;
+	--menu-active-color: #3c4354;
+	--menu-text-disabled-color: #7a8291;
+	--menu-text-active-color: #ffffff;
+	--menu-divider-color: rgba(255, 255, 255, 0.12);
+	--selected-tool-color: rgba(180, 0, 180, 0.35);
+
+	/* Styles built-in controls like buttons. */
+	color-scheme: dark;
+}
+
+.tool-icon {
+	background-image: url("../../images/modern/modern-dark-tools.png");
+	background-position: calc(-16px * (var(--icon-index) * 2 + 1)) -16px;
+}
+.tool-icon.use-svg,
+.enlarge-ui .tool-icon.use-svg {
+	background-image: url("../../images/modern/modern-dark-tools.svg");
+	background-position: calc(-16px * (var(--icon-index) * 2 + 1)) -16px;
+}
+
+.toggle-dwell-clicking .button-icon {
+	background: url(../../images/dark/eye-gaze-pause.svg);
+}
+.dwell-clicker-mode.dwell-clicker-paused .toggle-dwell-clicking .button-icon {
+	background: url(../../images/dark/eye-gaze-unpause.svg);
+}
+
+/* Dark Mode Frame & Details Adjustments */
+.help-window iframe {
+	background: var(--window-background-color);
+	color: var(--window-text-color);
+}
+
+.selection:after,
+.textbox:after {
+	outline: 1px dashed #ffffff;
+	box-shadow: 0 0 0 1px #000000;
+}
+
+details {
+	border-color: #272c37;
+}
+
+summary {
+	background-color: #272c37;
+	color: var(--window-text-color);
+}
+
+details[open] > summary {
+	border-bottom-color: #272c37;
+}

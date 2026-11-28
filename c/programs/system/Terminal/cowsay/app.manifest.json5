@@ -1,0 +1,21 @@
+// Manifest Abuse
+[
+	{
+		name: "cowsay",
+		command: "cowsay",
+		categories: ["Terminal", "Well-being"],
+		module: "cowsay.js",
+		terminal: true,
+		multiple: true,
+		catalogable: false,
+	},
+	{
+		name: "cowthink",
+		command: "cowthink",
+		categories: ["Terminal", "Well-being"],
+		module: "cowsay.js",
+		terminal: true,
+		multiple: true,
+		catalogable: false,
+	},
+]

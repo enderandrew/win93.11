@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>JezzBall 93</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="/42/core.js"></script>
+</head>
+
+<body>
+  <div id="window-frame">
+    <!-- Win95 / W93 Menu Bar -->
+    <div class="menubar">
+      <div class="menu-item" id="m-game">Game
+        <div class="menu-dropdown" id="dd-game">
+          <div class="dropdown-entry" id="opt-new">New Game <span class="shortcut">F2</span></div>
+          <div class="dropdown-entry" id="opt-pause">Pause <span class="shortcut">P</span></div>
+          <div class="dropdown-entry" id="opt-hiscores">High Scores...</div>
+          <div class="dropdown-sep"></div>
+          <div class="dropdown-entry" id="opt-exit">Exit</div>
+        </div>
+      </div>
+
+      <div class="menu-item" id="m-options">Options
+        <div class="menu-dropdown" id="dd-options">
+          <div class="dropdown-entry" id="opt-orient">Flip Orientation <span class="shortcut">R-Click</span></div>
+          <div class="dropdown-entry" id="opt-sound">Toggle Audio Sfx [✓]</div>
+          <div class="dropdown-sep"></div>
+          <div class="dropdown-entry" id="opt-clear75">Clear Target: 75% [Standard]</div>
+          <div class="dropdown-entry" id="opt-clear85">Clear Target: 85% [Hardcore]</div>
+        </div>
+      </div>
+
+      <div class="menu-item" id="m-parody">Jezzball 93
+        <div class="menu-dropdown" id="dd-parody">
+          <div class="dropdown-entry" id="opt-boss">Boss Screen <span class="shortcut">Esc</span></div>
+		  <div class="dropdown-entry" id="opt-divzero">Divide Space by 0...</div>
+          <div class="dropdown-entry" id="opt-clippy">Consult Clippy...</div>
+          <div class="dropdown-entry" id="opt-virus">Quarantine Viral Balls...</div>
+          <div class="dropdown-entry" id="opt-patch">Apply Windows 93.11 Hotfix...</div>
+          <div class="dropdown-sep"></div>
+          <div class="dropdown-entry" id="opt-redmond">Report Bug to Redmond...</div>
+		  <div class="dropdown-entry" id="opt-memleak">IE6 Memory Leak Mode [ ]</div>
+        </div>
+      </div>
+
+      <div class="menu-item" id="m-help">Help
+        <div class="menu-dropdown" id="dd-help">
+          <div class="dropdown-entry" id="opt-rules">How to Play...</div>
+          <div class="dropdown-entry" id="opt-cheats">Containment Secrets...</div>
+          <div class="dropdown-sep"></div>
+          <div class="dropdown-entry" id="opt-about">About JezzBall 93...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Status Header -->
+    <div id="status-panel">
+      <div class="status-box">
+        <span>Level:</span> <span id="hud-level">1</span>
+      </div>
+
+      <div class="status-box">
+        <span>Lives:</span> <span id="hud-lives">2</span>
+      </div>
+
+      <div class="status-box">
+        <span>Cleared:</span> <span id="hud-pct">0%</span>
+        <div class="progress-container">
+          <div id="progress-bar"></div>
+        </div>
+        <span style="font-size: 10px; opacity: 0.7;">(Target: <span id="hud-target">75</span>%)</span>
+      </div>
+
+      <div class="status-box">
+        <span>Time Left:</span> <span id="hud-time">500</span>s
+      </div>
+
+      <button id="orient-toggle-btn" class="status-box" style="cursor: pointer;" title="Right-Click or Click to Flip">
+        <span id="orient-label">↕ Vertical</span>
+      </button>
+    </div>
+
+    <!-- Main Playfield -->
+    <div id="playfield-container">
+      <div class="overlay-msg" id="msg-win">
+        <h2>LEVEL CONTAINED!</h2>
+        <p>Quarantine field reached required density.</p>
+        <button id="btn-next-level">Next Level</button>
+      </div>
+
+      <div class="overlay-msg" id="msg-lose">
+        <h2>SYSTEM BREACH!</h2>
+        <p>Atoms escaped containment perimeter.</p>
+        <button id="btn-restart">Try Again</button>
+      </div>
+
+      <div class="overlay-msg" id="boss-screen" style="width: 100%; height: 100%; top: 0; left: 0; transform: none; background: #fff; border: none; padding: 0; z-index: 10000; text-align: left; display: none;">
+        <div style="background: #000080; color: #fff; padding: 3px 6px; font-weight: bold; display: flex; justify-content: space-between;">
+          <span>Microsoft Excel - Q3_FISCAL_RECONCILIATION.XLS</span>
+          <span id="boss-close" style="cursor: pointer; padding: 0 4px;">×</span>
+        </div>
+        <table style="width: 100%; border-collapse: collapse; font-family: 'Courier New', monospace; font-size: 11px;">
+          <tr style="background: #e0e0e0; border-bottom: 1px solid #999;">
+            <th style="border-right: 1px solid #999; width: 30px;">#</th><th>A (Cost Center)</th><th>B (Budget)</th><th>C (Q3 Actual)</th><th>D (Variance)</th>
+          </tr>
+          <tr><td style="background: #e0e0e0; border-right: 1px solid #999; text-align: center;">1</td><td>Kernel Telemetry</td><td>$4,200,000</td><td>$5,120,400</td><td style="color: red;">-$920,400</td></tr>
+          <tr><td style="background: #e0e0e0; border-right: 1px solid #999; text-align: center;">2</td><td>Quantum Ball Trapping</td><td>$850,000</td><td>$849,200</td><td style="color: green;">+$800</td></tr>
+          <tr><td style="background: #e0e0e0; border-right: 1px solid #999; text-align: center;">3</td><td>Dial-Up Carrier Noise</td><td>$12,000</td><td>$18,400</td><td style="color: red;">-$6,400</td></tr>
+          <tr><td style="background: #e0e0e0; border-right: 1px solid #999; text-align: center;">4</td><td>Paperclip Research</td><td>$990,000</td><td>$990,000</td><td>$0</td></tr>
+        </table>
+        <div style="position: absolute; bottom: 8px; right: 12px;">
+          <button id="boss-resume-btn" style="padding: 2px 10px;">Resume Slacking</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <audio id="w95" src="w95.mp3" preload="auto"></audio>
+
+  <!-- Local D3 v3 Engine & Jezzball Game Logic -->
+  <script src="d3.v3.min.js"></script>
+  <script type="module" src="jezzball.js"></script>
+</body>
+</html>

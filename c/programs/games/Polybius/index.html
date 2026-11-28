@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en-us">
+  <head>
+    <meta charset="utf-8" />
+    <title>Polybius for Windows 93.11</title>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <link rel="stylesheet" href="/style.css" />
+    <script src="/42/core.js"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag('js', new Date());
+      gtag('config', 'G-C7FZLTKS4Q');
+
+      // Redirect the missing 'thug.ogg' to 'thud.ogg'. This has to be in place
+      // before the game bundle starts loading its sounds.
+      const originalFetch = window.fetch;
+      window.fetch = function (input, init) {
+        if (typeof input === 'string' && input.includes('thug.ogg')) {
+          input = input.replace('thug.ogg', 'thud.ogg');
+        }
+        return originalFetch.call(this, input, init);
+      };
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <style>
+      .menubar,body,html{display:flex;font-size:11px}#cabinet-stage,body,html{background:#383838;overflow:hidden;width:100%}*{box-sizing:border-box;user-select:none;-webkit-user-select:none}body,html{margin:0;padding:0;height:100%;color:#000;font-family:"MS Sans Serif",Tahoma,Arial,sans-serif;flex-direction:column}.menubar{background:silver;border-bottom:1px solid grey;padding:1px 2px;flex-shrink:0;z-index:5000}.menu-item{position:relative;padding:2px 6px;cursor:pointer}.dropdown-entry:hover,.menu-item.active,.menu-item:hover{background:navy;color:#fff}.menu-dropdown{display:none;position:absolute;top:100%;left:0;background:silver;color:#000;border:2px outset #fff;box-shadow:2px 2px 6px rgba(0,0,0,.4);z-index:10000;min-width:210px;padding:2px}.menu-dropdown.show{display:block}.dropdown-entry{padding:3px 14px 3px 10px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;white-space:nowrap}.dropdown-sep{height:1px;background:grey;border-bottom:1px solid #fff;margin:3px 2px}.shortcut{font-size:10px;opacity:.7;padding-left:14px}#cabinet-stage{flex:1;position:relative;height:calc(100% - 22px)}.frame{position:absolute!important;top:1vh!important;bottom:3vh!important;left:2vw!important;right:2vw!important;width:auto!important;height:auto!important;z-index:100}#display canvas{width:100%!important;height:100%!important;display:block}#monitor-controls{z-index:9999!important;pointer-events:auto!important}#monitor-controls *{pointer-events:auto!important;cursor:pointer!important}
+    </style>
+    <link rel="stylesheet" type="text/css" href="style-crt.min.css" media="screen" title="Default" />
+
+    <!-- Built files auto injected -->
+    <script type="module" crossorigin src="./assets/index-BVz2r9Ri.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/three-vendor-D_LrsWvv.js">
+  </head>
+  <body>
+
+    <!-- W93 Menu Bar -->
+    <div class="menubar">
+      <div class="menu-item" id="m-game">Game
+        <div class="menu-dropdown" id="dd-game">
+          <div class="dropdown-entry" id="opt-pause">Pause / Resume Simulation <span class="shortcut">Esc</span></div>
+          <div class="dropdown-entry" id="opt-warp">Emergency Warp (End Level) <span class="shortcut">End</span></div>
+          <div class="dropdown-sep"></div>
+          <div class="dropdown-entry" id="opt-exit">Exit Cabinet</div>
+        </div>
+      </div>
+
+      <div class="menu-item" id="m-monitor">Monitor
+        <div class="menu-dropdown" id="dd-monitor">
+          <div class="dropdown-entry" id="opt-power">Power On / Off Toggle</div>
+          <div class="dropdown-entry" id="opt-brt">Cycle CRT Brightness</div>
+          <div class="dropdown-entry" id="opt-con">Cycle CRT Contrast / Sepia</div>
+          <div class="dropdown-sep"></div>
+          <div class="dropdown-entry" id="opt-scanline">Cabinet Scanline Shader [✓]</div>
+        </div>
+      </div>
+
+      <div class="menu-item" id="m-parody">MK-Ultra
+        <div class="menu-dropdown" id="dd-parody">
+          <div class="dropdown-entry" id="opt-purge">Purge Subconscious Cache...</div>
+          <div class="dropdown-entry" id="opt-subliminal">Broadcast Subliminal Message</div>
+          <div class="dropdown-entry" id="opt-audit">Request Auditor Form 12-B</div>
+          <div class="dropdown-sep"></div>
+          <div class="dropdown-entry" id="opt-reduce-motion">Toggle Reduced Motion</div>
+        </div>
+      </div>
+
+      <div class="menu-item" id="m-help">Help
+        <div class="menu-dropdown" id="dd-help">
+          <div class="dropdown-entry" id="opt-rules">Flight Manual...</div>
+          <div class="dropdown-sep"></div>
+          <div class="dropdown-entry" id="opt-about">About Polybius...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Arcade Stage Container -->
+    <div id="cabinet-stage">
+      <noscript>
+        <strong>
+          We're sorry but Polybius doesn't work properly without JavaScript enabled. Please enable it to continue.
+        </strong>
+      </noscript>
+
+      <div class="frame" id="container">
+        <div class="piece output crt crt-boot-sequence" id="screen">
+          <div id="display" class="scanllines"></div>
+        </div>
+
+        <div class="piece scanlines noclick"></div>
+        <div class="piece glow noclick"></div>
+
+        <div id="monitor-controls">
+          <div class="led"></div>
+          <div class="switch" title="Power"></div>
+          <div class="knob" title="Brightness">
+            <span class="knob-label">BRT</span>
+          </div>
+          <div class="knob" style="transform: rotate(45deg)" title="Contrast">
+            <span class="knob-label">CON</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!--
+      Plain (non-module) script: the CRT controls and the menu bar.
+      It runs as soon as the page is parsed, the same way the original
+      game page does, so it never waits on Windows 93's modules.
+    -->
+    <script>
+      (() => {
+        const screenEl = document.getElementById('screen');
+        const ledEl = document.querySelector('.led');
+        const switchEl = document.querySelector('.switch');
+        const brtKnob = document.querySelector('.knob[title="Brightness"]');
+        const conKnob = document.querySelector('.knob[title="Contrast"]');
+        const crtSound = new Audio('./sounds/crt.ogg');
+        const knobSound = new Audio('./sounds/knob.ogg');
+
+        const play = (sound) => {
+          sound.currentTime = 0;
+          sound.play().catch((e) => console.warn('Audio play prevented:', e));
+        };
+
+        // Power switch
+        let crtPowerOn = true;
+        switchEl.addEventListener('click', () => {
+          play(crtSound);
+          crtPowerOn = !crtPowerOn;
+          if (crtPowerOn) {
+            ledEl.classList.remove('off');
+            screenEl.classList.remove('turn-off');
+            void screenEl.offsetWidth; // restart the turn-on animation
+            screenEl.classList.add('crt-turn-on');
+          } else {
+            ledEl.classList.add('off');
+            screenEl.classList.remove('crt-turn-on');
+            screenEl.classList.add('turn-off');
+          }
+        });
+
+        // Brightness and contrast knobs: each click turns to the next setting
+        function knob(el, modes, angles, start) {
+          let state = start;
+          el.addEventListener('click', () => {
+            play(knobSound);
+            state = (state + 1) % modes.length;
+            el.style.transform = `rotate(${angles[state]}deg)`;
+            screenEl.classList.remove(...modes.filter(Boolean));
+            if (modes[state]) screenEl.classList.add(modes[state]);
+          });
+        }
+        knob(brtKnob, ['', 'brt-high', 'brt-low'], [0, 45, -45], 0);
+        knob(conKnob, ['', 'con-high', 'con-low'], [0, 45, -45], 1);
+
+        // Menu bar: open and close the dropdowns
+        const menuItems = document.querySelectorAll('.menu-item');
+        const closeMenus = () => {
+          document.querySelectorAll('.menu-dropdown').forEach((d) => d.classList.remove('show'));
+          menuItems.forEach((m) => m.classList.remove('active'));
+        };
+        menuItems.forEach((item) => {
+          item.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const dd = item.querySelector('.menu-dropdown');
+            const wasShown = dd.classList.contains('show');
+            closeMenus();
+            if (!wasShown) {
+              dd.classList.add('show');
+              item.classList.add('active');
+            }
+          });
+        });
+        // Choosing an entry closes the menu. Stop the click here so it doesn't
+        // bubble up to the menu title and reopen the dropdown.
+        document.querySelectorAll('.menu-dropdown').forEach((dd) => {
+          dd.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (!e.target.closest('.dropdown-sep')) closeMenus();
+          });
+        });
+        document.addEventListener('click', closeMenus);
+
+        // Game menu
+        const pressKey = (key) =>
+          window.dispatchEvent(new KeyboardEvent('keydown', { code: key, key, bubbles: true }));
+        document.getElementById('opt-pause').onclick = () => pressKey('Escape');
+        document.getElementById('opt-warp').onclick = () => pressKey('End');
+        document.getElementById('opt-exit').onclick = () => {
+          const dialog = window.frameElement?.closest('ui-dialog');
+          if (dialog && typeof dialog.close === 'function') return dialog.close();
+          window.location.href = 'about:blank';
+        };
+
+        // Monitor menu: same as using the controls on the cabinet
+        document.getElementById('opt-power').onclick = () => switchEl.click();
+        document.getElementById('opt-brt').onclick = () => brtKnob.click();
+        document.getElementById('opt-con').onclick = () => conKnob.click();
+
+        let scanlinesActive = true;
+        document.getElementById('opt-scanline').onclick = (e) => {
+          scanlinesActive = !scanlinesActive;
+          document.querySelector('.piece.scanlines').style.display = scanlinesActive ? 'block' : 'none';
+          e.target.textContent = `Cabinet Scanline Shader [${scanlinesActive ? '✓' : ' '}]`;
+        };
+      })();
+    </script>
+
+    <!--
+      Module script: only the parts that need Windows 93 (dialogs, About).
+      Windows 93's modules use top-level await, so this finishes after the
+      page has loaded. Nothing in here may wait for DOMContentLoaded.
+    -->
+    <script type="module">
+      let uiAlert = null;
+      let app = null;
+      try {
+        ({ alert: uiAlert } = await import('/42/ui/layout/dialog.js'));
+      } catch (e) {
+        console.warn('Windows 93.11 dialogs unavailable:', e);
+      }
+      try {
+        const { App } = await import('/42/api/os/App.js');
+        app = new App();
+      } catch (e) {
+        console.warn('Windows 93.11 App unavailable:', e);
+      }
+
+      window.alertModal = async (message, options = {}) => {
+        const formatted = {
+          tag: 'div',
+          style: 'white-space: pre-wrap; line-height: 1.45; font-family: inherit;',
+          content: message,
+        };
+        const settings = {
+          label: options.label ?? 'Sinneslöschen Terminal',
+          icon: options.icon ?? 'info',
+          width: options.width ?? 420,
+        };
+        if (uiAlert) await uiAlert(formatted, settings);
+        else if (window.top?.sys42?.alert) await window.top.sys42.alert(formatted, settings);
+        else alert(message);
+      };
+
+      // Parody / MK-Ultra menu
+      document.getElementById('opt-purge').onclick = async () => {
+        try {
+          localStorage.removeItem('polybius_cfg_b');
+        } catch (e) {}
+        await window.alertModal(
+          'SUBCONSCIOUS CACHE PURGED:\n\n' +
+            'All temporal memory logs, dream metrics, and Auditor dossiers have been wiped.\n' +
+            'You are now a blank slate. Please resume compliance immediately.',
+          { label: 'MK-ULTRA System Notice', icon: 'warning' },
+        );
+      };
+
+      document.getElementById('opt-subliminal').onclick = async () => {
+        if (window.speechSynthesis) {
+          const utter = new SpeechSynthesisUtterance('OBEY. SUBMIT. COMPLY.');
+          utter.pitch = 0.4;
+          utter.rate = 1.1;
+          window.speechSynthesis.speak(utter);
+        }
+        await window.alertModal(
+          'SUBLIMINAL BROADCAST TRANSMITTED:\n\n' +
+            'Neural feedback frequency injected into local audio drivers.',
+          { label: 'Sinneslöschen Broadcast', icon: 'info' },
+        );
+      };
+
+      document.getElementById('opt-audit').onclick = async () => {
+        await window.alertModal(
+          'AUDITOR FORM 12-B:\n\n' +
+            'Subject ID: UNVERIFIED\n' +
+            'Status: UNDER OBSERVATION\n' +
+            'Rating: 6/10 Compliance\n\n' +
+            '“Subjects who read this dialog report the most vivid dreams.”',
+          { label: 'Auditor Dossier', icon: 'help' },
+        );
+      };
+
+      document.getElementById('opt-reduce-motion').onclick = async () => {
+        let reducePref = false;
+        try {
+          reducePref = localStorage.getItem('polybius_reduce_motion') === 'true';
+          localStorage.setItem('polybius_reduce_motion', String(!reducePref));
+        } catch (e) {}
+        await window.alertModal(`Reduced motion preference updated to: [${!reducePref}]`, {
+          label: 'Accessibility',
+          icon: 'info',
+        });
+      };
+
+      // Help menu
+      document.getElementById('opt-rules').onclick = async () => {
+        await window.alertModal(
+          'POLYBIUS FLIGHT MANUAL:\n\n' +
+            '• Use A/D or Arrow keys to steer your ship across lanes.\n' +
+            '• Press Space to fire forward lasers.\n' +
+            '• Press W to jump, and Q/E to phase dash.\n' +
+            '• Press F to trigger the emergency Superzapper.\n\n' +
+            'Remember: This is a satirical parody. No brainwaves are harvested.',
+          { label: 'Flight Manual', icon: 'help' },
+        );
+      };
+
+      document.getElementById('opt-about').onclick = async () => {
+        if (app && typeof app.about === 'function') return app.about();
+        if (window.top?.sys42?.about) return window.top.sys42.about();
+        try {
+          const res = await fetch('about.md');
+          if (res.ok) {
+            await window.alertModal(await res.text(), { label: 'About Polybius', icon: 'info' });
+            return;
+          }
+        } catch (e) {}
+        await window.alertModal(
+          'Polybius for Windows 93.11\n\nA satirical arcade parody built with Three.js.',
+          { label: 'About Polybius', icon: 'info' },
+        );
+      };
+    </script>
+  </body>
+</html>

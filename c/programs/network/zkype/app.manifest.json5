@@ -1,0 +1,13 @@
+{
+  name: "zkype",
+  command: "zkype",
+  categories: ["Chat", "Messaging", "Internet", "Network"],
+
+  width: 800,
+  height: 600,
+  inset: false,
+  maximizable: true,
+  resizable: true,
+
+  document: "./index.html",
+}

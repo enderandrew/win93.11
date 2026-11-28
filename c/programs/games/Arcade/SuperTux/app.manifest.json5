@@ -1,0 +1,19 @@
+{
+  name: "SuperTux",
+  command: "supertux",
+  description: "Classic open-source 2D jump-and-run platformer starring Tux the Linux Penguin.",
+  categories: ["Games", "Arcade"],
+  about: "./about.md",
+
+  dialog: {
+    width: 960,
+    height: 720,
+    resizable: true,
+    maximizable: true,
+    minimizable: true,
+    pivot: "center",
+    inset: false,
+  },
+
+  module: "./SuperTux.js",
+}

@@ -1,0 +1,9 @@
+{
+	name: "dir",
+	command: "dir",
+	categories: ["Terminal", "Filesystem"],
+	module: "dir.js",
+	terminal: true,
+	multiple: true,
+	catalogable: false,
+}

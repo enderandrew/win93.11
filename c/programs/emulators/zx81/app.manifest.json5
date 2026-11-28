@@ -1,0 +1,43 @@
+{
+  name: "zx81",
+  command: "zx81",
+  description: "https://github.com/EmulatorJS/81-libretro",
+  categories: ["Emulator"],
+
+  // RetroArch core (/c/libs/retroarch/cores/81-wasm.data); BIOS files go in
+  // /c/libs/retroarch/bios/81/
+  options: {
+    core: "81",
+    keyboardEnabled: true,
+    // the core reads the keyboard on port 2, as its "Sinclair Keyboard"
+    // device (RETRO_DEVICE_SUBCLASS(RETRO_DEVICE_KEYBOARD, 0) = 259)
+    remap: { library: "EightyOne", input_libretro_device_p2: 259 },
+  },
+
+  width: 320,
+  height: 240,
+  inset: true,
+  maximized: "{{pointer.isTouch}}",
+  resizable: false,
+
+  decode: {
+    types: [
+      {
+        description: "ZX81 program",
+        accept: { "application/x-zx81-program": [".p", ".t81"] },
+        icons: [{ src: "./icons/32x32/subtype/x-zx81-program.png", sizes: "32x32" }],
+      },
+      {
+        description: "ZX tape image",
+        accept: { "application/x-tzx": [".tzx"] },
+        icons: [{ src: "./icons/32x32/subtype/x-zx81-program.png", sizes: "32x32" }],
+      },
+      {
+        description: "Compressed ZX81 program",
+        accept: { "application/zip": [], "application/x-7z-compressed": [] },
+      },
+    ],
+  },
+
+  document: "./index.html",
+}

@@ -1,0 +1,18 @@
+{
+  name: "Achievements",
+  command: "achievements",
+  description: "Every trophy Windows 93.11 and its apps hand out. Some of them are even worth having.",
+  categories: ["System", "Game"],
+
+  dialog: {
+    width: 520,
+    height: 440,
+    resizable: true,
+    maximizable: true,
+    minimizable: true,
+    pivot: "center",
+  },
+
+  about: "./about.md",
+  module: "./Achievements.js",
+}

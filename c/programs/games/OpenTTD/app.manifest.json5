@@ -1,0 +1,19 @@
+{
+  name: "OpenTTD",
+  command: "openttd",
+  description: "Open-source Transport Tycoon Deluxe business and transit simulation game.",
+  categories: ["Games", "Strategy"],
+  about: "./about.md",
+
+  dialog: {
+    width: 1280,
+    height: 800,
+    resizable: true,
+    maximizable: true,
+    minimizable: true,
+    pivot: "center",
+    inset: false,
+  },
+
+  module: "./OpenTTD.js",
+}

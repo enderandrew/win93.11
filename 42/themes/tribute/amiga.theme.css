@@ -1,0 +1,193 @@
+/**
+ * Name: AmigaOS
+ * Style: Commodore Amiga Workbench 3.1 & 1.3 Hybrid
+ */
+
+@import url("./assets/pixel-font-fix.css");
+
+.theme--amiga,
+:root:not(.themed) {
+  --theme: "amiga";
+
+  --theme-light: true;
+  --theme-dark: false;
+
+  /* Topaz-style Monospace Pixel Font Look */
+  --font-sans: "Topaz", "Courier New", monospace;
+  --font-sans-fs: 11px;
+  --font-sans-lh: 1.25;
+
+  --font-mono: "Topaz", "Courier New", monospace;
+  --font-mono-fs: 11px;
+
+  /* --- Amiga Workbench Palette --- */
+  --ami-blue: #0055aa;
+  --ami-blue-dark: #002b55;
+  --ami-white: #ffffff;
+  --ami-black: #000000;
+  --ami-gray: #a8a8a8;
+  --ami-light-gray: #cecece;
+  --ami-amber: #ff8800;
+
+  --main-bg: var(--ami-gray);
+  --main-fg: var(--ami-black);
+  --main-bdr: 0;
+
+  --highlight-bg: var(--ami-blue);
+  --highlight-fg: var(--ami-white);
+
+  --dialog-pa: 0;
+  --dialog-gap: 0;
+  --dialog-bdw: 2px;
+  --button-bdw: 2px;
+
+  /* Hard-Edged Amiga 3D Emboss */
+  --dialog-bsh: 2px 2px 0 var(--ami-black);
+  --menu-bsh: 2px 2px 0 var(--ami-black);
+  --balloon-bsh: 2px 2px 0 var(--ami-black);
+
+  /* --- Desktop: Workbench 3.1 Slate to Deep Amiga Blue Gradient --- */
+  --desktop-bg:
+    linear-gradient(
+      to bottom left,
+      #0055aa 0%,
+      #003f7f 40%,
+      #00274e 75%,
+      #001429 100%
+    );
+  --desktop-fg: var(--ami-white);
+  --desktop__icon-bg: transparent;
+
+  .ui-icon__label {
+    border-radius: 0;
+    padding: 0 4px;
+    color: var(--ami-white);
+    background: var(--ami-black);
+    box-shadow: 1px 1px 0 var(--ami-black);
+  }
+
+  /* --- Window Chrome (Amiga Title Strip & Bevel Frame) --- */
+  ui-dialog {
+    background: var(--ami-gray);
+    border: 2px solid;
+    border-color: var(--ami-white) var(--ami-black) var(--ami-black) var(--ami-white);
+    box-shadow: 2px 2px 0 var(--ami-black);
+  }
+
+  .ui-dialog__header {
+    background: var(--ami-gray);
+    border-bottom: 2px solid var(--ami-black);
+    padding: 2px 4px;
+    height: 16px;
+    display: flex;
+    align-items: center;
+
+    ui-dialog[active] & {
+      background: var(--ami-blue);
+      color: var(--ami-white);
+      border-bottom: 2px solid var(--ami-black);
+    }
+  }
+
+  .ui-dialog__title {
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: bold;
+    color: var(--ami-black);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+
+    ui-dialog[active] & {
+      color: var(--ami-white);
+    }
+  }
+
+  /* Left Close Gadget & Right Depth/Zoom Gadgets */
+  .ui-dialog__button {
+    width: 13px;
+    height: 11px;
+    border-radius: 0;
+    margin: 0 2px;
+    background: var(--ami-gray);
+    border: 1px solid;
+    border-color: var(--ami-white) var(--ami-black) var(--ami-black) var(--ami-white);
+
+    &:is(:active, .active) {
+      border-color: var(--ami-black) var(--ami-white) var(--ami-white) var(--ami-black);
+      background: var(--ami-light-gray);
+    }
+  }
+
+  .ui-dialog__button--close {
+    order: -1;
+    margin-right: 6px;
+    position: relative;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 2px;
+      border: 1px solid var(--ami-black);
+    }
+  }
+
+  /* --- Workbench Embossed Buttons --- */
+  button,
+  .button,
+  input:is([type="button"], [type="reset"], [type="submit"]) {
+    font-family: var(--font-sans);
+    font-weight: bold;
+    text-transform: uppercase;
+    background: var(--ami-gray);
+    border-radius: 0;
+    border: 2px solid;
+    border-color: var(--ami-white) var(--ami-black) var(--ami-black) var(--ami-white);
+    color: var(--ami-black);
+    padding: 2px 8px;
+
+    &:hover:not(:disabled) {
+      background: var(--ami-light-gray);
+    }
+
+    &:is(:active, .active):not(:disabled) {
+      border-color: var(--ami-black) var(--ami-white) var(--ami-white) var(--ami-black);
+      background: var(--ami-gray);
+      transform: translate(1px, 1px);
+    }
+  }
+
+  /* --- Text Fields --- */
+  input:not([type="button"], [type="checkbox"], [type="radio"], [type="range"], [type="reset"], [type="submit"]),
+  textarea,
+  select {
+    background: var(--ami-white);
+    color: var(--ami-black);
+    border-radius: 0;
+    border: 2px solid;
+    border-color: var(--ami-black) var(--ami-white) var(--ami-white) var(--ami-black);
+    padding: 2px 4px;
+    font-family: var(--font-mono);
+  }
+
+  /* --- Amiga Top Screen Bar (Taskbar / Workbench Header) --- */
+  #taskbar {
+    background: var(--ami-gray);
+    border-bottom: 2px solid var(--ami-black);
+    box-shadow: 0 1px 0 var(--ami-white);
+    font-family: var(--font-sans);
+    color: var(--ami-black);
+  }
+
+  ui-dock > button {
+    border-radius: 0;
+    border: 1px solid;
+    border-color: var(--ami-white) var(--ami-black) var(--ami-black) var(--ami-white);
+    background: var(--ami-gray);
+
+    &[aria-pressed="true"] {
+      border-color: var(--ami-black) var(--ami-white) var(--ami-white) var(--ami-black);
+      background: var(--ami-blue);
+      color: var(--ami-white);
+    }
+  }
+}

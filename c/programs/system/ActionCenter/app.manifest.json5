@@ -1,0 +1,20 @@
+{
+  "name": "Action Center",
+  "command": "actioncenter",
+  "description": "Manage local notification history, unread entries and Do Not Disturb.",
+  "categories": [
+    "System",
+    "Utility"
+  ],
+  "solo": true,
+  "dialog": {
+    "width": 650,
+    "height": 440,
+    "resizable": true,
+    "maximizable": true,
+    "minimizable": true,
+    "pivot": "center"
+  },
+  "module": "./ActionCenter.js",
+  "about": "./about.md"
+}

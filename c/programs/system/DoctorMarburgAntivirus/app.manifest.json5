@@ -1,0 +1,15 @@
+{
+  name: "Dr. Marburg Antivirus",
+  command: "doctor",
+  categories: ["Amusement", "Utility", "Security"],
+  description: "The antivirus trusted by viruses everywhere. Finds threats in your .gif files and certifies actual viruses as safe.",
+
+  solo: true,
+  width: 680,
+  height: 500,
+  resizable: true,
+  maximizable: true,
+
+  about: "./about.md",
+  module: "./Doctor.js",
+}

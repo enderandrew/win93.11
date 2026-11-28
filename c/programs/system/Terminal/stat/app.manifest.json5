@@ -1,0 +1,9 @@
+{
+	name: "stat",
+	command: "stat",
+	categories: ["Terminal", "Filesystem"],
+	module: "stat.js",
+	terminal: true,
+	multiple: true,
+	catalogable: false,
+}

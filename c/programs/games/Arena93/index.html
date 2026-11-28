@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta charset="utf-8">
+		<title>ARENA 93</title>
+		<style>
+			body { margin: 0; overflow: hidden; background: #000; }
+			canvas { width: 100vw; height: 100vh; display: block; position: absolute; top: 0; left: 0; }
+			#canvasMap { width: 100px; height: 100px; position: absolute; top: 0px; left: 0px; background: #fff; z-index: 10; display: none; }
+		</style>
+	</head>
+	<body>
+		<script type="module">
+			import * as THREE from './js/three.module.min.js';
+			window.THREE = THREE;
+		
+			// 2. Dynamically load scripts that rely on global THREE
+			const loadScript = (src) => new Promise((resolve, reject) => {
+				const s = document.createElement('script');
+				s.src = src;
+				s.onload = resolve;
+				s.onerror = reject;
+				document.body.appendChild(s);
+			});
+		
+			await loadScript('js/utils.js');
+			await loadScript('js/Detector.js');
+			await loadScript('js/game.js'); // Or keep your main game script inline below
+		</script>
+	</body>
+</html>

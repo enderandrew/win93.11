@@ -1,0 +1,9 @@
+{
+	name: "ln",
+	command: "ln",
+	categories: ["Terminal", "Filesystem"],
+	module: "ln.js",
+	terminal: true,
+	multiple: true,
+	catalogable: false,
+}

@@ -1,0 +1,59 @@
+{
+  name: "Saturn",
+  command: "saturn",
+  description: "https://github.com/EmulatorJS/yabause",
+  categories: ["Emulator"],
+  suspendIntensiveTasks: true,
+
+  // RetroArch core (/c/libs/retroarch/cores/yabause-wasm.data); BIOS files go in
+  // /c/libs/retroarch/bios/yabause/
+  options: {
+    core: "yabause",
+    // rewind can't keep up with these consoles' save states
+    rewindEnabled: false,
+    aspectRatio: 1.333,
+  },
+
+  width: 320,
+  height: 224,
+  inset: true,
+  maximized: "{{pointer.isTouch}}",
+  resizable: false,
+
+  decode: {
+    types: [
+      {
+        description: "MAME compressed hard disk image",
+        accept: { "application/x-mame-chd": [".chd"] },
+      },
+      {
+        description: "CD image",
+        accept: { "application/vnd.efi.iso": [".iso"] },
+      },
+      {
+        description: "CD image cuesheet",
+        accept: { "application/x-cue": [".cue"] },
+      },
+      {
+        description: "CloneCD image",
+        accept: { "application/x-clonecd": [".ccd"] },
+        icons: [{ src: "./icons/32x32/subtype/x-saturn-disc.png", sizes: "32x32" }],
+      },
+      {
+        description: "Alcohol 120% image",
+        accept: { "application/x-mds": [".mds"] },
+        icons: [{ src: "./icons/32x32/subtype/x-saturn-disc.png", sizes: "32x32" }],
+      },
+      {
+        description: "Multi-disc playlist",
+        accept: { "audio/x-mpegurl": [".m3u"] },
+      },
+      {
+        description: "Compressed Saturn disc",
+        accept: { "application/zip": [], "application/x-7z-compressed": [] },
+      },
+    ],
+  },
+
+  document: "./index.html",
+}

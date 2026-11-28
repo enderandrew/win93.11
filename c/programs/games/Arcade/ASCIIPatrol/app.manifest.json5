@@ -1,0 +1,19 @@
+{
+  name: "ASCII Patrol",
+  command: "asciipatrol",
+  description: "Retro ASCII Moon Patrol arcade game with terminal display filters.",
+  categories: ["Games", "Arcade"],
+  about: "./about.md",
+
+  dialog: {
+    width: 900,
+    height: 640,
+    resizable: true,
+    maximizable: true,
+    minimizable: true,
+    pivot: "center",
+    inset: false,
+  },
+
+  module: "./ASCIIPatrol.js",
+}

@@ -1,0 +1,15 @@
+{
+  // name: "Space Cadet Pinball",
+  name: "Pinball",
+  command: "pinball",
+  description: "Full Tilt Pinball with Three Tables (Space Cadet, Dragon's Keep and Skullduggery)",
+  categories: ["Game", "Arcade", "Pinball"],
+
+  width: 1270,
+  height: 1020,
+  maximizable: true,
+  resizable: true,
+
+  about: "./about.md",
+  document: "./index.html",
+}

@@ -1,0 +1,267 @@
+/**
+ * Name: LCARS 2366 Tactical
+ * Parody OS Theme: Windows 93.11
+ * Style: Library Computer Access and Retrieval System (Starfleet Edition)
+ */
+
+.theme--lcars,
+:root:not(.themed) {
+  --theme: "lcars";
+  --theme-light: false;
+  --theme-dark: true;
+
+  --lc-black: #030408;
+  --lc-panel: #090d16;
+  --lc-amber: #ff9900;
+  --lc-gold: #ffcc66;
+  --lc-peach: #ff9966;
+  --lc-salmon: #cc6666;
+  --lc-violet: #9999ff;
+  --lc-sky: #6699ff;
+  --lc-alert: #ff3333;
+
+  --main-fg: var(--lc-gold);
+  --main-bg: var(--lc-black);
+  --main-accent-bg: var(--lc-amber);
+
+  --caret-color: var(--lc-amber);
+  --highlight-bg: var(--lc-amber);
+  --highlight-fg: var(--lc-black);
+
+  --panel-bg: var(--lc-panel);
+  --group-button-gap: 4px;
+  --dialog-gap: 6px;
+
+  --inset-bds: solid;
+  --inset-shallow-bdw: 1px;
+  --inset-bdw: 1px;
+  --outset-bds: solid;
+  --outset-shallow-bdw: 1px;
+  --outset-bdw: 2px;
+
+  --font-sans: "Segoe UI", "Trebuchet MS", Arial, sans-serif;
+  --font-sans-fs: 12px;
+  --heading-ff: "Arial Narrow", "Segoe UI", sans-serif;
+  --heading-lh: 1.1;
+  --button-ff: var(--heading-ff);
+  --button-fs: 12px;
+  --icon-fs: 10px;
+  --desktop__icon-bg: rgba(9, 13, 22, 0.85);
+
+  --disabled-opacity: 0.38;
+  --control-transition: all 0.14s ease-out;
+  --control-focus-ol: none;
+
+  --progress__value-bg: repeating-linear-gradient(
+    90deg,
+    var(--lc-amber) 0px,
+    var(--lc-amber) 14px,
+    transparent 14px,
+    transparent 18px
+  );
+  --range__track-inactive-bg: rgba(255, 153, 0, 0.2);
+  --range__thumb-bg: var(--lc-gold);
+  --range__thumb-bdc: var(--lc-amber);
+  --range__thumb-w: 18px;
+  --range__thumb-h: 12px;
+  --range__thumb-bdr: 999px;
+
+  .ui-dialog-alert--error,
+  .ui-dialog--combat,
+  .ui-dialog[data-alert="true"] {
+    --main-fg: #ffaaaa;
+    --bdc: var(--lc-alert);
+    --fg: #ffaaaa;
+    --button-fg: var(--lc-black);
+    --button-bg: var(--lc-alert);
+    --button-bdc: var(--lc-alert);
+    --inset-shallow-bdc: var(--lc-alert);
+    filter: drop-shadow(0 0 12px rgba(255, 51, 51, 0.45));
+  }
+
+  select,
+  textarea,
+  meter,
+  progress,
+  ui-pathpicker,
+  ui-reply,
+  ui-code,
+  ui-combobox,
+  input:not(
+    [type="button"],
+    [type="checkbox"],
+    [type="radio"],
+    [type="range"],
+    [type="reset"],
+    [type="submit"]),
+  .field {
+    background: var(--lc-black);
+    border: 2px solid var(--lc-violet);
+    border-radius: 12px;
+    color: var(--lc-gold);
+    padding: 3px 10px;
+  }
+
+  .button,
+  input:is([type="button"], [type="reset"], [type="submit"]),
+  button {
+    border: none;
+    border-radius: 999px;
+    background: var(--lc-amber);
+    color: var(--lc-black);
+    font-family: var(--button-ff);
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    padding: 4px 14px;
+    transition: var(--control-transition);
+
+    &:hover {
+      background: var(--lc-gold);
+      filter: brightness(1.08);
+    }
+
+    &:active {
+      background: var(--lc-peach);
+      transform: scale(0.98);
+    }
+  }
+
+  .ui-dialog__button {
+    border-radius: 999px;
+    background: var(--lc-salmon);
+    color: var(--lc-black);
+    padding: 0 8px;
+    min-width: 22px;
+    height: 16px;
+
+    &:hover {
+      background: var(--lc-gold) !important;
+      color: var(--lc-black) !important;
+    }
+  }
+
+  input[type="checkbox"],
+  input[type="radio"] {
+    accent-color: var(--lc-amber);
+    border-radius: 4px;
+  }
+
+  input[type="radio"] {
+    border-radius: 999px;
+  }
+
+  fieldset:not([role="none"]) {
+    border: 2px solid var(--lc-peach);
+    border-top-left-radius: 18px;
+    border-bottom-left-radius: 18px;
+    border-right: none;
+    background: rgba(255, 153, 102, 0.04);
+    padding: 8px 10px 8px 16px;
+
+    legend {
+      background: var(--lc-peach);
+      color: var(--lc-black);
+      font-family: var(--heading-ff);
+      font-weight: 700;
+      text-transform: uppercase;
+      border-radius: 999px;
+      padding: 1px 10px;
+      letter-spacing: 0.8px;
+    }
+  }
+
+  --dialog-backdrop-bg: rgba(3, 4, 8, 0.72);
+
+  ui-dialog {
+    background: var(--lc-panel);
+    border: 2px solid var(--lc-amber);
+    border-top-left-radius: 22px;
+    border-bottom-left-radius: 14px;
+    border-top-right-radius: 6px;
+    border-bottom-right-radius: 6px;
+    box-shadow: 0 0 0 2px var(--lc-black), 0 8px 24px rgba(0, 0, 0, 0.75);
+
+    .ui-dialog__header {
+      background: linear-gradient(
+        90deg,
+        var(--lc-salmon) 0 18px,
+        transparent 18px 24px,
+        var(--lc-amber) 24px 72%,
+        var(--lc-violet) 72% 100%
+      );
+      color: var(--lc-black);
+      padding: 3px 8px 3px 24px;
+      align-items: center;
+    }
+
+    .ui-dialog__title {
+      font-family: var(--heading-ff);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--lc-black);
+      background: var(--lc-amber);
+      padding: 0 6px;
+      border-radius: 999px;
+    }
+  }
+
+  --tabs-gap: 4px;
+
+  .ui-tabs__tab {
+    background: var(--lc-sky);
+    color: var(--lc-black);
+    border: none;
+    border-radius: 999px 999px 4px 4px;
+    font-family: var(--heading-ff);
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 4px 12px;
+
+    &[aria-selected="true"] {
+      background: var(--lc-gold);
+      color: var(--lc-black);
+    }
+  }
+
+  #taskbar,
+  #notificationArea,
+  ui-command-palette {
+    background: var(--lc-black);
+    border-top: 3px solid var(--lc-amber);
+    color: var(--lc-gold);
+  }
+
+  #clock {
+    font-family: var(--heading-ff);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--lc-black);
+    background: var(--lc-gold);
+    border-radius: 999px;
+    padding: 1px 10px;
+    margin-left: 6px !important;
+
+    &::before {
+      content: "SD ";
+      opacity: 0.75;
+    }
+  }
+
+  .rubberband {
+    stroke: var(--lc-amber);
+    fill: rgba(255, 153, 0, 0.14);
+    stroke-width: 1.5px;
+  }
+
+  --desktop-bg:
+    radial-gradient(circle at 80% 20%, rgba(102, 153, 255, 0.12), transparent 45%),
+    radial-gradient(circle at 20% 80%, rgba(255, 153, 0, 0.1), transparent 50%),
+    linear-gradient(180deg, #050811 0%, #030408 100%);
+
+  --balloon-bg: var(--lc-panel);
+  --balloon-fg: var(--lc-gold);
+  --balloon-bdc: var(--lc-violet);
+}

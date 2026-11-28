@@ -1,0 +1,19 @@
+{
+  name: "Masonic Titles",
+  command: "masonictitles",
+  description: "Masonic Title & Honorific Generator with Grand Lodge Parody Protocols.",
+  categories: ["Tools", "Fun", "Text"],
+  about: "./about.md",
+
+  dialog: {
+    width: 960,
+    height: 720,
+    resizable: true,
+    maximizable: true,
+    minimizable: true,
+    pivot: "center",
+    inset: false,
+  },
+
+  module: "./MasonicTitles.js",
+}

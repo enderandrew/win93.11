@@ -1,0 +1,10 @@
+{
+  name: "Progress Quest",
+  description: "©2001-2016 grumdrig and then forked by T. J. Brumfield in 2026",
+  command: "progressquest",
+
+  width: 1280,
+  height: 930,
+
+  document: "./index.html",
+}

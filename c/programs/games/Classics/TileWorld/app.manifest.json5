@@ -1,0 +1,27 @@
+{
+  name: "Tile World",
+  command: "tworld",
+  description: "Chip's Challenge, the Lynx and Microsoft rules. Collect the chips. Fear the bugs.",
+  categories: ["Game", "Puzzle"],
+
+  dialog: {
+    width: 1100,
+    height: 800,
+    resizable: true,
+    maximizable: true,
+    minimizable: true,
+    pivot: "center",
+  },
+
+  decode: {
+    types: [
+      {
+        description: "Chip's Challenge level set",
+        accept: { "application/x-chips-challenge": [".ccl", ".dat"] },
+      },
+    ],
+  },
+
+  about: "./about.md",
+  module: "./TileWorld.js",
+}

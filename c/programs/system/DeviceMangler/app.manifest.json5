@@ -1,0 +1,20 @@
+{
+  "name": "Device Mangler",
+  "command": "devmangler",
+  "description": "Inspect actual browser capabilities through suspicious hardware names.",
+  "categories": [
+    "System",
+    "Utility"
+  ],
+  "solo": true,
+  "dialog": {
+    "width": 520,
+    "height": 410,
+    "resizable": true,
+    "maximizable": true,
+    "minimizable": true,
+    "pivot": "center"
+  },
+  "module": "./DeviceMangler.js",
+  "about": "./about.md"
+}

@@ -1,0 +1,19 @@
+{
+  name: "Sonic the Hedgehog",
+  command: "sonic1",
+  description: "Classic 1991 high-speed platformer running in WebAssembly.",
+  categories: ["Games", "Arcade"],
+  about: "./about.md",
+
+  dialog: {
+    width: 960,
+    height: 720,
+    resizable: true,
+    maximizable: true,
+    minimizable: true,
+    pivot: "center",
+    inset: false,
+  },
+
+  module: "./Sonic1.js",
+}

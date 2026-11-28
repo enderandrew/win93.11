@@ -1,0 +1,9 @@
+{
+	name: "sudo",
+	command: "sudo",
+	categories: ["Terminal", "Amusement"],
+	module: "sudo.js",
+	terminal: true,
+	multiple: true,
+	catalogable: false,
+}

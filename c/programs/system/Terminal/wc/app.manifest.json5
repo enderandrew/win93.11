@@ -1,0 +1,9 @@
+{
+	name: "wc",
+	command: "wc",
+	categories: ["Terminal", "Filesystem"],
+	module: "wc.js",
+	terminal: true,
+	multiple: true,
+	catalogable: false,
+}

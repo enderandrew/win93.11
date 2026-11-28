@@ -1,0 +1,45 @@
+{
+  name: "ImageViewer",
+  command: "image",
+  categories: ["Graphics", "Viewer"],
+
+  inset: true,
+  dialog: {
+    skipSave: ["width", "height"],
+    style: { minHeight: 100 },
+  },
+
+  decode: {
+    startIn: "pictures",
+    types: [
+      { description: "Image", accept: "image/*" }, //
+      // Formats browsers can't show by themselves: ImageViewer decodes them
+      // (42/formats/image/decodeImage.js, plus libraries in /c/libs)
+      {
+        description: "More image formats",
+        accept: {
+          "image/tiff": [".tif", ".tiff"],
+          "image/x-tga": [".tga", ".icb", ".vda", ".vst"],
+          "image/x-pcx": [".pcx"],
+          "image/vnd.adobe.photoshop": [".psd", ".psb"],
+          "image/qoi": [".qoi"],
+          "image/x-portable-bitmap": [".pbm"],
+          "image/x-portable-graymap": [".pgm"],
+          "image/x-portable-pixmap": [".ppm"],
+          "image/x-portable-anymap": [".pnm"],
+          "image/x-portable-arbitrarymap": [".pam"],
+          "image/x-xbitmap": [".xbm"],
+          "image/x-xpixmap": [".xpm"],
+          "image/x-ilbm": [".iff", ".ilbm", ".lbm", ".ham"],
+          "image/x-icns": [".icns"],
+          "image/heic": [".heic", ".hif"],
+          "image/heif": [".heif", ".avci"],
+          "image/jxl": [".jxl"],
+          "image/jpeg": [".jfif", ".pjpeg", ".pjp"],
+        },
+      },
+    ],
+  },
+
+  module: "./ImageViewer.js",
+}

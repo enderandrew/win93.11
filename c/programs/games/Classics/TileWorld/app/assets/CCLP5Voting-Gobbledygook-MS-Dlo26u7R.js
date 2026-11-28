@@ -1,0 +1,3 @@
+const o=`file=CCLP5Voting-Gobbledygook.dat
+ruleset=ms
+`;export{o as default};

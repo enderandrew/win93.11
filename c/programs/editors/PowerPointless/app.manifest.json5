@@ -1,0 +1,40 @@
+{
+  name: "PowerPointless 93",
+  command: "powerpointless",
+  categories: ["Office", "Presentation"],
+  description: "The presentation program for meetings that could have been an email. Opens PowerPoint and OpenDocument presentations, and lets you make them worse. Saves .pptx.",
+
+  width: 800,
+  height: 560,
+  resizable: true,
+  maximizable: true,
+
+  about: "./about.md",
+  module: "./PowerPointless.js",
+
+  decode: {
+    types: [
+      {
+        description: "PowerPoint Presentation",
+        accept: { "application/vnd.openxmlformats-officedocument.presentationml.presentation": [".pptx", ".ppsx", ".pptm"] },
+      },
+      {
+        description: "PowerPoint 97-2003 Presentation",
+        accept: { "application/vnd.ms-powerpoint": [".ppt", ".pps"] },
+      },
+      {
+        description: "OpenDocument Presentation",
+        accept: { "application/vnd.oasis.opendocument.presentation": [".odp"] },
+      },
+    ],
+  },
+
+  encode: {
+    types: [
+      {
+        description: "PowerPoint Presentation",
+        accept: { "application/vnd.openxmlformats-officedocument.presentationml.presentation": [".pptx"] },
+      },
+    ],
+  },
+}

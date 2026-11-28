@@ -1,0 +1,766 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Fibonacci Clicker</title>
+
+  <!--
+      Fibonacci Incremental game.
+      The aim of the game is to crash your browser, I guess.
+      Author: https://jankenpopp.com
+      Enhanced for Windows 93.11 / Sys42
+  -->
+
+  <link rel="stylesheet" href="/style.css" />
+  <script src="/42/core.js"></script>
+
+  <style>
+    * {
+      user-select: none;
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 6px;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-family: inherit;
+    }
+
+    /* Top Control & Stats Header */
+    #headerContainer {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    #inputs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    #click {
+      cursor: pointer;
+      font-weight: bold;
+      padding: 3px 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .n-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 13px;
+    }
+
+    #fibInput {
+      width: 75px;
+      text-align: center;
+      pointer-events: none;
+      font-weight: bold;
+    }
+
+    #statsBanner {
+      display: flex;
+      gap: 8px;
+      font-size: 11px;
+      opacity: 0.88;
+      padding: 2px 4px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .stat-badge {
+      background: rgba(0, 0, 0, 0.08);
+      padding: 1px 6px;
+      border-radius: 2px;
+      border: 1px solid rgba(0, 0, 0, 0.15);
+    }
+
+    /* Upgrades Shop Strip */
+    #shopHeader {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: bold;
+      margin-top: 2px;
+    }
+
+    #shop {
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      padding-bottom: 3px;
+      scrollbar-width: thin;
+    }
+
+    .upgrade-btn {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-start;
+      min-width: 115px;
+      padding: 3px 6px;
+      font-size: 10px;
+      cursor: pointer;
+      line-height: 13px;
+      text-align: left;
+      position: relative;
+    }
+
+    .upgrade-btn .u-top {
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      width: 100%;
+      justify-content: space-between;
+    }
+
+    .upgrade-btn .u-count {
+      background: #000080;
+      color: #fff;
+      padding: 0 4px;
+      border-radius: 2px;
+      font-size: 9px;
+    }
+
+    .upgrade-btn .u-cost {
+      opacity: 0.75;
+      font-size: 9px;
+    }
+
+    .upgrade-btn .u-rate {
+      color: #008000;
+      font-size: 9px;
+      font-weight: bold;
+    }
+
+    /* Giant Number Terminal */
+    #result {
+      flex: 1;
+      width: 100%;
+      min-height: 0;
+      overflow-y: auto;
+      word-break: break-all;
+      white-space: normal;
+      padding: 6px;
+      line-height: 13px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    /* Clippy Floating Character & Speech Bubble */
+    #clippyContainer {
+      position: fixed;
+      bottom: 8px;
+      right: 12px;
+      z-index: 9999;
+      display: flex;
+      align-items: flex-end;
+      cursor: pointer;
+    }
+
+    #clippySvg {
+      width: 48px;
+      height: 58px;
+      display: grid;
+      place-items: center;
+      filter: drop-shadow(2px 3px 0 rgba(0, 0, 0, 0.35));
+      transition: transform 0.1s ease;
+      user-select: none;
+    }
+
+    #clippySvg .clippy-glyph {
+      display: block;
+      font-size: 38px;
+      line-height: 1;
+      transform: rotate(-12deg);
+    }
+
+    #clippySvg:hover {
+      transform: scale(1.08);
+    }
+
+    .clippy-wiggle {
+      animation: clippyWiggle 0.4s ease-in-out;
+    }
+
+    @keyframes clippyWiggle {
+      0% { transform: rotate(0deg); }
+      25% { transform: rotate(-8deg); }
+      50% { transform: rotate(8deg); }
+      75% { transform: rotate(-4deg); }
+      100% { transform: rotate(0deg); }
+    }
+
+    #clippyBubble {
+      position: absolute;
+      bottom: 64px;
+      right: 0;
+      width: 250px;
+      background: #ffffcc;
+      color: #000;
+      border: 1px solid #000;
+      box-shadow: 3px 3px 6px rgba(0, 0, 0, 0.35);
+      padding: 7px 9px;
+      border-radius: 4px;
+      font-family: Arial, Tahoma, sans-serif;
+      font-size: 11px;
+      line-height: 14px;
+      display: none;
+      cursor: default;
+    }
+
+    #clippyBubble::after {
+      content: "";
+      position: absolute;
+      bottom: -7px;
+      right: 18px;
+      border-width: 7px 7px 0;
+      border-style: solid;
+      border-color: #ffffcc transparent;
+      display: block;
+      width: 0;
+    }
+
+    #clippyTitle {
+      font-weight: bold;
+      color: #000080;
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 4px;
+      border-bottom: 1px dotted #888;
+      padding-bottom: 2px;
+    }
+
+    #clippyClose {
+      cursor: pointer;
+      font-size: 12px;
+      color: #666;
+    }
+
+    #clippyClose:hover {
+      color: #cc0000;
+    }
+
+    /* Backward compatibility helper */
+    #buy, #stock {
+      display: none;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Header Controls -->
+  <div id="headerContainer">
+    <div id="inputs">
+      <button id="click" title="Click to calculate next Fibonacci generation (+1 n)">
+        <ui-picto value="cursor"></ui-picto> <span>+1 n</span>
+      </button>
+
+      <div class="n-box">
+        <span class="font-mono"><b>n =</b></span>
+        <input type="text" id="fibInput" min="0" value="0" />
+      </div>
+
+      <div id="statsBanner" class="font-mono">
+        <span class="stat-badge" id="rateDisplay">Rate: 0/s</span>
+        <span class="stat-badge" id="digitsDisplay">Digits: 1</span>
+        <span class="stat-badge" id="phiDisplay">&Phi; &approx; N/A</span>
+        <span class="stat-badge" style="opacity: 0.7;">[A]nsi | [P]ause | [S]ave</span>
+      </div>
+
+      <!-- Hidden elements maintaining backward-compatibility with original IDs -->
+      <span id="stock"><span id="clickers">0</span><ui-picto value="cursor"></ui-picto></span>
+      <button disabled id="buy"><ui-picto value="stats"></ui-picto><span id="price">0</span></button>
+    </div>
+
+    <!-- Upgrade Store Strip -->
+    <div id="shopHeader">
+      <span>📐 Fibonacci Math Theorems & Upgrades</span>
+      <span style="font-size: 10px; opacity: 0.7;">Spend iterations (n) to accelerate recursion</span>
+    </div>
+    <div id="shop"></div>
+  </div>
+
+  <hr style="margin: 2px 0;" />
+
+  <!-- Full BigInteger Output Screen -->
+  <div id="result" class="inset font-mono pa scroll-auto screen" title="Left-click to toggle ANSI mode | Right-click to copy"></div>
+
+  <!-- Interactive Clippy Mascot -->
+  <div id="clippyContainer">
+    <div id="clippyBubble">
+      <div id="clippyTitle">
+        <span>📎 Clippy Math Assistant</span>
+        <span id="clippyClose" title="Dismiss">×</span>
+      </div>
+      <div id="clippyText"></div>
+    </div>
+
+    <!-- the same paperclip as the desktop assistant and the other apps -->
+    <span id="clippySvg" role="img" aria-label="Clippy"><span class="clippy-glyph">📎</span></span>
+  </div>
+
+  <script src="gmp-wasm.js"></script>
+  <script type="module">
+    let ansi = false;
+    let pause = false;
+    let accumulatedN = 0;
+
+    const fibInputEl = document.querySelector("#fibInput");
+    const buyEl = document.querySelector("#buy");
+    const resultEl = document.querySelector("#result");
+    const shopEl = document.querySelector("#shop");
+    const rateDisplayEl = document.querySelector("#rateDisplay");
+    const digitsDisplayEl = document.querySelector("#digitsDisplay");
+    const phiDisplayEl = document.querySelector("#phiDisplay");
+    const clippyContainer = document.querySelector("#clippyContainer");
+    const clippySvg = document.querySelector("#clippySvg");
+    const clippyBubble = document.querySelector("#clippyBubble");
+    const clippyTitle = document.querySelector("#clippyTitle span");
+    const clippyText = document.querySelector("#clippyText");
+    const clippyClose = document.querySelector("#clippyClose");
+
+    // Math & Incremental Upgrades
+    const UPGRADES = [
+      {
+        id: "cursor",
+        name: "Auto-Cursor",
+        icon: "🖱️",
+        baseCost: 10,
+        nps: 1,
+        count: 0,
+        desc: "Automated mechanical finger that advances n.",
+        quote: "It looks like you're automating your clicks. The machine age has arrived in medieval Pisa!"
+      },
+      {
+        id: "rabbit",
+        name: "Fibonacci Rabbits",
+        icon: "🐇",
+        baseCost: 55, // F(10)
+        nps: 5,       // F(5)
+        count: 0,
+        desc: "Liber Abaci (1202) ideal bunny farm. Immortal and exponentially fertile.",
+        quote: "Bunnies! Did you know Leonardo Fibonacci introduced this sequence to model rabbit breeding?"
+      },
+      {
+        id: "spiral",
+        name: "Golden Spiral",
+        icon: "🌀",
+        baseCost: 233, // F(13)
+        nps: 21,       // F(8)
+        count: 0,
+        desc: "Logarithmic spiral that expands by a factor of Φ every quarter turn.",
+        quote: "Ah, the Golden Spiral! Nautilus shells, hurricane eddies, spiral galaxies... and now your CPU."
+      },
+      {
+        id: "root",
+        name: "Golden Root (√5)",
+        icon: "📐",
+        baseCost: 987, // F(16)
+        nps: 89,       // F(11)
+        count: 0,
+        desc: "Jacques Binet's closed-form formula factor: F(n) = (Φⁿ - ψⁿ) / √5.",
+        quote: "The Golden Root (√5)! Binet used this to skip the loop entirely. But where's the fun in that?"
+      },
+      {
+        id: "lucas",
+        name: "Lucas Sequence",
+        icon: "📜",
+        baseCost: 4181, // F(19)
+        nps: 377,       // F(14)
+        count: 0,
+        desc: "Fibonacci's rebellious cousin sequence: 2, 1, 3, 4, 7, 11, 18, 29...",
+        quote: "Lucas numbers! Same recursive addition, different starting seed. Truly the underground indie sequence."
+      },
+      {
+        id: "kepler",
+        name: "Kepler's Limit",
+        icon: "🔭",
+        baseCost: 17711, // F(22)
+        nps: 1597,       // F(17)
+        count: 0,
+        desc: "Johannes Kepler discovered lim F(n+1)/F(n) = Φ in 1611.",
+        quote: "Kepler's Limit! You are approaching mathematical perfection, yet staying 0% closer to the end."
+      },
+      {
+        id: "crasher",
+        name: "Browser Crasher",
+        icon: "💥",
+        baseCost: 75025, // F(25)
+        nps: 6765,       // F(20)
+        count: 0,
+        desc: "The author's true intended endgame. Floods GMP WASM heap with gigabyte integers.",
+        quote: "Browser Crasher! Please ensure your actual work is saved in another window. Just in case."
+      }
+    ];
+
+    const CLIPPY_IDLE_JOKES = [
+      "It looks like you're trying to reach infinity. Note: The Fibonacci sequence has no end, and your browser has finite RAM. You cannot win this game.",
+      "Are you still there? The auto-clickers have been multiplying numbers in the dark while you were away.",
+      "Fun fact: As n approaches infinity, F(n)/F(n-1) approaches the Golden Ratio (1.6180339...). Your CPU temperature also approaches the sun.",
+      "Would you like me to allocate more virtual memory so you can crash your browser in high definition?",
+      "It looks like you've been idling. My calculations indicate your wrist is resting, but the universe is still expanding.",
+      "Warning: F(n) now has more digits than your monitor has physical pixels. Proceeding to scroll into oblivion.",
+      "Did you know? If you fold a paper in a Fibonacci spiral 103 times, the thickness exceeds the observable universe.",
+      "Did you fall asleep? Don't worry, medieval Italian rabbits never stop breeding.",
+      "Fun fact: Every 3rd Fibonacci number is even, every 4th is a multiple of 3, and every 5th is a multiple of 5. Math is weird.",
+      "Still here! Just reminding you that infinity is still infinitely far away."
+    ];
+
+    // Clippy Controller
+    let clippyTimer = null;
+    function clippySpeak(message, title = "📎 Clippy Math Assistant") {
+      clippyTitle.textContent = title;
+      clippyText.innerHTML = message.replace(/\n/g, "<br>");
+      clippyBubble.style.display = "block";
+      clippySvg.classList.remove("clippy-wiggle");
+      void clippySvg.offsetWidth; // Trigger reflow
+      clippySvg.classList.add("clippy-wiggle");
+
+      clearTimeout(clippyTimer);
+      clippyTimer = setTimeout(() => {
+        clippyBubble.style.display = "none";
+      }, 10000);
+    }
+
+    clippyClose.addEventListener("click", (e) => {
+      e.stopPropagation();
+      clippyBubble.style.display = "none";
+    });
+
+    clippyContainer.addEventListener("click", () => {
+      const joke = CLIPPY_IDLE_JOKES[Math.floor(Math.random() * CLIPPY_IDLE_JOKES.length)];
+      clippySpeak(joke);
+    });
+
+    // Idle Detection
+    let idleTimeout = null;
+    const resetIdleTimer = () => {
+      clearTimeout(idleTimeout);
+      idleTimeout = setTimeout(() => {
+        if (!pause) {
+          const joke = CLIPPY_IDLE_JOKES[Math.floor(Math.random() * CLIPPY_IDLE_JOKES.length)];
+          clippySpeak(joke, "💤 Unattended Math Detected");
+        }
+        resetIdleTimer();
+      }, 35000);
+    };
+    ["mousemove", "keydown", "click", "touchstart"].forEach((evt) => {
+      window.addEventListener(evt, resetIdleTimer, { passive: true });
+    });
+    resetIdleTimer();
+
+    // GMP WASM Initialization & Logic
+    gmp.init().then(({ calculate }) => {
+      const cache = {};
+
+      const fibonacci = (n) => {
+        if (n in cache) return cache[n];
+        const result = calculate((g) => {
+          let a = g.Integer(0);
+          let b = g.Integer(1);
+          for (let i = 2; i <= n; i++) {
+            const temp = b.add(a);
+            a = b;
+            b = temp;
+          }
+          return n === 0 ? a : b;
+        });
+        cache[n] = result;
+        return result;
+      };
+
+      const getUpgradeCost = (up) => {
+        return Math.floor(up.baseCost * (1.15 ** up.count));
+      };
+
+      const getTotalNPS = () => {
+        return UPGRADES.reduce((acc, up) => acc + (up.count * up.nps), 0);
+      };
+
+      const calculatePhi = (n) => {
+        if (n < 2) return "N/A";
+        if (n > 40) return "1.6180339887 (Converged)";
+        try {
+          const fn = BigInt(fibonacci(n));
+          const fn1 = BigInt(fibonacci(n - 1));
+          if (fn1 === 0n) return "N/A";
+          const scaled = (fn * 1000000000n) / fn1;
+          const s = scaled.toString().padStart(10, "0");
+          return s.slice(0, -9) + "." + s.slice(-9, -2);
+        } catch (e) {
+          return "1.6180339887";
+        }
+      };
+
+      const displayResult = (number) => {
+        let result = fibonacci(number).toString();
+        const numDigits = result.length;
+        digitsDisplayEl.textContent = `Digits: ${numDigits.toLocaleString()}`;
+        phiDisplayEl.innerHTML = `&Phi; &approx; ${calculatePhi(number)}`;
+
+        if (ansi) {
+          const pixelMap = ["▖", "▖", "▘", "▝", "▙", "▟", "▛", "▜", "▚", "▞"];
+          result = result
+            .split("")
+            .map((digit) => {
+              const digitIndex = Number.parseInt(digit);
+              return pixelMap[digitIndex] || digit;
+            })
+            .join("");
+        }
+        resultEl.textContent = result;
+        updateShopUI();
+      };
+
+      // Shop UI Generator & Updater
+      const buildShop = () => {
+        shopEl.innerHTML = "";
+        UPGRADES.forEach((up) => {
+          const btn = document.createElement("button");
+          btn.className = "upgrade-btn";
+          btn.dataset.id = up.id;
+          btn.title = `${up.desc}\nYields +${up.nps} n/s`;
+          btn.innerHTML = `
+            <div class="u-top">
+              <span>${up.icon} ${up.name}</span>
+              <span class="u-count" id="count_${up.id}">0</span>
+            </div>
+            <div class="u-cost" id="cost_${up.id}">Cost: ${up.baseCost} n</div>
+            <div class="u-rate">+${up.nps} n/s</div>
+          `;
+          btn.addEventListener("click", () => buyUpgrade(up));
+          shopEl.appendChild(btn);
+        });
+      };
+
+      const updateShopUI = () => {
+        const currentN = Number.parseInt(fibInputEl.value) || 0;
+        const totalNps = getTotalNPS();
+        rateDisplayEl.textContent = `Rate: +${totalNps.toLocaleString()}/s`;
+
+        UPGRADES.forEach((up) => {
+          const cost = getUpgradeCost(up);
+          const btn = shopEl.querySelector(`[data-id="${up.id}"]`);
+          if (btn) {
+            btn.disabled = currentN < cost;
+            const costEl = btn.querySelector(`#cost_${up.id}`);
+            const countEl = btn.querySelector(`#count_${up.id}`);
+            if (costEl) costEl.textContent = `Cost: ${cost.toLocaleString()} n`;
+            if (countEl) countEl.textContent = up.count;
+          }
+        });
+
+        // Update legacy elements
+        const cursorUp = UPGRADES[0];
+        const cursorCost = getUpgradeCost(cursorUp);
+        document.querySelector("#clickers").textContent = cursorUp.count;
+        document.querySelector("#price").textContent = cursorCost;
+        buyEl.disabled = currentN < cursorCost;
+      };
+
+      const buyUpgrade = (up) => {
+        const cost = getUpgradeCost(up);
+        const currentN = Number.parseInt(fibInputEl.value) || 0;
+        if (currentN >= cost) {
+          const nextN = currentN - cost;
+          fibInputEl.value = nextN;
+          up.count++;
+          displayResult(nextN);
+          saveGame();
+          clippySpeak(up.quote, up.name);
+        } else {
+          clippySpeak(
+            `It looks like you're trying to purchase "${up.name}" with insufficient iterations!\nYou need ${cost.toLocaleString()} n, but you only have ${currentN.toLocaleString()} n. Keep clicking!`,
+            "Insufficient Iterations"
+          );
+        }
+      };
+
+      // Legacy #buy button handler
+      buyEl.addEventListener("click", () => buyUpgrade(UPGRADES[0]));
+
+      // Click Button
+      document.querySelector("#click").addEventListener("click", () => {
+        const number = (Number.parseInt(fibInputEl.value) || 0) + 1;
+        fibInputEl.value = number;
+        displayResult(number);
+      });
+
+      // Passive Game Loop (Tick 10 times per second)
+      const TICK_MS = 100;
+      setInterval(() => {
+        if (pause) return;
+        const totalNps = getTotalNPS();
+        if (totalNps > 0) {
+          accumulatedN += (totalNps * TICK_MS) / 1000;
+          if (accumulatedN >= 1) {
+            const delta = Math.floor(accumulatedN);
+            accumulatedN -= delta;
+            const currentN = Number.parseInt(fibInputEl.value) || 0;
+            const newN = currentN + delta;
+            fibInputEl.value = newN;
+            displayResult(newN);
+          }
+        }
+      }, TICK_MS);
+
+      // Save & Load Persistence
+      const saveGame = () => {
+        try {
+          const payload = {
+            n: Number.parseInt(fibInputEl.value) || 0,
+            upgrades: UPGRADES.map((u) => ({ id: u.id, count: u.count })),
+            ansi: ansi
+          };
+          localStorage.setItem("w93_fiboclicker_save", JSON.stringify(payload));
+        } catch (e) {}
+      };
+
+      const loadGame = () => {
+        try {
+          const raw = localStorage.getItem("w93_fiboclicker_save");
+          if (!raw) return;
+          const data = JSON.parse(raw);
+          if (typeof data.n === "number") fibInputEl.value = data.n;
+          if (data.ansi !== undefined) ansi = data.ansi;
+          if (Array.isArray(data.upgrades)) {
+            data.upgrades.forEach((saved) => {
+              const up = UPGRADES.find((u) => u.id === saved.id);
+              if (up && typeof saved.count === "number") up.count = saved.count;
+            });
+          }
+        } catch (e) {}
+      };
+
+      // Auto-save every 10 seconds
+      setInterval(saveGame, 10000);
+
+      // Keyboard Shortcuts & Secret Konami Listener
+      const KONAMI_CODE = [
+        "arrowup", "arrowup",
+        "arrowdown", "arrowdown",
+        "arrowleft", "arrowright",
+        "arrowleft", "arrowright",
+        "b", "a"
+      ];
+      let konamiPos = 0;
+
+      const triggerKonami = () => {
+        // Play exact requested audio path with safe fallback
+        const soundUrls = [
+          "/c/users/windows93/interface/sounds/KONAMI.ogg",
+          "/c/sys/sounds/KONAMI.ogg"
+        ];
+        const audio = new Audio(soundUrls[0]);
+        audio.play().catch(() => {
+          const fallback = new Audio(soundUrls[1]);
+          fallback.play().catch(() => {});
+        });
+
+        // Add ONLY 30 to the total
+        const currentN = Number.parseInt(fibInputEl.value) || 0;
+        const newN = currentN + 30;
+        fibInputEl.value = newN;
+        displayResult(newN);
+
+        // Flash input field
+        fibInputEl.style.transition = "background-color 0.2s";
+        fibInputEl.style.backgroundColor = "#ffff88";
+        setTimeout(() => { fibInputEl.style.backgroundColor = ""; }, 500);
+
+        clippySpeak(
+          "CHEAT CODE DETECTED! 🕹️\n\nYou entered the legendary Konami Code...\nand received exactly +30 to n! Did you really expect 30 lives in an infinite math sequence?",
+          "🎮 KONAMI CODE"
+        );
+
+        if (window.top?.sys42?.toast) {
+          window.top.sys42.toast("KONAMI CODE: +30 to n (because math doesn't have lives)", {
+            label: "Fibo Clicker",
+            picto: "trophy",
+            timeout: 4000
+          });
+        }
+      };
+
+      window.addEventListener("keydown", (event) => {
+        const k = event.key.toLowerCase();
+
+        // Konami tracking
+        if (k === KONAMI_CODE[konamiPos]) {
+          konamiPos++;
+          if (konamiPos === KONAMI_CODE.length) {
+            konamiPos = 0;
+            triggerKonami();
+          }
+        } else {
+          konamiPos = (k === "arrowup") ? 1 : 0;
+        }
+
+        // Gameplay Hotkeys
+        if (event.key === "a") {
+          ansi = !ansi;
+          displayResult(Number.parseInt(fibInputEl.value) || 0);
+          event.preventDefault();
+        }
+        if (event.key === "p") {
+          pause = !pause;
+          rateDisplayEl.textContent = pause ? "PAUSED" : `Rate: +${getTotalNPS().toLocaleString()}/s`;
+          event.preventDefault();
+        }
+        if (event.key === "s") {
+          saveGame();
+          if (window.top?.sys42?.toast) {
+            window.top.sys42.toast("Game state saved to local storage.", {
+              label: "Fibo Clicker",
+              timeout: 2000
+            });
+          }
+          event.preventDefault();
+        }
+      });
+
+      // Context Menu & Copy Clipboard
+      document.addEventListener("contextmenu", (e) => e.preventDefault());
+
+      resultEl.addEventListener("contextmenu", () => {
+        const text = resultEl.textContent;
+        navigator.clipboard.writeText(text).then(() => {
+          const icon = window.top?.sys42?.apps?.getAppIcon ? window.top.sys42.apps.getAppIcon("fibo", "16x16") : "file";
+          if (window.top?.sys42?.toast) {
+            window.top.sys42.toast(["Copied to clipboard. ", text.slice(0, 50) + (text.length > 50 ? "..." : "")], {
+              label: "Fibo Clicker",
+              picto: icon,
+              timeout: 3000,
+            });
+          }
+        });
+      });
+
+      resultEl.addEventListener("click", (event) => {
+        ansi = !ansi;
+        displayResult(Number.parseInt(fibInputEl.value) || 0);
+        event.preventDefault();
+      });
+
+      // Launch sequence
+      buildShop();
+      loadGame();
+      displayResult(Number.parseInt(fibInputEl.value) || 0);
+    });
+  </script>
+</body>
+</html>

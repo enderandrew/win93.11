@@ -1,0 +1,25 @@
+{
+  name: "Epubjs",
+  command: "epubjs",
+  categories: ["Viewer", "EPub"],
+  description: "Simple epub viewer developed by Futurepress",
+
+  width: 800,
+  height: 600,
+  maximized: "{{pointer.isTouch}}",
+
+  decode: {
+    types: [
+      {
+        description: "EPub",
+        accept: {
+          "application/epub+zip": [".epub"],
+          "application/epub": [".epub"],
+        },
+      },
+    ],
+  },
+
+  about: "./about.md",
+  module: "./EPub.js",
+}

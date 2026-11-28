@@ -1,0 +1,9 @@
+{
+	name: "wall",
+	command: "wall",
+	categories: ["Terminal", "Amusement"],
+	module: "wall.js",
+	terminal: true,
+	multiple: true,
+	catalogable: false,
+}

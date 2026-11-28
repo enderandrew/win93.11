@@ -1,0 +1,19 @@
+{
+  name: "NetHack 3D",
+  command: "nethack3d",
+  description: "Play NetHack 5.0, 3.6.7, and SLASH'EM with 3D voxel, graphical tiles, and ANSI graphics.",
+  categories: ["Games", "RPG", "Roguelike"],
+  about: "./about.md",
+
+  dialog: {
+    width: 1180,
+    height: 820,
+    resizable: true,
+    maximizable: true,
+    minimizable: true,
+    pivot: "center",
+    inset: false,
+  },
+
+  module: "./NetHack3D.js",
+}

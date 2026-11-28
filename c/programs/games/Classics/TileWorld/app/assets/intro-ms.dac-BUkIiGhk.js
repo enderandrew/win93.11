@@ -1,0 +1,1 @@
+const t="times-table",a="intro-ms.dac",n=10,s=[],e={rows:1,cols:4,sep:2,collapse:1,data:[[{span:1,align:"+",text:"Level"},{span:1,align:"-",text:"Name"},{span:1,align:"+",text:"Time"},{span:1,align:"+",text:"Solution"}]]},o={command:t,series:a,showPartial:10,rowLevelIndexes:s,table:e};export{t as command,o as default,s as rowLevelIndexes,a as series,n as showPartial,e as table};

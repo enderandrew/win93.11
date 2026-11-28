@@ -1,0 +1,19 @@
+{
+  name: "Bitburner",
+  command: "bitburner",
+  description: "Cyberpunk incremental hacking RPG with Netscript automation and terminal filters.",
+  categories: ["Games", "RPG", "Tools"],
+  about: "./about.md",
+
+  dialog: {
+    width: 1200,
+    height: 1000,
+    resizable: true,
+    maximizable: true,
+    minimizable: true,
+    pivot: "center",
+    inset: false,
+  },
+
+  module: "./Bitburner.js",
+}

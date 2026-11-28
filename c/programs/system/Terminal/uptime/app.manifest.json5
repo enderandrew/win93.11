@@ -1,0 +1,9 @@
+{
+	name: "uptime",
+	command: "uptime",
+	categories: ["Terminal", "System"],
+	module: "uptime.js",
+	terminal: true,
+	multiple: true,
+	catalogable: false,
+}

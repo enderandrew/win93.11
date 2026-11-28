@@ -1,0 +1,204 @@
+<!doctype html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>IT'S DANGEROUS TO GO ALONE!</title>
+
+<link rel="stylesheet" href="/style.css" />
+<script src="/42/core.js" data-options="{autoResume:false}"></script>
+<link rel="stylesheet" href="./css/style.css" />
+
+<style>
+  /* Konami Transformation Class - Swaps Old Man sprite to Contra sprite */
+  .contra-mode .oldMan {
+    background-image: url('./img/contra.png') !important;
+    filter: none !important;
+  }
+  .contra-mode .fire {
+    filter: hue-rotate(90deg);
+  }
+</style>
+
+<body class="cursor-pointer selection-false">
+  <div class="container fit">
+    <div class="topText"></div>
+    <div class="fire"></div>
+    <div class="oldMan"></div>
+    <div><img id="myThis" src="./img/blank.png" /></div>
+  </div>
+</body>
+
+<script src="/c/libs/jquery/4.0/jquery.min.js"></script>
+
+<script>
+  const tada = new Audio("./sounds/tada.wav")
+  tada.volume = 0.75
+
+  const speech = new Audio("./sounds/speech.wav")
+  speech.volume = 0.45
+
+  const konamiAudio = new Audio("/c/users/windows93/interface/sounds/KONAMI.ogg")
+
+  const DIALOGUES = [
+    "IT'S DANGEROUS TO GO ALONE! TAKE THIS.",
+    "I FOUND THIS BEHIND THE ARBY'S DUMPSTER.",
+    "MY DOCTOR SAID I CANNOT KEEP THIS IN THE CAVE.",
+    "THIS HAS BEEN IN MY FAMILY FOR 20 MINUTES.",
+    "DO NOT ASK HOW THIS GOT INTO HYRULE.",
+    "IT DOES NOT FIT IN MY INVENTORY. TAKE IT.",
+    "TAKE THIS OR I WILL CALL THE GUARDS.",
+    "IT'S A SECRET TO EVERYBODY",
+    "WELL, EXCUSE ME PRINCESS",
+    "I AM ERROR",
+    "HEY! LISTEN!",
+    "TINGLE, TINGLE! KOOLOO-LIMPAH!",
+    "I COULDN'T SELL IT ON EBAY. HERE, HAVE IT.",
+    "PLEASE TAKE MY CRAP. YOU'RE THE BEST.",
+    "GRUMBLE, GRUMBLE",
+    "SIR, THIS IS A WENDY'S",
+    "I WILL NEVER GIVE YOU UP. BUT I WILL GIVE YOU THIS.",
+    "ONE DOES NOT SIMPLY WALK INTO MORDOR WITHOUT THIS",
+    "NOT SURE WHAT THIS IS BUT THE POWER LEVEL, IT'S OVER 9000!",
+    "THIS IS FINE",
+    "IS THIS A SUCCULENT CHINESE MEAL",
+    "EMOTIONAL DAMAGE! SO TAKE IT AWAY, PLEASE.",
+    "I GOT THIS IN A LOOTBOX AND DON'T WANT IT.",
+    "CRAY CRAY TO GO SOLO. YOINK THIS",
+    "ẅ̶̛̯̘̪̦̰̠͆͆̍̆t̷̥͎̞̪̉̈̆̂̅̓̒́ͅf̲",
+    ".S︎I︎H︎ꓕ︎ Ǝ︎ꓘ︎∀︎ꓕ︎ ¡︎Ǝ︎N︎O︎⅂︎∀︎ O︎⅁︎ O︎ꓕ︎ S︎Ո︎O︎ꓤ︎Ǝ︎⅁︎N︎∀︎ᗡ︎ S︎╻︎ꓕ︎I︎",
+    "it'syay angerousday otay ogay aloneyay! aketay isthay.",
+    "CAR BATTERIES GO IN THE OCEAN. THIS YOU TAKE.",
+    "I FOUND THIS EXPLORING THE BACKROOMS.",
+    "PRESS F TO PAY RESPECTS, THEN TAKE THIS.",
+    "THIS ITEM IS SPONSORED BY RAID: SHADOW LEGENDS.",
+    "BE SURE TO LIKE, COMMENT, AND SUBSCRIBE TO MY CAVE.",
+    "IT'S A TOTAL MACGUFFIN. DON'T THINK ABOUT IT TOO HARD.",
+    "ERROR 404: LORE NOT FOUND. TAKE THIS INSTEAD.",
+    "THE PRINCESS IS IN ANOTHER CASTLE. BUT THIS WAS IN MY BASEMENT.",
+    "I AM LEGALLY OBLIGATED TO HAND THIS TO YOU.",
+    "IN CASE OF EMERGENCY, BREAK GLASS. OR JUST HOLD B.",
+    "CONGRATULATIONS! YOU ARE THE 1,000,000TH VISITOR TO THIS CAVE.",
+    "THIS WILL MAKE A FINE ADDITION TO YOUR HOARD.",
+    "CAUTION: MAY CAUSE SPONTANEOUS TEXT-BASED ADVENTURES.",
+    "PATCH 1.02 NERFED THIS ITEM, BUT IT'S ALL I HAVE.",
+    "THE ALGORITHM DEMANDS THAT YOU TAKE THIS.",
+    "I WOULD RETURN IT TO AMAZON, BUT THE RETURN WINDOW CLOSED.",
+    "TAKE THIS. IT APPARENTLY CONTAINS ALL MY PASSWORDS.",
+    "I PRESSED UP AND A ON IT, TRUST ME IT WORKS.",
+    "YOU MUST CONSTRUCT ADDITIONAL PYLONS. OR JUST TAKE THIS.",
+    "ACCORDING TO ALL KNOWN LAWS OF DUNGEON CRAWLING, YOU SHOULD TAKE THIS.",
+    "I ORDERED THIS ON WISH 6 MONTHS AGO AND IT FINALLY ARRIVED.",
+    "THE CHAT SAYS TO GIVE YOU THIS.",
+    "DO NOT FEED IT AFTER MIDNIGHT OR WET IT.",
+	"I AM SO LONELY. TAKE THIS AND BE MY FRIEND.",
+    "I'VE BEEN TRYING TO REACH YOU ABOUT YOUR HORSE'S EXTENDED WARRANTY.",
+    "READ THE TERMS AND CONDITIONS BEFORE TAKING THIS.",
+    "THIS IS A CERTIFIED HOOD CLASSIC. TAKE IT.",
+    "I DON'T KNOW WHAT IT DOES, BUT IT VIBRATES WHEN ENEMIES ARE NEAR.",
+    "MY WIFE TOLD ME TO THROW OUT MY JUNK, SO HERE YOU GO.",
+    "YOU'RE AWAKE? FINALLY. TAKE THIS.",
+    "PLEASE DISPOSE OF THE EVIDENCE.",
+  ]
+
+  let isTyping = false
+  let hasLoadedOnce = false // Tracks initial app load
+
+  $.fn.teletype = function (opts) {
+    const defaults = { animDelay: 50, text: "" }
+    const settings = $.extend(defaults, opts)
+
+    $(".fire").show()
+    isTyping = true
+
+    $.each(settings.text.split(""), (i, letter) => {
+      setTimeout(() => {
+        this.html(this.html() + letter)
+        speech.currentTime = 0
+        speech.play().catch(() => {})
+        
+        if (i === settings.text.split("").length - 1) {
+          isTyping = false
+          setTimeout(() => {
+            $("#myThis").css("animation", "none")
+            
+            // If in Konami mode, award special item #101 or specific image
+            let someNumber
+            if ($("body").hasClass("contra-mode")) {
+              someNumber = 101 
+            } else {
+              someNumber = Math.floor(Math.random() * 100 + 1)
+            }
+
+            const src = "./img/gallery/" + someNumber + ".jpg"
+            $("#myThis").attr("src", src)
+            $("#myThis").css("display", "initial")
+            tada.pause()
+            tada.currentTime = 0
+            tada.playbackRate = Math.random() * 0.4 + 0.9
+            tada.play().catch(() => {})
+            $("#myThis").css("animation", "bounce 0.3s ease")
+          }, 450)
+        }
+      }, settings.animDelay * i)
+    })
+  }
+
+  function triggerCaveOffer(customText = null) {
+    if (isTyping) return
+    $(".topText").html("")
+    $("#myThis").css("display", "none")
+    $("#myThis").attr("src", "./img/blank.png")
+
+    let text
+    if (!hasLoadedOnce) {
+      // Force exact introductory line on first load
+      text = "IT'S DANGEROUS TO GO ALONE! TAKE THIS."
+      hasLoadedOnce = true
+    } else {
+      // Pick random dialogue from pool on subsequent clicks
+      text = customText || DIALOGUES[Math.floor(Math.random() * DIALOGUES.length)]
+    }
+
+    $(".topText").teletype({
+      animDelay: 80,
+      text: text
+    })
+  }
+
+  // Automatically trigger the first load text on startup
+  $(document).ready(() => {
+    triggerCaveOffer()
+  })
+
+  $("body").on("click", () => {
+    triggerCaveOffer()
+  })
+
+  // Konami Code sequence: ↑ ↑ ↓ ↓ ← → ← → B A
+  const KONAMI_SEQUENCE = [
+    "ArrowUp", "ArrowUp",
+    "ArrowDown", "ArrowDown",
+    "ArrowLeft", "ArrowRight",
+    "ArrowLeft", "ArrowRight",
+    "KeyB", "KeyA"
+  ]
+  let konamiIndex = 0
+
+  window.addEventListener("keydown", (e) => {
+    if (e.code === KONAMI_SEQUENCE[konamiIndex]) {
+      konamiIndex++
+      if (konamiIndex === KONAMI_SEQUENCE.length) {
+        konamiIndex = 0
+        $("body").toggleClass("contra-mode")
+        
+        try {
+          konamiAudio.currentTime = 0
+          konamiAudio.play().catch(() => {})
+        } catch(err) {}
+
+        triggerCaveOffer("IT'S DANGEROUS TO CHEAT! TAKE 30 LIVES.")
+      }
+    } else {
+      konamiIndex = e.code === KONAMI_SEQUENCE[0] ? 1 : 0
+    }
+  })
+</script>

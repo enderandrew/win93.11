@@ -1,0 +1,13 @@
+{
+  name: "messEnger",
+  command: "messenger",
+  categories: ["Chat", "Messaging", "Internet", "Network"],
+
+  width: 640,
+  height: 480,
+  inset: false,
+  maximizable: true,
+  resizable: true,
+
+  document: "./index.html",
+}

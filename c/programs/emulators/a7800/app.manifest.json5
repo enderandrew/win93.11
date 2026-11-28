@@ -1,0 +1,38 @@
+{
+  name: "a7800",
+  command: "a7800",
+  description: "https://github.com/EmulatorJS/prosystem-libretro",
+  categories: ["Emulator"],
+
+  // RetroArch core (/c/libs/retroarch/cores/prosystem-wasm.data); BIOS files go in
+  // /c/libs/retroarch/bios/prosystem/
+  options: {
+    core: "prosystem",
+  },
+
+  width: 320,
+  height: 240,
+  inset: true,
+  maximized: "{{pointer.isTouch}}",
+  resizable: false,
+
+  decode: {
+    types: [
+      {
+        description: "Atari 7800 ROM",
+        accept: { "application/x-atari7800-rom": [".a78"] },
+        icons: [{ src: "./icons/32x32/subtype/x-atari7800-rom.png", sizes: "32x32" }],
+      },
+      {
+        description: "Raw Atari 7800 ROM",
+        accept: { "application/octet-stream": [".bin"] },
+      },
+      {
+        description: "Compressed Atari 7800 ROM",
+        accept: { "application/zip": [], "application/x-7z-compressed": [] },
+      },
+    ],
+  },
+
+  document: "./index.html",
+}

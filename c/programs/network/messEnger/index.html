@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+  <meta name="viewport" content="user-scalable=no, initial-scale=1, maximum-scale=1, minimum-scale=1" />
+  <title>Speech Synthesis</title>
+
+  <meta name="description" content="hug + hack = infinity">
+  <meta name="author" content="jankenpopp, zombectro">
+  <meta http-equiv="Content-Language" content="en_US" />
+  <meta name="google" content="notranslate" />
+  <link href="/rss" rel="alternate" type="application/rss+xml" title="windows93" />
+  <link rel="shortcut icon" type="image/x-icon" href="/favicon.ico?v=3.11" />
+
+  <link rel="stylesheet" href="/c/sys42.css?v=3.11">
+  <link rel="stylesheet" href="/c/sys/skins/w93.css?v=3.11" id="w93_skin">
+  <link rel="stylesheet" href="/sys/hotfix.css?v=3.11">
+</head>
+
+<style>
+.user { color:#666; }
+#output { word-break: break-word; word-wrap: break-word; }
+#output iframe { width: 100%; height: 200px; }
+
+/* Location status bar */
+#locationBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 6px;
+  font-size: 11px;
+}
+.location-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #333;
+  text-decoration: none;
+  cursor: pointer;
+  padding: 2px 4px;
+  border-radius: 2px;
+}
+.location-item:hover {
+  background: rgba(255, 255, 255, 0.4);
+  text-decoration: underline;
+}
+.location-item.active {
+  font-weight: bold;
+  color: #000;
+  background: rgba(0, 0, 0, 0.08);
+}
+.location-item img.status-dot {
+  width: 14px;
+  height: 14px;
+  vertical-align: middle;
+}
+.location-item:not(.active) img.status-dot {
+  filter: grayscale(100%) opacity(45%);
+}
+</style>
+
+<body class="skin_base noscroll">
+<form name="e_form" onsubmit="elizaStep(); return false">
+  <div class="ui_layout">
+    <header class="flex flex-column">
+      <div class="flex flex-between">
+        <div id="locationBar"></div>
+        <div class="right skin_inset inline-block" style="flex-shrink:0;">
+          <img id="botAvatar" style="vertical-align: top;" width="77" height="77" alt="" title="">
+        </div>
+      </div>
+    </header>
+    <section id="output" class="mt2 pa5 skin_inset_deep skin_light"></section>
+    <footer class="mt2">
+      <div class="flex">
+        <textarea name="e_input" class="w100 flex__fluid" cols="80" rows="3"></textarea>
+        <img id="userAvatar" onclick="elizaStep()" style="cursor:pointer;width:77px" class="skin_outset" alt="" title="">
+      </div>
+    </footer>
+  </div>
+</form>
+
+<audio id="alertSound" src="./alert.mp3" preload="auto"></audio>
+
+<script src="./bot.js"></script>
+<script src="/c/sys42.js?v=2.4.8"></script>
+
+<script>
+  var PERSONAS = [
+    { id: 'hannibal', data: 'hannibaldata.js', location: 'Baltimore State Hospital', shortLoc: 'Baltimore',       bot: 'Dr. Hannibal Lecter', label: 'Dr. Lecter',       user: 'FBI Agent Will Graham' },
+    { id: 'eliza',    data: 'elizadata.js',    location: 'MIT Campus',               shortLoc: 'MIT',             bot: 'Eliza',               label: 'Eliza',            user: 'Anonymous' },
+    { id: 'cheshire', data: 'cheshiredata.js', location: 'Wonderland',               shortLoc: 'Wonderland',      bot: 'Cheshire Cat',        label: 'Cheshire Cat',     user: 'Alice' },
+    { id: 'glados',   data: 'gladosdata.js',   location: 'Aperture Labs',            shortLoc: 'Aperture',        bot: 'GLaDOS',              label: 'GLaDOS',           user: 'Chell' },
+    { id: 'jjj',      data: 'jjjdata.js',      location: 'Daily Bugle Office',       shortLoc: 'Daily Bugle',     bot: 'J. Jonah Jameson',    label: 'J. Jonah Jameson', user: 'Peter Parker' },
+    { id: 'sherlock', data: 'sherlockdata.js',   location: '221B Baker Street', shortLoc: '221B Baker St',   bot: 'Sherlock Holmes',     label: 'Holmes',           user: 'Dr. Watson' },
+    // { id: 'bigfoot', data: 'bigfootdata.js', location: 'Bigfoot',                  shortLoc: 'Bigfoot',         bot: 'Bigfoot',     label: 'Bigfoot',           user: 'Mothman' },
+  ];
+
+  // Windows 93.11 achievements ("messenger.<name>", listed in
+  // 42/api/os/achievements/catalog.js). Outside Windows 93.11 nothing happens.
+  function achieve(method, id, arg) {
+    try {
+      var w = window;
+      while (w) {
+        if (w.sys42 && w.sys42.achievements) return w.sys42.achievements[method]('messenger.' + id, arg);
+        if (w === w.parent) break;
+        w = w.parent;
+      }
+    } catch (e) {}
+  }
+  var SECRETS = [
+    ['glados', /\bcake\b/i, 'cake'],
+    ['hannibal', /fava|chianti/i, 'chianti'],
+    ['sherlock', /moriarty/i, 'moriarty'],
+    ['jjj', /spider-?man/i, 'menace'],
+    ['cheshire', /\bmad\b/i, 'mad'],
+  ];
+
+  var eliza = null;
+  var currentPersona = null;
+  var currentScriptTag = null;
+  var f = document.forms.e_form;
+  var output = document.getElementById('output');
+  var locationBar = document.getElementById('locationBar');
+  var alertAudio = document.getElementById('alertSound');
+
+  function playAlert() {
+    if (alertAudio) {
+      alertAudio.currentTime = 0;
+      var p = alertAudio.play();
+      if (p && p.catch) p.catch(function() {});
+    }
+  }
+
+  function renderLocationBar() {
+    locationBar.innerHTML = '';
+    PERSONAS.forEach(function(p) {
+      var a = document.createElement('a');
+      a.className = 'location-item' + (currentPersona && currentPersona.id === p.id ? ' active' : '');
+      a.href = '#';
+      a.title = p.location + ' (' + p.bot + ')';
+      
+      var dot = document.createElement('img');
+      dot.src = './img/status_online.png';
+      dot.className = 'status-dot';
+      dot.alt = (currentPersona && currentPersona.id === p.id) ? 'Online' : 'Offline';
+
+      var label = document.createElement('span');
+      label.textContent = p.location;
+
+      a.appendChild(dot);
+      a.appendChild(label);
+
+      a.onclick = function(e) {
+        e.preventDefault();
+        if (!currentPersona || currentPersona.id !== p.id) {
+          switchPersona(p);
+        }
+        return false;
+      };
+
+      locationBar.appendChild(a);
+    });
+  }
+
+  function applyPersona(p) {
+    currentPersona = p;
+    renderLocationBar();
+
+    var botImg = document.getElementById('botAvatar');
+    botImg.src = './img/' + p.id + '-avatar-1.jpg';
+    botImg.alt = botImg.title = p.bot;
+
+    var userImg = document.getElementById('userAvatar');
+    userImg.src = './img/' + p.id + '-avatar-2.jpg';
+    userImg.alt = userImg.title = p.user;
+  }
+
+  function switchPersona(p) {
+    if (currentScriptTag && currentScriptTag.parentNode) {
+      currentScriptTag.parentNode.removeChild(currentScriptTag);
+    }
+
+    // Reset ElizaBot cached parsing flags so new keyword rules parse fresh
+    ElizaBot.prototype._dataParsed = false;
+    delete window.elizaKeywords;
+    delete window.elizaInitials;
+    delete window.elizaFinals;
+    delete window.elizaQuits;
+    delete window.elizaPres;
+    delete window.elizaPosts;
+    delete window.elizaSynons;
+    delete window.elizaPostTransforms;
+
+    var script = document.createElement('script');
+    script.src = './' + p.data + '?t=' + new Date().getTime();
+    currentScriptTag = script;
+
+    script.onload = function() {
+      applyPersona(p);
+      eliza = new ElizaBot();
+      eliza.capitalizeFirstLetter = true;
+      elizaReset();
+    };
+
+    script.onerror = function() {
+      output.innerHTML = '<strong>System:</strong> Failed to load data file for ' + p.location + '.';
+    };
+
+    document.body.appendChild(script);
+  }
+
+  function format(text) {
+    if (text.indexOf('<iframe') > -1) return text;
+    return (window.$io && $io.str && $io.str.autolink) ? $io.str.autolink(text) : text;
+  }
+
+  function elizaReset() {
+    eliza.reset();
+    output.innerHTML = '';
+    var initial = eliza.getInitial();
+    if (initial) {
+      var rpl = document.createElement('div');
+      rpl.innerHTML = '<strong>' + currentPersona.label + ':</strong> ' + format(initial);
+      output.appendChild(rpl);
+      output.scrollTop = output.scrollHeight;
+      playAlert();
+    }
+  }
+
+  $el(document.body).on('click', 'a:not(.location-item)', function(e) {
+    e.preventDefault();
+    achieve('unlock', 'link');
+    parent.$exe.call(null, 'catex ' + this.href);
+  });
+
+  f.onkeydown = function(e) {
+    e = e || window.event;
+    if (typeof e.which !== 'number') e.which = e.keyCode;
+    if (e.which === 13) {
+      e.preventDefault();
+      elizaStep();
+      return false;
+    }
+  };
+
+  function elizaStep() {
+    if (!eliza) return false;
+    var userinput = f.e_input.value;
+    if (userinput != '') {
+      var usr = document.createElement('div');
+      var rpl = document.createElement('div');
+      var formattedInput = (window.$io && $io.str && $io.str.autolink) ? $io.str.autolink(userinput) : userinput;
+      usr.innerHTML = '<strong>you:</strong>   ' + formattedInput;
+
+      var rrepl = eliza.transform(userinput);
+
+      achieve('unlock', 'first');
+      achieve('increment', 'messages');
+      achieve('unlock', currentPersona.id);
+      achieve('collect', 'everyone', currentPersona.id);
+      if (userinput.length >= 280) achieve('unlock', 'walloftext');
+      if (eliza.quit) achieve('unlock', 'goodbye');
+      SECRETS.forEach(function (s) {
+        if (currentPersona.id === s[0] && s[1].test(userinput)) achieve('unlock', s[2]);
+      });
+      rpl.innerHTML = '<strong>' + currentPersona.label + ':</strong> ' + format(rrepl);
+
+      output.appendChild(usr);
+      output.scrollTop = output.scrollHeight;
+
+      setTimeout(function() {
+        output.appendChild(rpl);
+        output.scrollTop = output.scrollHeight;
+        playAlert();
+      }, Math.min(rpl.textContent.length * 3, 500));
+    }
+    f.e_input.value = '';
+    f.e_input.focus();
+  }
+
+  // Initial random selection or URL query selection
+  function chooseInitialPersona() {
+    var match = /[?&]bot=([^&#]+)/.exec(location.search);
+    if (match) {
+      var id = decodeURIComponent(match[1]).toLowerCase();
+      for (var i = 0; i < PERSONAS.length; i++) {
+        if (PERSONAS[i].id === id) return PERSONAS[i];
+      }
+    }
+    return PERSONAS[Math.floor(Math.random() * PERSONAS.length)];
+  }
+
+  // Konami code: a message from the system
+  (function () {
+    var KONAMI = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
+    var k = 0;
+    document.addEventListener('keydown', function (e) {
+      var key = e.key && e.key.length === 1 ? e.key.toLowerCase() : e.key;
+      k = key === KONAMI[k] ? k + 1 : key === KONAMI[0] ? 1 : 0;
+      if (k < KONAMI.length) return;
+      k = 0;
+      achieve('unlock', 'konami');
+      try { new Audio('/c/users/windows93/interface/sounds/KONAMI.ogg').play().catch(function () {}); } catch (err) {}
+      var rpl = document.createElement('div');
+      rpl.innerHTML = '<strong>System:</strong> ' + (currentPersona ? currentPersona.label : 'Your contact') +
+        ' has been granted 30 extra lives. They do not know what to do with them.';
+      output.appendChild(rpl);
+      output.scrollTop = output.scrollHeight;
+      playAlert();
+    }, true);
+  })();
+
+  setTimeout(function() {
+    var initialPersona = chooseInitialPersona();
+    renderLocationBar();
+    switchPersona(initialPersona);
+  }, 100);
+</script>
+</body>
+</html>

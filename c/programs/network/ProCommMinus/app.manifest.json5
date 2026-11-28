@@ -1,0 +1,34 @@
+// Two names, one app: "procomm" from the desktop, "telnet HOST [PORT]" from the Terminal
+[
+  {
+    name: "ProComm Minus",
+    command: "procomm",
+    categories: ["Network", "Internet", "Terminal"],
+    description: "A 1990s modem terminal for calling real BBSes over telnet. Now with less Plus.",
+
+    width: 780,
+    height: 520,
+    resizable: true,
+    maximizable: true,
+
+    about: "./about.md",
+    module: "./ProComm.js",
+    document: "./index.html",
+  },
+  {
+    name: "telnet",
+    command: "telnet",
+    categories: ["Network", "Terminal"],
+    description: "Telnet to a BBS: telnet HOST [PORT]",
+    catalogable: false,
+
+    width: 780,
+    height: 520,
+    resizable: true,
+    maximizable: true,
+
+    about: "./about.md",
+    module: "./ProComm.js",
+    document: "./index.html",
+  },
+]

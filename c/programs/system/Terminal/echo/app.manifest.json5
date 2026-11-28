@@ -1,0 +1,9 @@
+{
+	name: "echo",
+	command: "echo",
+	categories: ["Terminal", "System"],
+	module: "echo.js",
+	terminal: true,
+	multiple: true,
+	catalogable: false,
+}

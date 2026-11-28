@@ -1,0 +1,9 @@
+{
+  "name": "procomm-minus-telnet-proxy",
+  "version": "1.0.0",
+  "description": "WebSocket-to-telnet proxy for ProComm Minus (Windows 93)",
+  "type": "module",
+  "main": "telnet-proxy.mjs",
+  "scripts": { "start": "node telnet-proxy.mjs" },
+  "dependencies": { "ws": "^8.18.0" }
+}

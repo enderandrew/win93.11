@@ -1,0 +1,14 @@
+{
+  name: "Half-Life 3",
+  command: "hl3",
+  description: "Most anticipated FPS game",
+  categories: ["Game", "FPS"],
+
+  width: 780,
+  height: 760,
+
+  solo: true,
+
+  about: "./about.md",
+  document: "./index.html",
+}

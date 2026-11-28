@@ -1,0 +1,9 @@
+{
+	name: "sl",
+	command: "sl",
+	categories: ["Terminal", "Amusement"],
+	module: "sl.js",
+	terminal: true,
+	multiple: true,
+	catalogable: false,
+}

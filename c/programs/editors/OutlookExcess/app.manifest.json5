@@ -1,0 +1,18 @@
+{
+  name: "Outlook Excess",
+  command: "outlook",
+  categories: ["Network", "Email", "Amusement"],
+  description: "A mail client from 1998 with more mail than you'll ever need. A fresh dozen fake messages every time you open it.",
+
+  width: 760,
+  height: 540,
+  resizable: true,
+  maximizable: true,
+
+  about: "./about.md",
+  module: "./OutlookExcess.js",
+
+  decode: {
+    types: [{ description: "E-mail message", accept: { "message/rfc822": [".eml"] } }],
+  },
+}

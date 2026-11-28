@@ -1,0 +1,9 @@
+{
+	name: "scandisk",
+	command: "scandisk",
+	categories: ["Terminal", "System"],
+	module: "scandisk.js",
+	terminal: true,
+	multiple: true,
+	catalogable: false,
+}

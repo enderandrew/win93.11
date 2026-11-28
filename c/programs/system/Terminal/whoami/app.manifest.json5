@@ -1,0 +1,9 @@
+{
+	name: "whoami",
+	command: "whoami",
+	categories: ["Terminal", "System"],
+	module: "whoami.js",
+	terminal: true,
+	multiple: true,
+	catalogable: false,
+}

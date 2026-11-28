@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cat Explorer</title>
+  <link rel="stylesheet" href="/style.css" />
+  <script src="/42/core.js"></script>
+  <style>
+    /* Toolbar: big Netscape-style buttons */
+    .toolbar {
+      gap: 2px;
+      padding: 2px;
+    }
+
+    .tb {
+      min-inline-size: 52px;
+      block-size: 42px;
+      padding: 2px 4px;
+      gap: 1px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .tb img {
+      inline-size: 16px;
+      block-size: 16px;
+      image-rendering: pixelated;
+    }
+
+    .tb span {
+      font-size: 11px;
+      line-height: 1;
+    }
+
+    /* the throbber: a cat that spins while a page loads */
+    .throbber {
+      display: grid;
+      place-items: center;
+      inline-size: 42px;
+      block-size: 42px;
+      margin-inline-start: auto;
+      background: #000;
+      font-size: 24px;
+      line-height: 1;
+    }
+
+    .throbber b {
+      display: inline-block;
+      font-weight: normal;
+    }
+
+    .loading .throbber b {
+      animation: cat-spin 0.9s linear infinite;
+    }
+
+    @keyframes cat-spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    /* Windows 93's .cols stretches every child to share the width:
+       keep the icons, labels and buttons their natural size */
+    .cols.toolbar > *,
+    .cols.location > *,
+    .cols.statusbar > * {
+      flex: 0 0 auto;
+    }
+
+    .cols.location > #inputUrl,
+    .cols.statusbar > #status {
+      flex: 1 1 auto;
+    }
+
+    /* Location bar */
+    .location {
+      gap: 4px;
+      align-items: center;
+      padding: 0 4px 3px;
+    }
+
+    .location img {
+      inline-size: 16px;
+      min-inline-size: 16px;
+      max-inline-size: 16px;
+      block-size: 16px;
+      object-fit: contain;
+    }
+
+    #inputUrl {
+      flex: 1;
+      min-inline-size: 0;
+    }
+
+    /* Status bar */
+    .statusbar {
+      gap: 4px;
+      padding: 2px 4px;
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    #status {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .statusbar button {
+      padding: 0 6px;
+      font-size: 11px;
+      line-height: 1.3;
+    }
+
+    #progress {
+      inline-size: 90px;
+      block-size: 10px;
+    }
+
+    .secure {
+      inline-size: 16px;
+      text-align: center;
+    }
+
+    iframe {
+      flex: 1 1 0;
+      inline-size: 100%;
+      block-size: auto;
+      min-block-size: 0;
+      background: #fff;
+    }
+
+    .toolbar,
+    .location,
+    .infobar,
+    .statusbar {
+      flex: none;
+    }
+
+    /* "Page blank?" info bar, like a browser's yellow notification bar */
+    .infobar {
+      gap: 6px;
+      align-items: center;
+      padding: 3px 6px;
+      border-block: 1px solid #a0a080;
+      background: #ffffe1;
+      color: #000;
+      font-size: 11px;
+    }
+
+    .infobar[hidden] {
+      display: none;
+    }
+
+    .cols.infobar > * {
+      flex: 0 0 auto;
+    }
+
+    .cols.infobar > span {
+      flex: 1 1 auto;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .infobar button {
+      padding: 0 6px;
+      font-size: 11px;
+    }
+
+    /* Cat Vision (from Cat Explorer v2) */
+    iframe.vision-nyan {
+      animation: nyan 3s linear infinite;
+    }
+
+    @keyframes nyan {
+      to {
+        filter: hue-rotate(360deg) saturate(3);
+      }
+    }
+
+    iframe.vision-grumpy {
+      filter: invert(1) hue-rotate(180deg);
+    }
+
+    iframe.vision-chemistry {
+      filter: blur(2px) contrast(1.4);
+    }
+
+    iframe.vision-serious {
+      filter: grayscale(1) contrast(1.8);
+    }
+
+    iframe.vision-real {
+      filter: sepia(1) saturate(0.6) brightness(0.9);
+    }
+
+    /* 56k dial-up: the page paints in slowly from the top */
+    iframe.dialup {
+      animation: dialup 6s steps(24) both;
+    }
+
+    @keyframes dialup {
+      from {
+        clip-path: inset(0 0 100% 0);
+      }
+
+      to {
+        clip-path: inset(0 0 0 0);
+      }
+    }
+    /* In-cat-nito Mode */
+    body.incognito {
+      background: #2a1f33;
+      color: #e8d8ff;
+    }
+
+    body.incognito .toolbar,
+    body.incognito .location,
+    body.incognito .statusbar {
+      background: #2a1f33;
+      color: #e8d8ff;
+    }
+
+    body.incognito .throbber {
+      background: #4b2a66;
+    }
+
+    /* Laser Pointer Tracker */
+    .laser,
+    .chaser {
+      position: fixed;
+      z-index: 1000;
+      pointer-events: none;
+    }
+
+    .laser {
+      inline-size: 10px;
+      block-size: 10px;
+      margin: -5px 0 0 -5px;
+      border-radius: 50%;
+      background: radial-gradient(#fff 0 20%, #f00 40%, rgb(255 0 0 / 0) 70%);
+      box-shadow: 0 0 10px 4px rgb(255 0 0 / 0.6);
+    }
+
+    .chaser {
+      margin: -16px 0 0 -16px;
+      font-size: 32px;
+      line-height: 1;
+    }
+
+    /* Cat Explorer's own dialogs (Download History, Hairball Diagnostics) */
+    .cx-veil {
+      position: fixed;
+      z-index: 2000;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      background: rgb(0 0 0 / 0.3);
+    }
+
+    .cx-dialog {
+      max-inline-size: 92vw;
+      max-block-size: 86vh;
+      overflow: auto;
+      padding: 8px 12px 12px;
+      border: 2px outset #fff;
+      background: #c0c0c0;
+      color: #000;
+    }
+
+    .cx-dialog h3 {
+      margin: 0 0 8px;
+    }
+
+    .cx-dialog table {
+      border-collapse: collapse;
+      background: #fff;
+      font-size: 11px;
+    }
+
+    .cx-dialog th,
+    .cx-dialog td {
+      padding: 2px 6px;
+      border: 1px solid #a0a0a0;
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    .cx-dialog th {
+      background: #dcdcdc;
+    }
+
+    .cx-console {
+      inline-size: min(460px, 86vw);
+      block-size: 200px;
+      overflow: auto;
+      margin: 0;
+      padding: 6px;
+      background: #000;
+      color: #3f3;
+      font: 12px/1.4 "Courier New", monospace;
+      white-space: pre-wrap;
+    }
+
+    .cx-buttons {
+      display: flex;
+      justify-content: flex-end;
+      gap: 6px;
+      margin-block-start: 8px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="fit rows">
+
+    <div class="shrink cols toolbar">
+      <button class="tb rows" id="back" title="Back (Alt+←)">
+        <ui-picto value="backward"><svg class="ui-picto__image" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><use href="#picto-backward"></use></svg></ui-picto>
+        <span>Back</span>
+      </button>
+      <button class="tb rows" id="forward" title="Forward (Alt+→)">
+        <ui-picto value="forward"><svg class="ui-picto__image" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><use href="#picto-forward"></use></svg></ui-picto>
+        <span>Forward</span>
+      </button>
+      <button class="tb rows" id="reload" title="Reload (F5)">
+        <ui-picto value="loop-old"><svg class="ui-picto__image" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><use href="#picto-loop-old"></use></svg></ui-picto>
+        <span>Reload</span>
+      </button>
+      <button class="tb rows" id="home" title="Home (Alt+Home)">
+        <ui-picto value="home"><svg class="ui-picto__image" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><use href="#picto-home"></use></svg></ui-picto>
+        <span>Home</span>
+      </button>
+      <button class="tb rows" id="search" title="Search Skynet">
+        <ui-picto value="magnifier"><svg class="ui-picto__image" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><use href="#picto-magnifier"></use></svg></ui-picto>
+        <span>Search</span>
+      </button>
+      <button class="tb rows" id="myspace" title="MySpace 93">
+        <img src="https://myspace.windows93.net/favicon.png" alt="">
+        <span>MySpace</span>
+      </button>
+      <button class="tb rows" id="print" title="Print">
+        <ui-picto value="printer"><svg class="ui-picto__image" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><use href="#picto-printer"></use></svg></ui-picto>
+        <span>Print</span>
+      </button>
+      <button class="tb rows" id="stop" title="Stop (Esc)">
+        <ui-picto value="close"><svg class="ui-picto__image" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><use href="#picto-close"></use></svg></ui-picto>
+        <span>Stop</span>
+      </button>
+
+      <div class="inset shrink throbber" title="Cat Explorer"><b>🐱</b></div>
+    </div>
+
+    <div class="shrink cols location">
+      <label for="inputUrl">Location:</label>
+      <img id="favicon" src="./skynet/favicon.png" alt="">
+      <input id="inputUrl" type="text" placeholder="Search Skynet or type a web address" autocomplete="off" spellcheck="false">
+      <button id="go">Go</button>
+    </div>
+
+    <div class="cols infobar" id="infobar" hidden>
+      <span>🙀 Page blank or “refused to connect”? Some sites won't load inside other pages.</span>
+      <button id="ib-options">Show Options</button>
+      <button id="ib-popout">↗ New Window</button>
+      <button id="ib-wayback">🕰 Wayback</button>
+      <button id="ib-close" title="Hide">✕</button>
+    </div>
+
+    <iframe id="page" credentialless class="inset panel" title="Web page"></iframe>
+
+    <div class="shrink cols statusbar">
+      <span class="inset secure" id="secure" title="Security">🔓</span>
+      <span class="inset" id="status">Document: Done</span>
+      <button id="blank" title="Page stuck blank? Get help loading it">🙀 Blank page?</button>
+      <button id="popout" title="Open this page in a new window">↗</button>
+      <progress class="inset" id="progress" max="100" value="0"></progress>
+    </div>
+
+  </div>
+
+  <script>
+    const HOME = "./skynet/index.html?lang=en"
+    const SEARCH = "./skynet/index.html?lang=en&q="
+    const MYSPACE = "https://myspace.windows93.net/"
+
+    const $ = (id) => document.getElementById(id)
+    const iframe = $("page")
+    const urlInput = $("inputUrl")
+
+    let visited = []
+    let index = -1
+    let progressTimer
+
+    /* Sites that refuse to be shown inside a frame. The browser blocks them
+       without telling us, so Cat Explorer keeps a list: a few known ones, plus
+       any you report with "Blank page?". Those go to noframe.html instead. */
+    const OWN = new URL("./", location.href).href
+    const NOFRAME_PAGE = OWN + "noframe.html?url="
+    const KNOWN_NOFRAME = ["regex101.com"]
+    let frameMemory = {}
+    try {
+      frameMemory = JSON.parse(localStorage.getItem("catex.noframe")) || {}
+    } catch {}
+
+    const hostOf = (url) => {
+      try {
+        return new URL(url).hostname.replace(/^www\./, "")
+      } catch {
+        return ""
+      }
+    }
+    const refusesFrames = (host) => frameMemory[host] ?? KNOWN_NOFRAME.includes(host)
+    function rememberFrames(host, refuses) {
+      frameMemory[host] = refuses
+      try {
+        localStorage.setItem("catex.noframe", JSON.stringify(frameMemory))
+      } catch {}
+    }
+
+    // the address being shown (for our "won't load" page, the page it's about)
+    function realUrl(href = visited[index]) {
+      if (href?.startsWith(NOFRAME_PAGE)) return new URL(href).searchParams.get("url")
+      return href
+    }
+
+    /* The Cat Explorer v2 web filter: big sites are swapped for nicer ones */
+    const FILTERS = {
+      "maps.google.": "https://www.openstreetmap.org",
+      "google.": "https://duckduckgo.com",
+      "bing.": "https://www.startpage.com",
+      "yahoo.": "https://www.potatoland.org/shredder/shredder.html",
+      "gmail.": "https://www.no-log.org",
+      "facebook": MYSPACE,
+      "twitter": MYSPACE,
+      "x.com": MYSPACE,
+      "instagram": MYSPACE,
+      "myspace.com": MYSPACE,
+      "youtube.": "https://petittube.com",
+      "dailymotion.": "https://www.ubuweb.com",
+      "amazon.": "https://openlibrary.org",
+      "ebay.": "https://www.wannonce.com",
+      "youporn.": "https://fuckforforestmovie.com",
+      "pornhub.": "https://fuckforforestmovie.com",
+      "xnxx.": "https://fuckforforestmovie.com",
+      "xhamster.": "https://fuckforforestmovie.com",
+      "deezer.": "https://www.musiqueapproximative.net",
+      "soundcloud.": "https://www.musiqueapproximative.net",
+      "spotify.": "https://www.musiqueapproximative.net",
+      "msn.": "https://www.windows93.net",
+      "microsoft.": "https://www.windows93.net",
+    }
+
+    /* ...and some are simply too dangerous */
+    const MALWARE = [
+      "baidu", "live.", "linkedin", "blogspot", "vk.com", "wordpress.com", "pinterest", "tumblr", "paypal.",
+      "apple.", "imdb", "reddit", "4chan", "stackoverflow", "blogger", "adobe.", "thepiratebay", "netflix", "tiktok",
+    ]
+
+    async function warn(message, title) {
+      try {
+        const { alert } = await import("/42/ui/layout/dialog.js")
+        await alert({ tag: "div", style: "white-space: pre-wrap; line-height: 1.45", content: message }, { label: title, icon: "error" })
+      } catch {
+        window.alert(message)
+      }
+    }
+
+    function filter(url) {
+      const lower = url.toLowerCase()
+      if (lower.startsWith(new URL("./", location.href).href)) return url // our own pages
+      for (const [key, swap] of Object.entries(FILTERS)) if (lower.includes(key)) return swap
+      const bad = MALWARE.find((key) => lower.includes(key))
+      if (bad) {
+        warn(
+          `Cat Explorer has blocked access to this page:\n${url}\n\nMalware is malicious software that causes things like private data stealing, loss of time, free knowledge censorship, global mass manipulation and satanic kitten orgies.`,
+          "Danger: Malware Ahead!",
+        )
+        return null
+      }
+      return url
+    }
+
+    function normalize(url) {
+      let href = new URL(url, location.href).href
+      // https pages can't show http pages in a frame, so ask for https
+      if (href.startsWith("http://") && location.protocol === "https:") href = "https://" + href.slice(7)
+      return href
+    }
+
+    function showUrl(href) {
+      const own = OWN
+      href = realUrl(href)
+      // show Skynet pages by their real address, the way v3 does
+      urlInput.value = href.startsWith(own) ? href.replace(own + "skynet/", "https://pierrepapierciseaux.net/.skynet/") : href
+      const u = new URL(href)
+      $("secure").textContent = u.protocol === "https:" ? "🔒" : "🔓"
+      $("favicon").src = href.startsWith(own) ? "./skynet/favicon.png" : `${u.origin}/favicon.ico`
+    }
+
+    function startLoading(href) {
+      document.body.classList.add("loading")
+      let host = href
+      try {
+        host = new URL(href).host || "Skynet"
+      } catch {}
+      $("status").textContent = `Contacting host: ${host}…`
+      const bar = $("progress")
+      bar.value = 0
+      clearInterval(progressTimer)
+      progressTimer = setInterval(() => {
+        bar.value = Math.min(95, bar.value + (100 - bar.value) / 12)
+        if (bar.value > 40) $("status").textContent = `Transferring data from ${host}…`
+      }, 150)
+    }
+
+    function doneLoading() {
+      document.body.classList.remove("loading")
+      clearInterval(progressTimer)
+      $("progress").value = 100
+      $("status").textContent = "Document: Done"
+      setTimeout(() => ($("progress").value = 0), 800)
+    }
+
+    function load(url, addToHistory = true, force = false) {
+      const filtered = filter(url)
+      if (!filtered) return
+      let href = normalize(filtered)
+      // a site we know won't sit in a frame: show the options page instead
+      if (!force && !href.startsWith(OWN) && refusesFrames(hostOf(href))) {
+        href = NOFRAME_PAGE + encodeURIComponent(href)
+      }
+      if (window.catex.dialup) {
+        iframe.classList.remove("dialup")
+        void iframe.offsetWidth
+        iframe.classList.add("dialup")
+      }
+      iframe.src = href
+      showUrl(href)
+      startLoading(href)
+      // another site's page: offer help in case it refuses to load in a frame
+      showInfobar(!href.startsWith(OWN) && !href.startsWith("https://web.archive.org/"))
+      if (addToHistory && visited[index] !== href) {
+        visited = visited.slice(0, index + 1)
+        visited.push(href)
+        index++
+      }
+      updateButtons()
+    }
+
+    function updateButtons() {
+      $("back").disabled = index <= 0
+      $("forward").disabled = index >= visited.length - 1
+    }
+
+    // Typed text: a web address, or a Skynet search
+    function navigate(text) {
+      const value = text.trim()
+      if (!value) return
+      if (/^https?:\/\//i.test(value)) return load(value)
+      if (value.startsWith("https://pierrepapierciseaux.net/.skynet/")) return load(value)
+      if (/^[\w-]+(\.[\w-]+)+(\/\S*)?$/i.test(value)) return load("https://" + value)
+      load(SEARCH + encodeURIComponent(value))
+    }
+
+    const back = () => index > 0 && load(visited[--index], false)
+    const forward = () => index < visited.length - 1 && load(visited[++index], false)
+    const home = () => load(HOME)
+    const reload = () => {
+      startLoading(visited[index] ?? HOME)
+      try {
+        iframe.contentWindow.location.reload()
+      } catch {
+        iframe.src = iframe.src // another site's page: load it again
+      }
+    }
+    const stop = () => {
+      try {
+        iframe.contentWindow.stop()
+      } catch {}
+      doneLoading()
+      $("status").textContent = "Transfer interrupted!"
+    }
+
+    $("back").onclick = back
+    $("forward").onclick = forward
+    $("home").onclick = home
+    $("reload").onclick = reload
+    $("stop").onclick = stop
+    $("search").onclick = () => {
+      load(HOME)
+      urlInput.select()
+    }
+    $("myspace").onclick = () => load(MYSPACE)
+    $("popout").onclick = () => popOut()
+    /* The info bar. The browser won't tell us when a site refuses to load
+       in a frame, so for every outside page we offer the ways around it. */
+    let infobarTimer
+    function showInfobar(on) {
+      clearTimeout(infobarTimer)
+      $("infobar").hidden = !on
+      if (on) infobarTimer = setTimeout(() => ($("infobar").hidden = true), 12000)
+    }
+    $("ib-close").onclick = () => showInfobar(false)
+    $("ib-options").onclick = () => $("blank").click()
+    $("ib-popout").onclick = () => popOut()
+    $("ib-wayback").onclick = () => {
+      const url = realUrl()
+      if (url) window.catex.wayback(url)
+    }
+
+    $("blank").onclick = () => {
+      const url = realUrl()
+      if (!url || url.startsWith(OWN)) {
+        $("status").textContent = "That's one of Cat Explorer's own pages. It should load fine. Try Reload?"
+        return
+      }
+      // remember the site, and show the ways around it
+      rememberFrames(hostOf(url), true)
+      load(NOFRAME_PAGE + encodeURIComponent(url))
+    }
+
+    function popOut(url = realUrl()) {
+      if (!url) return
+      window.open(url.startsWith(OWN) ? url.replace(OWN + "skynet/", "https://pierrepapierciseaux.net/.skynet/") : url, "_blank", "noopener")
+      $("status").textContent = "Opened in a new window. The cat stays here."
+    }
+    $("print").onclick = () => {
+      try {
+        iframe.contentWindow.print()
+      } catch {
+        window.print()
+      }
+    }
+    $("go").onclick = () => navigate(urlInput.value)
+    urlInput.addEventListener("keydown", (e) => e.key === "Enter" && navigate(urlInput.value))
+    urlInput.addEventListener("focus", () => urlInput.select())
+    $("favicon").onerror = function () {
+      this.onerror = null
+      this.src = "./skynet/favicon.png"
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "F5") {
+        e.preventDefault()
+        reload()
+      } else if (e.altKey && e.key === "ArrowLeft") back()
+      else if (e.altKey && e.key === "ArrowRight") forward()
+      else if (e.altKey && e.key === "Home") home()
+      else if (e.key === "Escape" && document.body.classList.contains("loading")) stop()
+      else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "l") {
+        e.preventDefault()
+        urlInput.focus()
+      }
+    })
+
+    iframe.addEventListener("load", () => {
+      doneLoading()
+      // Links followed inside our own pages (Skynet) join the history.
+      // Other sites' pages can't be read, so their address stays as typed.
+      try {
+        const href = iframe.contentWindow.location.href
+        if (href === "about:blank") return
+        if (visited[index] !== href) {
+          visited = visited.slice(0, index + 1)
+          visited.push(href)
+          index++
+        }
+        showUrl(href)
+        updateButtons()
+      } catch {}
+    })
+
+    /* Cat Explorer's own dialogs */
+    function modal(build) {
+      const veil = document.createElement("div")
+      veil.className = "cx-veil"
+      const box = document.createElement("div")
+      box.className = "cx-dialog"
+      veil.append(box)
+      const close = () => {
+        veil.remove()
+        document.removeEventListener("keydown", onKey)
+      }
+      const onKey = (e) => e.key === "Escape" && close()
+      document.addEventListener("keydown", onKey)
+      veil.addEventListener("mousedown", (e) => e.target === veil && close())
+      build(box, close)
+      document.body.append(veil)
+      return close
+    }
+
+    function button(label, onclick) {
+      const b = document.createElement("button")
+      b.textContent = label
+      b.onclick = onclick
+      return b
+    }
+
+    /* Download History: definitely legitimate mid-2000s downloads */
+    const DOWNLOADS = [
+      ["Linkin Park - Numb (Real Version) (not a virus).mp3.exe", "LimeWire", "3.2 MB", "Virus found. Kept anyway."],
+      ["Eminem - Lose Yourself (Live) [RARE].mp3", "KaZaA", "4.1 MB", "Actually a Bill Clinton speech"],
+      ["Darude - Sandstorm.mp3", "LimeWire", "7.4 MB", "Complete"],
+      ["Crazy Frog - Axel F (Extended 47 min Mix).wma", "BearShare", "66.0 MB", "Stalled at 99%"],
+      ["Avril Lavigne - Complicated (Acoustic) (REAL).mp3", "LimeWire", "3.9 MB", "A man reading the lyrics"],
+      ["Shrek 2 (CAM) (DVDRip) xvid.avi", "eDonkey", "702.1 MB", "Is actually Shrek 1"],
+      ["Free_Smileys_Pack_2005.exe", "BonziBuddy", "1.4 MB", "Installed 6 toolbars"],
+      ["Photoshop_CS2_FULL_keygen_WORKS.zip", "Morpheus", "1.1 MB", "Keygen music still playing"],
+      ["All_Star_-_Smash_Mouth_(Shrek_Remix_2).mp3", "Napster", "3.6 MB", "Somebody once told you"],
+      ["how_to_download_more_ram.txt", "Ask Jeeves", "2 KB", "Read 400 times"],
+      ["cat.jpg", "Windows 93.11", "64 KB", "😺 The only real file"],
+    ]
+
+    function downloads() {
+      modal((box, close) => {
+        box.innerHTML = "<h3>📥 Download History</h3>"
+        const table = document.createElement("table")
+        table.innerHTML = "<tr><th>File</th><th>From</th><th>Size</th><th>Status</th></tr>"
+        for (const row of DOWNLOADS) {
+          const tr = table.insertRow()
+          for (const cell of row) tr.insertCell().textContent = cell
+        }
+        box.append(table)
+        const note = document.createElement("p")
+        note.style.margin = "6px 0 0"
+        box.append(note)
+        const buttons = document.createElement("div")
+        buttons.className = "cx-buttons"
+        buttons.append(
+          button("Clear List", () => (note.textContent = "LimeWire will remember. LimeWire always remembers.")),
+          button("Close", close),
+        )
+        box.append(buttons)
+      })
+    }
+
+    /* Hairball Diagnostics */
+    const HAIRBALL = [
+      "CatExplorer Hairball Diagnostics v9.3",
+      "(c) 1993 Feline Systems Inc.",
+      "",
+      "Scanning fur cache.............. OK",
+      "Checking tongue sandpaper....... 98% rough",
+      "Measuring nap backlog........... 16 hours",
+      "Locating hairball in /dev/throat...",
+      "  *hrk*",
+      "  *hrk* *hrk*",
+      "  *HRRRRK*",
+      "",
+      "1 hairball found (14 MB).",
+      "Deposited on: your favorite rug.",
+      "Recommended action: Stare at the wall. Walk away.",
+    ]
+
+    function hairball() {
+      let timer
+      const close = modal((box, close) => {
+        box.innerHTML = "<h3>🐱 Hairball Diagnostics</h3>"
+        const out = document.createElement("pre")
+        out.className = "cx-console"
+        box.append(out)
+        const buttons = document.createElement("div")
+        buttons.className = "cx-buttons"
+        const done = button("Close", () => {
+          clearInterval(timer)
+          close()
+        })
+        buttons.append(done)
+        box.append(buttons)
+        let line = 0
+        timer = setInterval(() => {
+          if (!out.isConnected || line >= HAIRBALL.length) return clearInterval(timer)
+          out.textContent += HAIRBALL[line++] + "\n"
+          out.scrollTop = out.scrollHeight
+        }, 380)
+      })
+      return close
+    }
+
+    /* Cat on Keyboard Mode: a cat walks across the location bar */
+    const MASH = ["asdfghjkl", "kkkkkkkkkkkkk", "ffffffffffffffffff", "=-=-=-=-", "zzzzzzzz", ";;;;;;;;;", "jjjjjjjjjhhhhh", "qwq", "]]]]]]]]", "meow", "0p0p0p0p0"]
+    let mashTimer = null
+
+    function catOnKeyboard(on) {
+      clearTimeout(mashTimer)
+      mashTimer = null
+      if (!on) {
+        $("status").textContent = "The cat has left the keyboard. For now."
+        return
+      }
+      $("status").textContent = "🐾 A cat is walking on the keyboard…"
+      urlInput.value = "" // a paw on Ctrl+A, another on Delete
+      const walk = () => {
+        urlInput.value += MASH[Math.floor(Math.random() * MASH.length)]
+        if (Math.random() < 0.2) {
+          $("status").textContent = "🐾 The cat pressed Enter."
+          navigate(urlInput.value)
+        }
+        mashTimer = setTimeout(walk, 2000 + Math.random() * 3000)
+      }
+      mashTimer = setTimeout(walk, 600)
+    }
+
+    /* Laser Pointer Tracker: a red dot wanders, a cat chases it */
+    let laser = null
+
+    function laserPointer(on) {
+      if (laser) {
+        cancelAnimationFrame(laser.raf)
+        laser.dot.remove()
+        laser.cat.remove()
+        $("status").textContent = `Laser Pointer Tracker: the cat caught the dot ${laser.catches} time${laser.catches === 1 ? "" : "s"}. It is unimpressed.`
+        laser = null
+      }
+      if (!on) return
+      const dot = Object.assign(document.createElement("div"), { className: "laser" })
+      const cat = Object.assign(document.createElement("div"), { className: "chaser", textContent: "🐈" })
+      document.body.append(dot, cat)
+      const W = () => innerWidth
+      const H = () => innerHeight
+      laser = { dot, cat, catches: 0, d: { x: W() / 2, y: H() / 2 }, c: { x: 20, y: H() - 40 }, t: 0, target: { x: W() / 3, y: H() / 3 } }
+      const tick = () => {
+        const L = laser
+        L.t++
+        // the dot darts toward a random spot, then picks another
+        L.d.x += (L.target.x - L.d.x) * 0.12
+        L.d.y += (L.target.y - L.d.y) * 0.12
+        if (Math.hypot(L.target.x - L.d.x, L.target.y - L.d.y) < 4 || L.t % 90 === 0) {
+          L.target = { x: 20 + Math.random() * (W() - 40), y: 60 + Math.random() * (H() - 100) }
+        }
+        // the cat runs after it, a bit slower
+        L.c.x += (L.d.x - L.c.x) * 0.05
+        L.c.y += (L.d.y - L.c.y) * 0.05
+        if (Math.hypot(L.d.x - L.c.x, L.d.y - L.c.y) < 14) {
+          L.catches++
+          $("status").textContent = `🔴 Caught it! (${L.catches}) It got away.`
+          L.target = { x: 20 + Math.random() * (W() - 40), y: 60 + Math.random() * (H() - 100) }
+        }
+        dot.style.transform = `translate(${L.d.x}px, ${L.d.y}px)`
+        cat.style.transform = `translate(${L.c.x}px, ${L.c.y}px) scaleX(${L.d.x < L.c.x ? 1 : -1})`
+        L.raf = requestAnimationFrame(tick)
+      }
+      laser.raf = requestAnimationFrame(tick)
+    }
+
+    /* In-cat-nito Mode */
+    function incognito(on) {
+      document.body.classList.toggle("incognito", on)
+      document.querySelector(".throbber b").textContent = on ? "😼" : "🐱"
+      if (on) {
+        $("status").textContent = "In-cat-nito: nobody will know where you've been. Except the cat. The cat knows."
+      } else {
+        // like a cat, it forgets everything the moment you look away
+        window.catex.clearHistory()
+        $("status").textContent = "In-cat-nito off. Your browsing has been forgotten, like a cat's promise."
+      }
+    }
+
+    /* For the menu bar (CatExplorer.js) */
+    window.catex = {
+      downloads,
+      hairball,
+      catOnKeyboard,
+      laserPointer,
+      incognito,
+      playDialup() {
+        const sound = new Audio("./dial_up.mp3")
+        sound.play().catch(() => {})
+        return sound
+      },
+      go: load,
+      navigate,
+      // the page being shown, for Favorites > Add to Favorites
+      current: () => visited[index],
+      popOut,
+      // archived copies on the Wayback Machine can usually be shown in a frame
+      wayback: (url) => load("https://web.archive.org/web/" + url, true, true),
+      forceLoad: (url) => load(url, true, true),
+      remembers: (host) => refusesFrames(host),
+      forget: (host) => rememberFrames(host, false),
+      back,
+      forward,
+      home,
+      reload,
+      stop,
+      dialup: false,
+      vision(name) {
+        iframe.classList.remove("vision-nyan", "vision-grumpy", "vision-chemistry", "vision-serious", "vision-real")
+        if (name) iframe.classList.add("vision-" + name)
+        window.catex.visionName = name
+      },
+      visionName: null,
+      clearHistory() {
+        const current = visited[index]
+        visited = current ? [current] : []
+        index = visited.length - 1
+        updateButtons()
+        try {
+          iframe.contentWindow.sessionStorage.clear()
+        } catch {}
+      },
+      setUserAgent(text) {
+        $("status").textContent = `User-Agent: ${text}`
+      },
+    }
+
+    home()
+  </script>
+
+</body>
+
+</html>

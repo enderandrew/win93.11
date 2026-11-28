@@ -1,0 +1,19 @@
+{
+  name: "Oregon Trail",
+  command: "oregon",
+  description: "Travel the Oregon Trail. You will die from dysentery and everything else.",
+  categories: ["Games", "Simulation", "Education"],
+
+  dialog: {
+    width: 1300,
+    height: 900,
+    resizable: true,
+    maximizable: true,
+    minimizable: true,
+    pivot: "center",
+	inset: false,
+  },
+
+  about: "./about.md",
+  module: "./Oregon.js",
+}

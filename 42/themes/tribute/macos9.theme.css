@@ -1,0 +1,447 @@
+/**
+ * Name: Mac OS 9 Platinum
+ * Style: Late 90s Apple Classic Macintosh Platinum Interface
+ */
+
+@import url("./assets/pixel-font-fix.css");
+
+@font-face {
+  font-family: Tomo;
+  src:
+    url("./windows9x/fonts/tomo/Tomo.woff2") format("woff2"),
+    url("./windows9x/fonts/tomo/Tomo.woff") format("woff"),
+    url("./windows9x/fonts/tomo/Tomo.ttf") format("opentype");
+  font-weight: normal;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: Chicago;
+  src:
+    url("./macos6/fonts/ChiKareGo2.woff2") format("woff2"),
+    url("./macos6/fonts/ChiKareGo2.woff") format("woff"),
+    url("./macos6/fonts/ChiKareGo2.ttf") format("opentype");
+  font-weight: normal;
+  font-style: normal;
+  font-display: block;
+  size-adjust: 140%;
+}
+
+.theme--macos9,
+.theme--macos6,
+:root:not(.themed) {
+  --theme: "macos9";
+
+  --theme-light: true;
+  --theme-dark: false;
+
+  --xxxs: 0.125;
+  --xxs: 0.25;
+  --xs: 0.5;
+  --sm: 0.75;
+  --md: 1;
+  --lg: 1.5;
+  --xl: 2;
+  --xxl: 3.25;
+  --xxxl: 5;
+
+  --px: 1px;
+  --main-unit: 8px;
+  --group-border-collpase: 0;
+
+  /* --- Mac OS 9 Platinum Palette --- */
+  --mac-platinum-base: #dcdcdc;
+  --mac-platinum-light: #ececec;
+  --mac-platinum-hilight: #ffffff;
+  --mac-platinum-shadow: #888888;
+  --mac-platinum-dark: #404040;
+  --mac-border-frame: #242424;
+
+  /* Classic Mac OS Blue / Lavender Accent */
+  --mac-accent-blue: #375da6;
+  --mac-accent-light: #b4c8ea;
+  --mac-accent-dark: #1b3569;
+
+  --font-sans: "Charcoal", Chicago, "Geneva", var(--font-emoji-ff), sans-serif;
+  --font-sans-fs: 11px;
+  --font-sans-lh: 1.35;
+
+  --font-mono: Tomo, monospace;
+  --font-mono-fs: 11px;
+  --font-mono-lh: calc(14 / 11);
+
+  --heading-lh: 1.1;
+
+  --main-bg: var(--mac-platinum-base);
+  --main-fg: #000000;
+  --highlight-bg: var(--mac-accent-blue);
+  --highlight-fg: #ffffff;
+  --code-bg: #f5f5f5;
+
+  --dialog-pa: 0;
+  --dialog-gap: 0;
+  --dialog-bdw: 1px;
+  --menu-bdw: 1px;
+  --button-bdw: 1px;
+
+  /* Platinum Window Bevels & Shadows */
+  --dialog-bsh: 2px 3px 10px rgba(0, 0, 0, 0.35), 0 0 0 1px var(--mac-border-frame);
+  --balloon-bsh: 2px 3px 8px rgba(0, 0, 0, 0.25);
+  --menu-bsh: 2px 3px 8px rgba(0, 0, 0, 0.3);
+
+  /* --- Desktop Wallpaper: Mac OS 9 Default Steel Blue Gradient --- */
+  --desktop-bg:
+    linear-gradient(
+      to bottom left,
+      #5a7fa8 0%,
+      #44678f 45%,
+      #2f4c70 80%,
+      #213752 100%
+    );
+  --desktop-fg: #ffffff;
+  --desktop__icon-bg: transparent;
+  --icon-gap: 2px;
+  --icon-fs: 10px;
+
+  .ui-icon__label {
+    padding: 1px 4px;
+    border-radius: 2px;
+    color: #ffffff;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+  }
+
+  ui-icon:focus .ui-icon__label,
+  ui-icon.selected .ui-icon__label {
+    background: var(--mac-accent-blue);
+    text-shadow: none;
+  }
+
+  /* --- Input Fields --- */
+  --field-bg: #ffffff;
+  --field-fg: #000000;
+  --field-bdw: 1px;
+  --field-bds: solid;
+  --field-focus-ol: none;
+  --field-focus-bsh: 0 0 0 2px var(--mac-accent-light), inset 1px 1px 1px rgba(0, 0, 0, 0.2);
+
+  input:not([type="button"], [type="checkbox"], [type="radio"], [type="range"], [type="reset"], [type="submit"]),
+  textarea,
+  select {
+    background: #ffffff;
+    border: 1px solid var(--mac-platinum-dark);
+    box-shadow: inset 1px 1px 2px rgba(0, 0, 0, 0.2);
+    border-radius: 2px;
+    padding: 2px 4px;
+    color: #000000;
+  }
+
+  /* --- Platinum 3D Rounded Buttons --- */
+  --button-bg:
+    linear-gradient(
+      to bottom,
+      #ffffff 0%,
+      var(--mac-platinum-light) 15%,
+      var(--mac-platinum-base) 80%,
+      #c4c4c4 100%
+    );
+  --button-fg: #000000;
+
+  button,
+  .button,
+  input:is([type="button"], [type="reset"], [type="submit"]) {
+    font-family: var(--font-sans);
+    font-size: var(--font-sans-fs);
+    background: var(--button-bg);
+    border: 1px solid var(--mac-platinum-dark);
+    border-radius: 4px;
+    padding: 2px 10px;
+    box-shadow:
+      inset 1px 1px 0 #ffffff,
+      inset -1px -1px 0 var(--mac-platinum-shadow),
+      0 1px 1px rgba(0, 0, 0, 0.15);
+    text-indent: 0;
+
+    &:hover:not(:disabled) {
+      background:
+        linear-gradient(
+          to bottom,
+          #ffffff 0%,
+          #f4f4f4 20%,
+          #e2e2e2 80%,
+          #cecece 100%
+        );
+    }
+
+    &:is(:active, .active):not(:disabled) {
+      background:
+        linear-gradient(
+          to bottom,
+          #adadad 0%,
+          var(--mac-platinum-base) 20%,
+          var(--mac-platinum-light) 100%
+        );
+      box-shadow:
+        inset 1px 1px 1px rgba(0, 0, 0, 0.4),
+        inset -1px -1px 0 #ffffff;
+      transform: translateY(1px);
+    }
+
+    /* Primary Default Ring (Mac OS 9 double-border ring) */
+    &.primary,
+    &[default] {
+      box-shadow:
+        0 0 0 1px var(--mac-platinum-base),
+        0 0 0 2px var(--mac-platinum-dark),
+        inset 1px 1px 0 #ffffff,
+        inset -1px -1px 0 var(--mac-platinum-shadow);
+    }
+
+    &:is(.disabled, [disabled], :disabled) {
+      opacity: 0.55;
+      color: #777777;
+      box-shadow: none;
+    }
+  }
+
+  /* --- Checkboxes & Radios --- */
+  input[type="checkbox"],
+  input[type="radio"] {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 12px;
+    height: 12px;
+    border: 1px solid var(--mac-platinum-dark);
+    background: #ffffff;
+    box-shadow: inset 1px 1px 1px rgba(0, 0, 0, 0.2);
+    vertical-align: middle;
+    position: relative;
+    margin-right: 4px;
+
+    &:checked {
+      background: var(--mac-accent-blue);
+      box-shadow: inset 1px 1px 1px rgba(0, 0, 0, 0.4);
+    }
+  }
+
+  input[type="checkbox"] {
+    border-radius: 2px;
+    &:checked::after {
+      content: "";
+      position: absolute;
+      left: 3px;
+      top: 1px;
+      width: 3px;
+      height: 6px;
+      border: solid #ffffff;
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg);
+    }
+  }
+
+  input[type="radio"] {
+    border-radius: 50%;
+    &:checked::after {
+      content: "";
+      position: absolute;
+      left: 3px;
+      top: 3px;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: #ffffff;
+    }
+  }
+
+  /* --- Window Chrome (Platinum Pinstripes) --- */
+  ui-dialog {
+    border-radius: 5px 5px 0 0;
+    overflow: hidden;
+    background: var(--mac-platinum-base);
+    border: 1px solid var(--mac-border-frame);
+  }
+
+  .ui-dialog__header {
+    background-color: var(--mac-platinum-base);
+    border-bottom: 1px solid var(--mac-platinum-shadow);
+    position: relative;
+    padding: 3px 6px;
+    height: 18px;
+
+    /* Pinstriped titlebar running behind title plate */
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 2px 4px;
+      z-index: 0;
+      background:
+        repeating-linear-gradient(
+          to bottom,
+          #ffffff 0px,
+          #ffffff 1px,
+          #8a8a8a 1px,
+          #8a8a8a 2px
+        );
+      opacity: 0.45;
+    }
+
+    ui-dialog[active] &::after {
+      opacity: 0.95;
+      background:
+        repeating-linear-gradient(
+          to bottom,
+          #ffffff 0px,
+          #ffffff 1px,
+          #5a5a5a 1px,
+          #5a5a5a 2px
+        );
+    }
+  }
+
+  /* Centered Window Title Pill */
+  .ui-dialog__title {
+    position: relative;
+    z-index: 1;
+    margin: 0 auto;
+    padding: 0 8px;
+    background: var(--mac-platinum-base);
+    box-shadow: 0 0 0 2px var(--mac-platinum-base);
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: bold;
+    color: #000000;
+  }
+
+  ui-dialog:not([active]) .ui-dialog__title {
+    color: #666666;
+  }
+
+  /* Platinum Window Buttons (Close Box & WindowShade) */
+  .ui-dialog__button {
+    position: relative;
+    z-index: 2;
+    width: 12px;
+    height: 12px;
+    min-width: 12px;
+    padding: 0;
+    margin: 0 2px;
+    border-radius: 2px;
+    border: 1px solid var(--mac-platinum-dark);
+    background:
+      linear-gradient(
+        to bottom,
+        #ffffff 0%,
+        var(--mac-platinum-base) 100%
+      );
+    box-shadow: inset 1px 1px 0 #ffffff;
+
+    &:is(:active, .active) {
+      background: #7a7a7a;
+      box-shadow: inset 1px 1px 2px rgba(0, 0, 0, 0.6);
+    }
+  }
+
+  .ui-dialog__button--close {
+    order: 0;
+  }
+
+  .ui-dialog__button--minimize,
+  .ui-dialog__button--maximize {
+    order: 10;
+  }
+
+  /* --- Menus & Taskbar --- */
+  #taskbar,
+  ui-menubar {
+    background:
+      linear-gradient(
+        to bottom,
+        #ffffff 0%,
+        var(--mac-platinum-light) 10%,
+        var(--mac-platinum-base) 100%
+      );
+    border-bottom: 1px solid var(--mac-platinum-shadow);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+  }
+
+  ui-menu {
+    background: var(--mac-platinum-light);
+    border: 1px solid var(--mac-platinum-dark);
+    border-radius: 0 0 4px 4px;
+    box-shadow: var(--menu-bsh);
+  }
+
+  .ui-menu__menuitem--highlight,
+  .ui-menu__menuitem:hover {
+    background: var(--mac-accent-blue) !important;
+    color: #ffffff !important;
+  }
+
+  /* --- Tabs --- */
+  --tabs__tab-pa-x: 10px;
+  --tabs__tab-pa-y: 4px;
+  --tabs-overlap: 2px;
+
+  .ui-tabs__tab {
+    background: var(--mac-platinum-base);
+    border: 1px solid var(--mac-platinum-shadow);
+    border-bottom: none;
+    border-radius: 4px 4px 0 0;
+    font-family: var(--font-sans);
+    color: #222222;
+
+    &[aria-selected="true"] {
+      background: var(--mac-platinum-light);
+      border-color: var(--mac-platinum-dark);
+      font-weight: bold;
+    }
+  }
+
+  /* --- Platinum Proportional Scrollbars --- */
+  :not(.scrollbar-overlay) {
+    &::-webkit-scrollbar {
+      width: 15px;
+      height: 15px;
+      background:
+        repeating-linear-gradient(
+          45deg,
+          #e4e4e4 0px,
+          #e4e4e4 1px,
+          #efefef 1px,
+          #efefef 3px
+        );
+      border-left: 1px solid var(--mac-platinum-shadow);
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background:
+        linear-gradient(
+          to right,
+          #ffffff 0%,
+          var(--mac-platinum-base) 30%,
+          #c8c8c8 100%
+        );
+      border: 1px solid var(--mac-platinum-dark);
+      border-radius: 3px;
+      box-shadow: inset 1px 1px 0 #ffffff;
+    }
+
+    &::-webkit-scrollbar-button {
+      width: 15px;
+      height: 15px;
+      background:
+        linear-gradient(
+          to bottom,
+          #ffffff 0%,
+          var(--mac-platinum-base) 100%
+        );
+      border: 1px solid var(--mac-platinum-dark);
+      box-shadow: inset 1px 1px 0 #ffffff;
+    }
+
+    &::-webkit-scrollbar-button:active {
+      background: #888888;
+      box-shadow: inset 1px 1px 2px rgba(0, 0, 0, 0.4);
+    }
+  }
+}

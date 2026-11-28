@@ -1,0 +1,9 @@
+{
+	name: "column",
+	command: "column",
+	categories: ["Terminal", "Filesystem"],
+	module: "column.js",
+	terminal: true,
+	multiple: true,
+	catalogable: false,
+}

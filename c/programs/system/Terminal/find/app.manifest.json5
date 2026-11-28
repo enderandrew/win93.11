@@ -1,0 +1,9 @@
+{
+	name: "find",
+	command: "find",
+	categories: ["Terminal", "Filesystem"],
+	module: "find.js",
+	terminal: true,
+	multiple: true,
+	catalogable: false,
+}

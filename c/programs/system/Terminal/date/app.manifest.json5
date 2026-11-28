@@ -1,0 +1,21 @@
+// One module, several names (the second ones are the MS-DOS names)
+[
+	{
+		name: "date",
+		command: "date",
+		categories: ["Terminal", "System"],
+		module: "date.js",
+		terminal: true,
+		multiple: true,
+		catalogable: false,
+	},
+	{
+		name: "time",
+		command: "time",
+		categories: ["Terminal", "System"],
+		module: "date.js",
+		terminal: true,
+		multiple: true,
+		catalogable: false,
+	},
+]

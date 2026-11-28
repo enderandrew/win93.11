@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fortune Cookie</title>
+  <style>
+    html,
+    body {
+      block-size: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: #000;
+      color: #222;
+      font-family: "Times New Roman", Georgia, serif;
+      user-select: none;
+    }
+
+    main {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: safe center;
+      gap: 6px;
+      block-size: 100%;
+      box-sizing: border-box;
+      padding: 6px;
+    }
+
+    #cookie {
+      max-inline-size: 90%;
+      max-block-size: 44%;
+      min-block-size: 0;
+      object-fit: contain;
+      cursor: pointer;
+    }
+
+    /* a quick shake before the cookie cracks */
+    .shake {
+      animation: shake 0.45s linear;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translate(0, 0) rotate(0); }
+      15% { transform: translate(-6px, 2px) rotate(-3deg); }
+      30% { transform: translate(5px, -2px) rotate(3deg); }
+      45% { transform: translate(-4px, 1px) rotate(-2deg); }
+      60% { transform: translate(4px, -1px) rotate(2deg); }
+      75% { transform: translate(-2px, 1px) rotate(-1deg); }
+      90% { transform: translate(2px, 0) rotate(1deg); }
+    }
+
+    /* Old Cookie: it's been in the drawer since 1997 */
+    #cookie.stale {
+      filter: sepia(0.8) hue-rotate(50deg) saturate(1.6) brightness(0.8);
+    }
+
+    body.queasy main {
+      animation: queasy 2.4s ease-in-out 2;
+    }
+
+    @keyframes queasy {
+      0%, 100% { transform: none; filter: none; }
+      25% { transform: rotate(-2deg) scale(1.02); filter: hue-rotate(60deg) blur(0.5px); }
+      50% { transform: rotate(2deg) scale(0.98); filter: hue-rotate(90deg) saturate(1.8); }
+      75% { transform: rotate(-1deg) scale(1.01); filter: hue-rotate(40deg) blur(1px); }
+    }
+
+    /* the paper slip: click it to flip it over */
+    #slip {
+      inline-size: min(320px, 90%);
+      transform: rotate(var(--tilt, 0deg));
+      perspective: 600px;
+      cursor: pointer;
+      animation: slip-in 0.35s ease-out;
+    }
+
+    #slip[hidden] {
+      display: none;
+    }
+
+    @keyframes slip-in {
+      from {
+        opacity: 0;
+        transform: translateY(-14px) scale(0.85) rotate(0deg);
+      }
+    }
+
+    .flipper {
+      display: grid;
+      transition: transform 0.5s ease;
+      transform-style: preserve-3d;
+    }
+
+    #slip.flipped .flipper {
+      transform: rotateY(180deg);
+    }
+
+    .face {
+      grid-area: 1 / 1;
+      display: grid;
+      place-content: center;
+      padding: 6px 12px;
+      box-sizing: border-box;
+      border-radius: 2px;
+      background: #fffdf3;
+      box-shadow: 0 2px 6px rgb(0 0 0 / 0.5);
+      font-size: 14px;
+      line-height: 1.25;
+      text-align: center;
+      text-wrap: balance;
+      backface-visibility: hidden;
+    }
+
+    .back {
+      transform: rotateY(180deg);
+      font-size: 12px;
+    }
+
+    .back b {
+      color: #b00;
+      font-size: 10px;
+      letter-spacing: 1px;
+    }
+
+    .numbers {
+      margin: 2px 0 4px;
+      font: bold 15px "Courier New", monospace;
+      letter-spacing: 1px;
+    }
+
+    .learn {
+      font-size: 10px;
+      line-height: 1.2;
+    }
+
+    .stale-slip .face {
+      background: #e8e2b8;
+      color: #463;
+    }
+
+    .restaurant {
+      color: #c9a227;
+      font-size: 11px;
+      letter-spacing: 0.5px;
+      text-align: center;
+    }
+
+    .restaurant b {
+      color: #f2d16b;
+    }
+
+    .hint {
+      color: #888;
+      font-size: 11px;
+      text-align: center;
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+    <div class="restaurant" id="restaurant"></div>
+    <img id="cookie" src="./fortune-closed.jpg" alt="A fortune cookie. Click to open it." draggable="false">
+    <div id="slip" hidden title="Click to flip it over">
+      <div class="flipper">
+        <div class="face front" id="front"></div>
+        <div class="face back" id="back"></div>
+      </div>
+    </div>
+    <div class="hint" id="hint">Click the cookie</div>
+  </main>
+
+<script>
+    const $ = (id) => document.getElementById(id)
+    const cookie = $("cookie")
+    const slip = $("slip")
+    const hint = $("hint")
+    const SEEN = "fortune.seen" // so you don't get the same fortune twice in a row
+
+    let fortunes = []
+    let open = false
+    let busy = false
+    let stale = false
+    let soundOn = true
+    let currentRestaurant = ""
+    // The ending added to every fortune ("" for none)
+    let ending = ""
+    try {
+      soundOn = localStorage.getItem("fortune.sound") !== "off"
+      ending = localStorage.getItem("fortune.ending") ?? ""
+    } catch {}
+
+    /* Where you just ate: food and computer puns only */
+    const RESTAURANTS = [
+      "Admiral Tso’s Naval Fleet & Fryer",
+      "Ambassador Dumpling’s Diplomatic Immunity",
+      "Baud-Bao Express",
+      "Between a Wok and a Hard Place",
+      "BSOD (Blue Screen of Dumplings)",
+      "Chop Suey Generis",
+      "Chop Suey You in Court",
+      "Chopstick Overclockers",
+      "Chow Mein in the Middle Attack",
+      "Corporal Tso’s Tactical Poultry",
+      "Crab Rangoon Memory Leak",
+      "Department of Motor Veggies & Lo Mein",
+      "Dial-Up Dim Sum",
+      "Dim Sum-body to Love",
+      "Don't Stop Be-Beefin'",
+      "Egg Roll Call",
+      "Egg Roll with the Punches",
+      "Every Day I'm Brusselin' (Dim Sum Edition)",
+      "Fat Duck Surprise",
+      "Fortune Cookie Manufacturing Malfunction",
+      "Fried Rice 404",
+      "General Disarray’s Chicken Shack",
+      "General Tso's Totally Legit Chicken",
+      "General Tso’s Dishonorable Discharge",
+      "General Tso’s Stack Overflow",
+      "General Tso’s Uncle's Roomate's Kitchen",
+      "Golden Buffet of Infinite Regret",
+      "Hot and Sourpatch Kids Soup",
+      "Hot Pot 127.0.0.1",
+      "Hot Pot Swap File",
+      "Kung Pao Kernel Panic",
+      "Lo Mein Frame",
+      "Lukewarm Dynasty Buffet",
+      "Mall Food Court Sample on a Toothpick",
+      "MSG Messenger",
+      "MSG: Metal Gear Solid",
+      "Mystery Meat on a Tiny Sword",
+      "Not-so-Golden Buffet",
+      "Orange Chicken Overflow Error",
+      "Orange with Green Spots Chicken",
+      "Packet Loss Peking Duck",
+      "Panda Supreme Court",
+      "Pork Fried Cache",
+      "Private Tso’s Basic Training Mess Hall",
+      "Puppy Chow Mein Cafe",
+      "Rice, Rice, Baby",
+      "Rolling in the Crepe (Peking Style)",
+      "Sesame Street Chicken Cafe",
+      "Sneezing Sneeze-Guard Buffet",
+      "Spring Roll Back",
+      "sudo apt-get fried-rice",
+      "Sweet & Sour Grapes",
+      "The Bottomless Soup Dumpling",
+      "The Crabby Ragoon",
+      "The Dumpling Directory",
+      "The Great Wall of Sodium",
+      "The Infinite Chopstick Loop",
+      "The Lucky Noodle Emporium",
+      "The Noodle Incident",
+      "The Second-Degree Burn Soup Dumpling",
+      "The Tepid Heat Lamp Palace",
+      "The Wok of Shame",
+      "Too Hot to Pot",
+      "Trash Panda Express",
+      "Unlicensed General Tso's Boot Camp",
+      "Unlimited Crab Rangoon Liability Waiver",
+      "Wok and Roll All Nite",
+      "Wok Around the Clock",
+      "Wok Hard, Play Hard",
+      "Wok Like an Egyptian",
+      "Wok This Way",
+    ]
+
+    function pickRestaurant() {
+      currentRestaurant = RESTAURANTS[Math.floor(Math.random() * RESTAURANTS.length)]
+      const el = $("restaurant")
+      el.replaceChildren("🥡 Thank you for dining at ", Object.assign(document.createElement("b"), { textContent: currentRestaurant }))
+    }
+
+    pickRestaurant()
+
+    fetch("./fortunes.json")
+      .then((r) => r.json())
+      .then((list) => (fortunes = list))
+      .catch(() => (fortunes = ["The fortune file is missing. That itself is a fortune."]))
+
+    const pick = (list) => list[Math.floor(Math.random() * list.length)]
+
+    // Pick a fortune you haven't seen yet; start over once you've seen them all
+    function pickFortune() {
+      let seen = []
+      try {
+        seen = JSON.parse(localStorage.getItem(SEEN)) || []
+      } catch {}
+      if (seen.length >= fortunes.length) seen = []
+      const unseen = fortunes.map((_, i) => i).filter((i) => !seen.includes(i))
+      const i = pick(unseen)
+      seen.push(i)
+      try {
+        localStorage.setItem(SEEN, JSON.stringify(seen))
+      } catch {}
+      return fortunes[i]
+    }
+
+    /* The back of the slip: lucky numbers, and a word of Chinese */
+    const LOST = [4, 8, 15, 16, 23, 42]
+    const NOTABLE = [7, 13, 23, 42, 69, 101, 404, 420, 666, 777, 1337, 1984, 2001, 8008, 31337, 80085, 90210, 525600, 8675309]
+    const LEARN = [
+      ["饼干", "bǐnggān", "Cookie"],
+      ["幸运", "xìngyùn", "Lucky"],
+      ["你好", "nǐ hǎo", "Hello"],
+      ["谢谢", "xièxie", "Thank you"],
+      ["筷子", "kuàizi", "Chopsticks"],
+      ["猫", "māo", "Cat"],
+      ["茶", "chá", "Tea"],
+      ["电脑", "diànnǎo", "Computer"],
+      ["朋友", "péngyou", "Friend"],
+      ["米饭", "mǐfàn", "Rice"],
+    ]
+
+    function luckyNumbers() {
+      if (Math.random() < 0.5) return { numbers: LOST, lost: true }
+      const pool = [...NOTABLE]
+      const numbers = []
+      while (numbers.length < 6) numbers.push(...pool.splice(Math.floor(Math.random() * pool.length), 1))
+      return { numbers, lost: false }
+    }
+
+    function fillBack() {
+      const back = $("back")
+      back.textContent = ""
+      const title = document.createElement("b")
+      const nums = document.createElement("div")
+      nums.className = "numbers"
+      const learn = document.createElement("div")
+      learn.className = "learn"
+      if (stale) {
+        title.textContent = "BEST BEFORE"
+        nums.textContent = "06/1997"
+        learn.textContent = "Do not eat. (Too late.)"
+      } else {
+        const { numbers, lost } = luckyNumbers()
+        title.textContent = "LUCKY NUMBERS"
+        nums.textContent = numbers.join("  ")
+        const [hanzi, pinyin, english] = pick(LEARN)
+        learn.textContent = `Learn Chinese: ${english} = ${hanzi} (${pinyin})`
+        if (lost) learn.textContent += " · Enter the numbers every 108 minutes."
+        learn.append(document.createElement("br"), `Compliments of ${currentRestaurant}`)
+      }
+      back.append(title, nums, learn)
+    }
+
+    // Break a two-sentence fortune between its sentences
+    function showFortune(text) {
+      if (ending) text = text.replace(/[.!?]*$/, "") + `… ${ending}.`
+      const front = $("front")
+      front.textContent = ""
+      const at = text.indexOf(". ")
+      if (at > 0 && at < text.length - 3) {
+        front.append(text.slice(0, at + 1), document.createElement("br"), text.slice(at + 2))
+      } else {
+        front.textContent = text
+      }
+      fillBack()
+      const tilt = (2 + Math.random() * 3) * (Math.random() < 0.5 ? -1 : 1)
+      slip.style.setProperty("--tilt", `${tilt}deg`)
+      slip.classList.remove("flipped")
+      slip.classList.toggle("stale-slip", stale)
+      slip.hidden = false
+    }
+
+    slip.addEventListener("click", () => {
+      slip.classList.toggle("flipped")
+      hint.textContent = slip.classList.contains("flipped") ? "Click the slip to flip it back" : "Click the cookie for a new one"
+    })
+
+    const SICK = [
+      "You will spend the evening getting to know your bathroom.",
+      "A great journey awaits you. It is a short one, and it is urgent.",
+      "Your stomach has filed a formal complaint.",
+      "Something you ate is about to make a comeback.",
+      "You will soon feel a deep connection with a bucket.",
+      "Fortune favors the bold. Your digestive system does not.",
+    ]
+
+    function newCookie(old = false) {
+      busy = false
+      open = false
+      stale = old
+      pickRestaurant()
+      document.body.classList.remove("queasy")
+      cookie.classList.toggle("stale", old)
+      cookie.src = "./fortune-closed.jpg"
+      slip.hidden = true
+      hint.textContent = old ? "It smells… fine? Click to eat it anyway" : "Click the cookie"
+    }
+
+    function crack() {
+      if (busy || (!stale && fortunes.length === 0)) return
+      if (open) return newCookie()
+      busy = true
+      if (soundOn) new Audio("./cookie.mp3").play().catch(() => {})
+      cookie.classList.add("shake")
+      cookie.addEventListener(
+        "animationend",
+        () => {
+          cookie.classList.remove("shake")
+          cookie.src = "./fortune-opened.jpg"
+          open = true
+          busy = false
+          if (stale) {
+            showFortune(pick(SICK))
+            document.body.classList.add("queasy")
+            hint.textContent = "🤢 Food poisoning. File → New Cookie to recover."
+          } else {
+            showFortune(pickFortune())
+            hint.textContent = "Click the slip to flip it · Click the cookie for a new one"
+          }
+        },
+        { once: true },
+      )
+    }
+
+    cookie.addEventListener("click", crack)
+
+    /* For the menu bar (Fortune.js) */
+    window.fortune = {
+      newCookie: () => newCookie(false),
+      oldCookie: () => newCookie(true),
+      crack,
+      sound: () => soundOn,
+      setSound(on) {
+        soundOn = on
+        try {
+          localStorage.setItem("fortune.sound", on ? "on" : "off")
+        } catch {}
+      },
+      ending: () => ending,
+      setEnding(text) {
+        ending = text
+        try {
+          localStorage.setItem("fortune.ending", text)
+        } catch {}
+      },
+      restaurant: () => currentRestaurant,
+      currentText: () => (slip.hidden ? "" : $("front").textContent),
+    }
+  </script>
+</body>
+
+</html>

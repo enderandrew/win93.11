@@ -1,0 +1,19 @@
+{
+  name: "Sonic the Hedgehog 2",
+  command: "sonic2",
+  description: "Classic 1992 high-speed sequel featuring Sonic & Tails in WebAssembly.",
+  categories: ["Games", "Arcade"],
+  about: "./about.md",
+
+  dialog: {
+    width: 960,
+    height: 720,
+    resizable: true,
+    maximizable: true,
+    minimizable: true,
+    pivot: "center",
+    inset: false,
+  },
+
+  module: "./Sonic2.js",
+}

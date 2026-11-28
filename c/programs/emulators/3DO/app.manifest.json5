@@ -1,0 +1,49 @@
+{
+  name: "3DO",
+  command: "threedo",
+  description: "https://github.com/EmulatorJS/opera-libretro",
+  categories: ["Emulator"],
+  suspendIntensiveTasks: true,
+
+  // RetroArch core (/c/libs/retroarch/cores/opera-wasm.data); BIOS files go in
+  // /c/libs/retroarch/bios/opera/
+  options: {
+    core: "opera",
+    // rewind can't keep up with these consoles' save states
+    rewindEnabled: false,
+    aspectRatio: 1.333,
+  },
+
+  width: 320,
+  height: 240,
+  inset: true,
+  maximized: "{{pointer.isTouch}}",
+  resizable: false,
+
+  decode: {
+    types: [
+      {
+        description: "MAME compressed hard disk image",
+        accept: { "application/x-mame-chd": [".chd"] },
+      },
+      {
+        description: "CD image",
+        accept: { "application/vnd.efi.iso": [".iso"] },
+      },
+      {
+        description: "CD image cuesheet",
+        accept: { "application/x-cue": [".cue"] },
+      },
+      {
+        description: "Raw CD image",
+        accept: { "application/octet-stream": [".bin"] },
+      },
+      {
+        description: "Compressed 3DO disc",
+        accept: { "application/zip": [], "application/x-7z-compressed": [] },
+      },
+    ],
+  },
+
+  document: "./index.html",
+}

@@ -1,0 +1,14 @@
+{
+  name: "Cat Explorer",
+  command: "catexplorer",
+  categories: ["Browser", "Internet", "Network"],
+
+  width: 800,
+  height: 600,
+  inset: false,
+  maximizable: true,
+  resizable: true,
+
+  module: "./CatExplorer.js",
+  document: "./index.html",
+}

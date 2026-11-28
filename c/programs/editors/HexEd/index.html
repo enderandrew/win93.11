@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="user-scalable=no, initial-scale=1, maximum-scale=1, minimum-scale=1" />
+  <title>HexEd</title>
+  <meta name="author" content="jankenpopp, zombectro">
+  <meta name="google" content="notranslate" />
+<!--
+  HexEd, ported from Windows 93 v2 to run as a standalone v3 document app.
+
+  v2 HexEd relied on the v2 window frame (open/save/undo/redo via $iframeInit) and on
+  v2's sys42.js helpers ($el, $key, $wheel, $undo, $io). Neither exists in v3, so this
+  page carries small replacements for all of them and its own Open/Save/Undo/Redo bar.
+
+  Keys: arrows, PageUp/PageDown, Home/End move the cursor.
+        Hex pane: type 0-9 a-f to edit, Space skips a nibble, Enter goes down a line.
+        Text pane: type any character to overwrite the byte.
+        Ctrl+O open, Ctrl+S save, Ctrl+Z undo, Ctrl+Y / Ctrl+Shift+Z redo.
+  Files can also be dropped onto the window, or loaded with index.html?src=<url>.
+-->
+<style>
+:root {
+  --face: #c3c3c3;
+  --hilight: #fff;
+  --light: #dfdfdf;
+  --shadow: #808080;
+  --dark: #000;
+}
+
+html, body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: var(--face);
+  font: 12px/1.2 Arial, Helvetica, sans-serif;
+}
+
+.ui_layout {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+/* Windows 93.11 bevels (stand-ins for v2's skin_outset / skin_inset) */
+.outset {
+  border: 1px solid;
+  border-color: var(--hilight) var(--dark) var(--dark) var(--hilight);
+  box-shadow: inset -1px -1px var(--shadow), inset 1px 1px var(--light);
+  background: var(--face);
+}
+.inset {
+  border: 1px solid;
+  border-color: var(--dark) var(--hilight) var(--hilight) var(--dark);
+  box-shadow: inset 1px 1px var(--shadow);
+  background: var(--face);
+}
+
+nav {
+  display: flex;
+  gap: 2px;
+  padding: 3px 4px;
+  border-bottom: 1px solid var(--shadow);
+  box-shadow: 0 1px var(--hilight);
+  margin-bottom: 4px;
+}
+nav button {
+  font: inherit;
+  padding: 2px 10px;
+  cursor: pointer;
+}
+nav button:active {
+  border-color: var(--dark) var(--hilight) var(--hilight) var(--dark);
+  box-shadow: inset 1px 1px var(--shadow);
+}
+nav button:disabled {
+  color: var(--shadow);
+  text-shadow: 1px 1px var(--hilight);
+  cursor: default;
+}
+
+section {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  margin: 0 4px;
+}
+
+footer {
+  display: flex;
+  align-items: center;
+  gap: 1ch;
+  margin: 4px;
+  padding: 3px 8px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+footer .right {
+  margin-left: auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---- editor (from v2) ---- */
+footer, pre, #ed_ui_binedit button {
+  font-family: tomo, _tomo, "Courier New", monospace;
+}
+pre {
+  font-size: 12px;
+  line-height: 12px;
+  white-space: pre-wrap;
+  padding: 0;
+  padding-top: 0.5ch;
+  padding-bottom: 2ch;
+  padding-left: 0.5ch;
+  margin: 0;
+  overflow: hidden;
+  cursor: crosshair;
+}
+pre:focus {
+  outline: 0 none;
+  background-color: #fff;
+}
+#ed_section {
+  background-color: #eee;
+  outline: 0 none;
+  display: flex;
+  flex-direction: row;
+  align-content: stretch;
+  overflow-y: hidden;
+  overflow-x: auto;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: 8px;
+}
+#ed_addr {
+  background-color: rgb(136, 135, 155);
+  color: rgb(220, 218, 255);
+  padding-left: 1ch;
+  width: 10ch;
+  min-width: 10ch;
+  cursor: default;
+}
+#ed_addr span {
+  display: block;
+  height: 12px;
+}
+#ed_hexa {
+  width: calc(32ch + (16 * 4px) + 2ch);
+  min-width: calc(32ch + (16 * 4px) + 2ch);
+}
+#ed_ascii {
+  width: calc(16ch + (16 * 2px) + 1ch);
+  min-width: calc(16ch + (16 * 2px) + 1ch);
+}
+#ed_hexa span,
+#ed_ascii span {
+  display: inline-block;
+  vertical-align: top;
+  height: 12px;
+}
+#ed_ascii span {
+  text-align: center;
+  padding-left: 1px;
+  padding-right: 1px;
+}
+#ed_hexa span {
+  padding-left: 2px;
+  padding-right: 2px;
+}
+#ed_hexa span:nth-child(16n-8) {
+  margin-right: 1ch;
+}
+.noprint {
+  color: rgba(255, 0, 255, 0.5);
+  opacity: 0.6;
+}
+.invisible {
+  visibility: hidden;
+}
+.edited {
+  background-color: rgb(202, 202, 255);
+}
+span.selected {
+  opacity: 1 !important;
+  position: relative;
+  z-index: 5;
+  box-shadow: 0 0 0 1px rgb(200, 0, 200);
+}
+span.selected_edit {
+  box-shadow: 0 0 0 1px rgb(255, 200, 255), 0 0 0 2px rgb(200, 0, 200);
+}
+span.over,
+#ed_hexa span:hover,
+#ed_ascii span:hover {
+  opacity: 1 !important;
+  position: relative;
+  z-index: 5;
+  box-shadow: 0 0 0 1px rgb(50, 50, 255);
+}
+span.over.selected_edit,
+#ed_hexa span.selected_edit:hover,
+#ed_ascii span.selected_edit:hover {
+  box-shadow: 0 0 0 1px rgb(50, 50, 255), 0 0 0 2px rgb(200, 0, 200);
+}
+
+#ed_ui_binedit {
+  display: inline-flex;
+  gap: 1px;
+}
+#ed_ui_binedit button {
+  width: calc(2ch + 3px);
+  height: calc(2ch + 3px);
+  border-radius: 2ch;
+  padding: 0;
+  font-size: 11px;
+  line-height: 8px;
+  outline: 0 none;
+  cursor: pointer;
+}
+#ed_ui_binedit .gap {
+  width: 1ch;
+}
+
+#ed_ui_scrolltrack {
+  background-color: rgb(220, 218, 255);
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width: 8px;
+  cursor: pointer;
+  touch-action: none;
+}
+#ed_ui_scrollbar {
+  background-color: rgb(136, 135, 155);
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 8px;
+  height: 20px;
+}
+
+#ed_drop {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(136, 135, 155, 0.85);
+  color: #fff;
+  font-size: 16px;
+  pointer-events: none;
+}
+body.dragging #ed_drop {
+  display: flex;
+}
+</style>
+</head>
+
+<body>
+
+<div class="ui_layout">
+  <nav>
+    <button class="outset" id="btn_open" title="Open a file (Ctrl+O)">Open...</button>
+    <button class="outset" id="btn_save" title="Save a copy with your edits (Ctrl+S)">Save</button>
+    <button class="outset" id="btn_undo" title="Undo (Ctrl+Z)" disabled>Undo</button>
+    <button class="outset" id="btn_redo" title="Redo (Ctrl+Y)" disabled>Redo</button>
+	<button class="outset" id="btn_corrupt" title="Introduce digital chaos">Corrupt ROM</button>
+	<button class="outset" id="btn_gameshark" title="Inject memory cheats">GameShark...</button>
+    <input type="file" id="ed_file" hidden>
+  </nav>
+  <section>
+    <div id="ed_section">
+      <pre id="ed_addr"></pre><pre tabindex="1" id="ed_hexa"></pre><pre tabindex="2" id="ed_ascii"></pre>
+    </div>
+    <div id="ed_ui_scrolltrack"><div id="ed_ui_scrollbar"></div></div>
+  </section>
+  <footer class="inset">
+    <span id="ed_ui_binedit" title="Click a bit to flip it">
+      <button class="outset">0</button><button class="outset">0</button><button class="outset">0</button><button class="outset">0</button><span class="gap"></span><button class="outset">0</button><button class="outset">0</button><button class="outset">0</button><button class="outset">0</button>
+    </span>
+    <span id="ed_nfo_offset">.</span>
+    <span class="right" id="ed_nfo_file">.</span>
+  </footer>
+</div>
+<div id="ed_drop">Drop a file to open it</div>
+
+<script>
+'use strict';
+
+var
+  BLOB,
+  FILE_NAME = 'untitled.bin',
+  ed_section = document.getElementById('ed_section'),
+  ed_addr = document.getElementById('ed_addr'),
+  ed_ascii = document.getElementById('ed_ascii'),
+  ed_hexa = document.getElementById('ed_hexa'),
+  ed_ui_scrolltrack = document.getElementById('ed_ui_scrolltrack'),
+  ed_ui_scrollbar = document.getElementById('ed_ui_scrollbar'),
+  ed_ui_binedit = document.getElementById('ed_ui_binedit'),
+  ed_nfo_offset = document.getElementById('ed_nfo_offset'),
+  ed_nfo_file = document.getElementById('ed_nfo_file'),
+  ed_file = document.getElementById('ed_file'),
+  btn_undo = document.getElementById('btn_undo'),
+  btn_redo = document.getElementById('btn_redo'),
+  span_byte = document.createElement('span');
+
+var LINEHEIGHT = 12;        // matches the pre/span line-height in the CSS
+var ED_HEIGHT;
+var CURRENT_LINES_NUMBER = 1;
+var CURRENT_START = 0;      // first offset currently drawn
+var WANTED_START = 0;       // first offset of the newest draw request (draws are async)
+var CURRENT_SELECTED;
+var CURRENT_OFFSET = 0;
+var nibble = 0;
+var renderToken = 0;
+
+// small replacements for v2 sys42.js helpers
+/////////////////////////////////////////////////////////////////////////////
+function getSys42() {
+  try {
+    return window.sys42 || window.parent.sys42 || window.top.sys42;
+  } catch (e) {
+    return null;
+  }
+}
+
+async function uiAlert(message, options) {
+  var ui = getSys42();
+  if (ui && ui.alert) {
+    return await ui.alert(message, Object.assign({
+      label: 'HexEd',
+      icon: 'info',
+      width: 320
+    }, options));
+  }
+  alert(message);
+}
+
+async function uiPrompt(message, defaultValue, options) {
+  var ui = getSys42();
+  if (ui && ui.prompt) {
+    return await ui.prompt(message, Object.assign({
+      label: 'HexEd',
+      value: defaultValue || '',
+      width: 360
+    }, options));
+  }
+  return prompt(message, defaultValue);
+}
+
+function debounce(fn, ms) {
+  var timer;
+  return function () {
+    var args = arguments;
+    clearTimeout(timer);
+    timer = setTimeout(function () { fn.apply(null, args); }, ms);
+  };
+}
+
+function readBytes(blob, cb) {
+  var reader = new FileReader();
+  reader.onload = function () { cb(new Uint8Array(reader.result)); };
+  reader.readAsArrayBuffer(blob);
+}
+
+// replaces v2 $undo(): a list of [offset, hex] edits plus a cursor into it
+var undoManager = {
+  stack: [],
+  cursor: 0,
+  clear: function () { this.stack = []; this.cursor = 0; updateButtons(); },
+  add: function (entry) {
+    this.stack.length = this.cursor;
+    this.stack.push(entry);
+    this.cursor++;
+    updateButtons();
+  },
+  each: function (cb) { for (var i = 0; i < this.cursor; i++) cb(this.stack[i]); },
+  undo: function (cb) {
+    if (this.cursor > 0) { this.cursor--; cb(this.stack[this.cursor]); }
+    updateButtons();
+  },
+  redo: function (cb) {
+    if (this.cursor < this.stack.length) { cb(this.stack[this.cursor]); this.cursor++; }
+    updateButtons();
+  }
+};
+
+function updateButtons() {
+  btn_undo.disabled = undoManager.cursor === 0;
+  btn_redo.disabled = undoManager.cursor >= undoManager.stack.length;
+  var dirty = undoManager.cursor > 0;
+  document.title = (dirty ? '*' : '') + FILE_NAME + ' - HexEd';
+  ed_nfo_file.textContent = (dirty ? '*' : '') + FILE_NAME + ' (' + (BLOB ? BLOB.size : 0) + ' bytes)';
+}
+
+// layout
+/////////////////////////////////////////////////////////////////////////////
+
+function setConstants() {
+  ED_HEIGHT = ed_section.clientHeight;
+  CURRENT_LINES_NUMBER = Math.max(1, Math.floor((ED_HEIGHT - 6) / LINEHEIGHT) - 1);
+}
+
+function maxStart() {
+  // like v2: you can scroll until the last line sits half way down the view
+  if (!BLOB || !BLOB.size) return 0;
+  var lastLine = Math.floor((BLOB.size - 1) / 16) * 16;
+  return Math.max(0, lastLine - Math.floor(CURRENT_LINES_NUMBER / 2) * 16);
+}
+
+function lineOf(offset) {
+  return offset - (offset % 16);
+}
+
+function reset() {
+  undoManager.clear();
+  CURRENT_START = WANTED_START = 0;
+  CURRENT_OFFSET = 0;
+  CURRENT_SELECTED = null;
+}
+
+function init() {
+  setConstants();
+  createSpans();
+  if (BLOB) displayChunckFn(Math.min(WANTED_START, maxStart()));
+}
+
+window.addEventListener('resize', debounce(init, 100));
+
+// mouse
+/////////////////////////////////////////////////////////////////////////////
+
+function byteSpan(target) {
+  var span = target.closest && target.closest('#ed_hexa span, #ed_ascii span');
+  return span && !span.classList.contains('invisible') ? span : null;
+}
+
+ed_section.addEventListener('mouseover', function (e) {
+  var span = byteSpan(e.target);
+  if (!span) return;
+  var other = span.parentNode === ed_hexa ? ed_ascii : ed_hexa;
+  var twin = other.querySelector('[data-offset="' + span.dataset.offset + '"]');
+  if (twin) twin.classList.add('over');
+});
+ed_section.addEventListener('mouseout', function (e) {
+  if (byteSpan(e.target)) removeOver();
+});
+ed_section.addEventListener('click', function (e) {
+  var span = byteSpan(e.target);
+  if (span) setCursor(span);
+});
+
+ed_section.addEventListener('wheel', function (e) {
+  e.preventDefault();
+  if (!e.deltaY) return;
+  var lines = e.deltaMode === 1 ? Math.abs(e.deltaY) : Math.max(1, Math.round(Math.abs(e.deltaY) / 25));
+  scrollToStart(WANTED_START + Math.sign(e.deltaY) * Math.round(lines) * 16);
+}, { passive: false });
+
+function scrollToStart(start) {
+  start = Math.max(0, Math.min(maxStart(), lineOf(start)));
+  if (start !== WANTED_START) displayChunck(start);
+}
+
+// scrollbar: click or drag on the track
+var dragging = false;
+function scrollFromPointer(e) {
+  var rect = ed_ui_scrolltrack.getBoundingClientRect();
+  var bar = ed_ui_scrollbar.offsetHeight;
+  var ratio = (e.clientY - rect.top - bar / 2) / Math.max(1, rect.height - bar);
+  scrollToStart(Math.max(0, Math.min(1, ratio)) * maxStart());
+}
+ed_ui_scrolltrack.addEventListener('pointerdown', function (e) {
+  dragging = true;
+  ed_ui_scrolltrack.setPointerCapture(e.pointerId);
+  scrollFromPointer(e);
+});
+ed_ui_scrolltrack.addEventListener('pointermove', function (e) { if (dragging) scrollFromPointer(e); });
+ed_ui_scrolltrack.addEventListener('pointerup', function () { dragging = false; });
+
+function updateScrollbar() {
+  var size = BLOB ? BLOB.size : 0;
+  var visible = CURRENT_LINES_NUMBER * 16;
+  var barHeight = size > visible ? Math.max(20, ED_HEIGHT * visible / size) : ED_HEIGHT;
+  ed_ui_scrollbar.style.height = barHeight + 'px';
+  var max = maxStart();
+  ed_ui_scrollbar.style.top = (max ? (CURRENT_START / max) * (ED_HEIGHT - barHeight) : 0) + 'px';
+}
+
+// keyboard
+/////////////////////////////////////////////////////////////////////////////
+
+ed_section.addEventListener('keydown', function (e) {
+  if (e.ctrlKey || e.metaKey || e.altKey || !BLOB || !CURRENT_SELECTED) return;
+  var key = e.key;
+  var page = CURRENT_LINES_NUMBER * 16;
+  var moves = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -16, ArrowDown: 16 };
+
+  if (key in moves) {
+    moveCursor(moves[key]);
+  } else if (key === 'PageUp' || key === 'PageDown') {
+    goToOffset(CURRENT_OFFSET + (key === 'PageUp' ? -page : page), true);
+  } else if (key === 'Home') {
+    goToOffset(lineOf(CURRENT_OFFSET));
+  } else if (key === 'End') {
+    goToOffset(Math.min(BLOB.size - 1, lineOf(CURRENT_OFFSET) + 15));
+  } else if (CURRENT_SELECTED.parentNode === ed_hexa) {
+    if (key === ' ') {
+      nibble++;
+      if (nibble >= 2) moveCursor(1);
+    } else if (key === 'Enter') {
+      moveCursor(16);
+    } else if (key === 'Backspace') {
+      moveCursor(-1);
+    } else if (/^[0-9a-f]$/i.test(key)) {
+      var text = CURRENT_SELECTED.textContent.split('');
+      text[nibble] = key.toLowerCase();
+      editOffset(text.join(''));
+      nibble++;
+      if (nibble === 2) moveCursor(1);
+    } else {
+      return;
+    }
+  } else {
+    if (key === 'Backspace') {
+      moveCursor(-1);
+    } else if (key === 'Enter') {
+      editOffset('0a');
+      moveCursor(1);
+    } else if (key.length === 1 && key.charCodeAt(0) <= 0xff) {
+      editOffset(asHex(key.charCodeAt(0)));
+      moveCursor(1);
+    } else {
+      return;
+    }
+  }
+  e.preventDefault();
+});
+
+window.addEventListener('keydown', function (e) {
+  if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+  var key = e.key.toLowerCase();
+  if (key === 'o') openFile();
+  else if (key === 's') saveFile();
+  else if (key === 'z' && !e.shiftKey) undo();
+  else if (key === 'y' || (key === 'z' && e.shiftKey)) redo();
+  else return;
+  e.preventDefault();
+});
+
+// editing
+/////////////////////////////////////////////////////////////////////////////
+
+function forEachEditedBytes(cb) {
+  undoManager.each(function (hist) { cb(hist[0], hist[1]); });
+}
+
+function displayEditedBytes() {
+  forEachEditedBytes(function (offset, hex) {
+    var c = offset - CURRENT_START;
+    if (c >= 0 && c < CURRENT_LINES_NUMBER * 16) setOffset(offset, hex);
+  });
+}
+
+function editOffset(hex) {
+  setOffset(CURRENT_OFFSET, hex);
+  undoManager.add([CURRENT_OFFSET, hex]);
+  displayBinary(hex);
+}
+
+function setOffset(offset, hex) {
+  var asciiByteEL = ed_ascii.querySelector('[data-offset="' + (offset - CURRENT_START) + '"]');
+  var hexaByteEL = ed_hexa.querySelector('[data-offset="' + (offset - CURRENT_START) + '"]');
+  if (!asciiByteEL || !hexaByteEL) return;
+  var asciiCode = parseInt(hex, 16);
+  if (isPrintable(asciiCode)) {
+    asciiByteEL.textContent = String.fromCharCode(asciiCode);
+    asciiByteEL.classList.remove('noprint');
+  } else {
+    asciiByteEL.textContent = '·';
+    asciiByteEL.classList.add('noprint');
+  }
+  asciiByteEL.classList.add('edited');
+  hexaByteEL.classList.add('edited');
+  hexaByteEL.textContent = hex;
+}
+
+// cursor
+/////////////////////////////////////////////////////////////////////////////
+
+function moveCursor(dir) {
+  // like v2: moves that would leave the file are ignored
+  var target = CURRENT_OFFSET + dir;
+  if (target >= 0 && target < BLOB.size) goToOffset(target);
+}
+
+// Put the cursor on an offset, scrolling just enough to show it.
+function goToOffset(offset, clamp) {
+  if (!BLOB || !BLOB.size) return;
+  if (offset < 0 || offset >= BLOB.size) {
+    if (!clamp) return;
+    offset = Math.max(0, Math.min(BLOB.size - 1, offset));
+  }
+  CURRENT_OFFSET = offset;
+  var span = CURRENT_LINES_NUMBER * 16;
+  var start = WANTED_START;
+  if (offset < start) start = lineOf(offset);
+  else if (offset >= start + span) start = lineOf(offset) - (CURRENT_LINES_NUMBER - 1) * 16;
+  if (start !== CURRENT_START || WANTED_START !== CURRENT_START) displayChunck(start);
+  else setCursorByOffset(offset);
+}
+
+function setCursorByOffset(off) {
+  var pane = CURRENT_SELECTED ? CURRENT_SELECTED.parentNode : ed_hexa;
+  var n = pane.querySelector('[data-offset="' + (off - CURRENT_START) + '"]');
+  if (n && !n.classList.contains('invisible')) setCursor(n);
+}
+
+function setCursor(el) {
+  nibble = 0;
+  selectByte(el.dataset.offset);
+  el.classList.add('selected_edit');
+  if (document.activeElement !== el.parentNode) el.parentNode.focus({ preventScroll: true });
+  CURRENT_SELECTED = el;
+}
+
+function selectByte(offset) {
+  CURRENT_OFFSET = CURRENT_START + offset * 1;
+  removeSelect();
+  var asciiByteEL = ed_ascii.querySelector('[data-offset="' + offset + '"]');
+  var hexaByteEL = ed_hexa.querySelector('[data-offset="' + offset + '"]');
+  asciiByteEL.classList.add('selected');
+  hexaByteEL.classList.add('selected');
+  displayBinary(hexaByteEL.textContent);
+  displayOffset(CURRENT_OFFSET);
+}
+
+function displayOffset(off) {
+  ed_nfo_offset.textContent = 'Offset : 0x' + off.toString(16) + ' (' + off + ')';
+}
+
+// binary buttons in the footer
+var bin_btns = ed_ui_binedit.querySelectorAll('button');
+function changeBinaryBtn(el, bit) {
+  bit += '';
+  el.textContent = bit;
+  el.classList.toggle('inset', bit === '1');
+  el.classList.toggle('outset', bit !== '1');
+}
+function displayBinary(hex) {
+  var value = parseInt(hex, 16);
+  if (isNaN(value)) value = 0;
+  var bits = lpad(value.toString(2), 8).split('');
+  for (var i = 0; i < bits.length; i++) changeBinaryBtn(bin_btns[i], bits[i]);
+}
+Array.prototype.forEach.call(bin_btns, function (item) {
+  item.addEventListener('click', function () {
+    if (!CURRENT_SELECTED) return;
+    changeBinaryBtn(this, this.textContent === '0' ? '1' : '0');
+    var bits = '';
+    Array.prototype.forEach.call(bin_btns, function (b) { bits += b.textContent; });
+    editOffset(asHex(parseInt(bits, 2)));
+    CURRENT_SELECTED.parentNode.focus({ preventScroll: true });
+  });
+});
+
+// helpers
+/////////////////////////////////////////////////////////////////////////////
+function isPrintable(asciiCode) {
+  return (asciiCode >= 0x20 && asciiCode < 0x7f) || (asciiCode >= 0xa1 && asciiCode <= 0xff && asciiCode !== 0xad);
+}
+function lpad(s, length, paddingChar) {
+  if (paddingChar == null) paddingChar = '0';
+  while (s.length < length) s = paddingChar + s;
+  return s;
+}
+function asHex(i) {
+  var h = parseInt(i).toString(16);
+  return h.length % 2 !== 0 ? '0' + h : h;
+}
+function removeOver() {
+  document.querySelectorAll('.over').forEach(function (item) { item.classList.remove('over'); });
+}
+function removeSelect() {
+  document.querySelectorAll('.selected').forEach(function (item) {
+    item.classList.remove('selected');
+    item.classList.remove('selected_edit');
+  });
+}
+
+// drawing
+/////////////////////////////////////////////////////////////////////////////
+var asciiByteELs;
+var hexaByteELs;
+var addrByteELs;
+
+function createSpans() {
+  ed_ascii.innerHTML = '';
+  ed_hexa.innerHTML = '';
+  ed_addr.innerHTML = '';
+  CURRENT_SELECTED = null;
+
+  var asciifrag = document.createDocumentFragment();
+  var hexafrag = document.createDocumentFragment();
+  var addrfrag = document.createDocumentFragment();
+  for (var i = 0; i < CURRENT_LINES_NUMBER * 16; i++) {
+    var asciiByteEL = span_byte.cloneNode(false);
+    var hexaByteEL = span_byte.cloneNode(false);
+    asciiByteEL.dataset.offset = i;
+    hexaByteEL.dataset.offset = i;
+    if (i % 16 === 0) addrfrag.appendChild(span_byte.cloneNode(false));
+    asciifrag.appendChild(asciiByteEL);
+    hexafrag.appendChild(hexaByteEL);
+  }
+  ed_ascii.appendChild(asciifrag);
+  ed_hexa.appendChild(hexafrag);
+  ed_addr.appendChild(addrfrag);
+  asciiByteELs = ed_ascii.querySelectorAll('span');
+  hexaByteELs = ed_hexa.querySelectorAll('span');
+  addrByteELs = ed_addr.querySelectorAll('span');
+}
+
+function displayChunckFn(start) {
+  if (!BLOB) return;
+  start = Math.max(0, start);
+  if (start >= BLOB.size && start > 0) return;
+  WANTED_START = start;
+  var token = ++renderToken;
+  var end = Math.min(start + CURRENT_LINES_NUMBER * 16, BLOB.size);
+
+  readBytes(BLOB.slice(start, end), function (bytes) {
+    if (token !== renderToken) return; // a newer draw was requested meanwhile
+    CURRENT_START = start;
+
+    for (var a = 0; a < addrByteELs.length; a++) {
+      var lineStart = CURRENT_START + a * 16;
+      addrByteELs[a].textContent = lineStart < BLOB.size || a === 0 ? lpad(asHex(lineStart), 8) : '';
+    }
+
+    for (var i = 0; i < CURRENT_LINES_NUMBER * 16; i++) {
+      var asciiByteEL = asciiByteELs[i];
+      var hexaByteEL = hexaByteELs[i];
+      if (i < bytes.length) {
+        var code = bytes[i];
+        if (isPrintable(code)) {
+          asciiByteEL.textContent = String.fromCharCode(code);
+          asciiByteEL.className = '';
+        } else {
+          asciiByteEL.textContent = '·';
+          asciiByteEL.className = 'noprint';
+        }
+        hexaByteEL.textContent = lpad(code.toString(16), 2);
+        hexaByteEL.className = '';
+      } else {
+        hexaByteEL.textContent = '..';
+        asciiByteEL.textContent = '.';
+        asciiByteEL.className = 'invisible';
+        hexaByteEL.className = 'invisible';
+      }
+    }
+    displayEditedBytes();
+    setCursorByOffset(CURRENT_OFFSET);
+    updateScrollbar();
+  });
+}
+
+var displayChunck = debounce(displayChunckFn, 1);
+
+// files (v2 got these from its window frame through $iframeInit)
+/////////////////////////////////////////////////////////////////////////////
+
+function loadBlob(blob, name) {
+  BLOB = blob;
+  FILE_NAME = name || 'untitled.bin';
+  reset();
+  init();
+  updateButtons();
+}
+
+function sampleBlob() {
+  // v2's empty document: the 256 byte values 00..ff
+  var bytes = new Uint8Array(256);
+  for (var i = 0; i < bytes.length; i++) bytes[i] = i;
+  return new Blob([bytes], { type: 'application/octet-stream' });
+}
+
+function getValue(cb) {
+  readBytes(BLOB, function (bytes) {
+    var copy = new Uint8Array(bytes);
+    forEachEditedBytes(function (offset, hex) { copy[offset] = parseInt(hex, 16); });
+    cb(new Blob([copy], { type: BLOB.type || 'application/octet-stream' }));
+  });
+}
+
+function openFile() {
+  ed_file.value = '';
+  ed_file.click();
+}
+
+ed_file.addEventListener('change', function () {
+  var file = ed_file.files[0];
+  if (file) loadBlob(file, file.name);
+});
+
+function saveFile() {
+  if (!BLOB) return;
+  getValue(function (blob) {
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = FILE_NAME;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 10000);
+  });
+}
+
+function jumpToHistory(hist) {
+  if (!hist) return;
+  CURRENT_OFFSET = hist[0];
+  var start = WANTED_START;
+  var span = CURRENT_LINES_NUMBER * 16;
+  if (hist[0] < start || hist[0] >= start + span) {
+    start = Math.max(0, Math.min(maxStart(), lineOf(hist[0]) - Math.floor(CURRENT_LINES_NUMBER / 2) * 16));
+  }
+  displayChunckFn(start); // redraw from the file, then re-apply the remaining edits
+}
+
+function undo() { undoManager.undo(jumpToHistory); }
+function redo() { undoManager.redo(jumpToHistory); }
+
+document.getElementById('btn_open').addEventListener('click', openFile);
+document.getElementById('btn_save').addEventListener('click', saveFile);
+btn_undo.addEventListener('click', undo);
+btn_redo.addEventListener('click', redo);
+
+document.getElementById('btn_corrupt').addEventListener('click', async function () {
+  if (!BLOB || !BLOB.size) return;
+
+  var corruptCount = Math.max(8, Math.min(64, Math.floor(BLOB.size * 0.02)));
+  var span = CURRENT_LINES_NUMBER * 16;
+  var minOffset = CURRENT_START;
+  var maxOffset = Math.min(BLOB.size - 1, CURRENT_START + span);
+
+  for (var i = 0; i < corruptCount; i++) {
+    var target = minOffset + Math.floor(Math.random() * (maxOffset - minOffset + 1));
+    var glitchHex = Math.floor(Math.random() * 256).toString(16);
+    if (glitchHex.length < 2) glitchHex = '0' + glitchHex;
+
+    CURRENT_OFFSET = target;
+    editOffset(glitchHex);
+  }
+
+  displayChunckFn(CURRENT_START);
+
+  await uiAlert(
+    corruptCount + ' bytes mutated across current buffer.\nFile integrity compromised.',
+    { label: 'GLITCH INJECTED', icon: 'warning', width: 320 }
+  );
+});
+
+document.getElementById('btn_gameshark').addEventListener('click', async function () {
+  if (!BLOB || !BLOB.size) return;
+
+  var cheats = [
+    { name: "Infinite Lives (0xFF)", bytes: ["ff"] },
+    { name: "Max Gold / Cash (999999)", bytes: ["3f", "42", "0f"] },
+    { name: "Walk Through Walls / No-Clip (0x90 NOP)", bytes: ["90", "90", "90", "90"] },
+    { name: "Satanic Pointer (0x0666)", bytes: ["06", "66"] },
+    { name: "Leetspeak Payload (0x1337BEEF)", bytes: ["13", "37", "be", "ef"] },
+    { name: "Invincibility (God Mode)", bytes: ["ff", "ff", "ff"] }
+  ];
+
+  var cheatList = cheats.map(function (c, idx) {
+    return (idx + 1) + ". " + c.name;
+  }).join("\n");
+
+  var choice = await uiPrompt(
+    "Select cheat number to inject at offset 0x" + CURRENT_OFFSET.toString(16).toUpperCase() + ":\n\n" + cheatList,
+    "1",
+    { label: "GameShark 93", width: 360 }
+  );
+
+  if (!choice) return;
+
+  var selectedCheat = cheats[parseInt(choice, 10) - 1];
+  if (!selectedCheat) {
+    await uiAlert("Cheat cartridge error: Invalid code number.", {
+      label: "GameShark 93",
+      icon: "error"
+    });
+    return;
+  }
+
+  var base = CURRENT_OFFSET;
+  for (var i = 0; i < selectedCheat.bytes.length; i++) {
+    if (base + i < BLOB.size) {
+      CURRENT_OFFSET = base + i;
+      editOffset(selectedCheat.bytes[i]);
+    }
+  }
+
+  CURRENT_OFFSET = base;
+  displayChunckFn(CURRENT_START);
+
+  await uiAlert(
+    selectedCheat.name + " patched at offset 0x" + base.toString(16).toUpperCase() + ".",
+    { label: "Trainer Applied", icon: "info" }
+  );
+});
+
+// drag and drop a file onto the window
+var dragDepth = 0;
+window.addEventListener('dragenter', function (e) {
+  if (e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types, 'Files') !== -1) {
+    dragDepth++;
+    document.body.classList.add('dragging');
+  }
+});
+window.addEventListener('dragleave', function () {
+  if (dragDepth > 0 && --dragDepth === 0) document.body.classList.remove('dragging');
+});
+window.addEventListener('dragover', function (e) { e.preventDefault(); });
+window.addEventListener('drop', function (e) {
+  e.preventDefault();
+  dragDepth = 0;
+  document.body.classList.remove('dragging');
+  var file = e.dataTransfer && e.dataTransfer.files[0];
+  if (file) loadBlob(file, file.name);
+});
+
+// start: ?src=<url> opens that file, otherwise show v2's 00..ff sample
+/////////////////////////////////////////////////////////////////////////////
+(function start() {
+  var src = new URLSearchParams(location.search).get('src');
+  if (!src) return loadBlob(sampleBlob(), 'untitled.bin');
+  fetch(src)
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.blob(); })
+    .then(function (blob) { loadBlob(blob, decodeURIComponent(src.split('/').pop().split('?')[0]) || 'untitled.bin'); })
+    .catch(function () { loadBlob(sampleBlob(), 'untitled.bin'); });
+})();
+</script>
+</body>
+</html>

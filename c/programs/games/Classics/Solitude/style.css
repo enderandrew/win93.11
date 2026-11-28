@@ -1,0 +1,587 @@
+html, body {
+  background: #0a8;
+  /* cursor: var(--cursor-default) !important; */
+  overflow: auto;
+  scrollbar-width: none;
+}
+
+canvas {
+  position: absolute;
+  z-index: 200;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+
+#cards-mat {
+  position: relative;
+  margin: 0 auto;
+}
+
+.pile {
+  position: absolute;
+}
+
+/* An emptied spot in Pyramid or TriPeaks mustn't block clicks on the cards it overlapped */
+.pile:empty:not(.slot, .foundation, .cell, .stock) {
+  pointer-events: none;
+}
+
+/* empty slot outlines, drawn behind the cards */
+.pile.slot::before,
+.pile.foundation::before,
+.pile.cell::before,
+.pile.stock::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  inline-size: 72px;
+  block-size: 100px;
+  background: url("cards.png") no-repeat 0 -400px;
+}
+
+.pile.stock::before {
+  background-position: -144px -400px;
+}
+
+.cards {
+  position: absolute;
+  inline-size: 72px;
+  block-size: 100px;
+  background: url("cards.png") no-repeat bottom right;
+}
+
+#cards-mat .cards.turned {
+  background-position: -72px -400px;
+}
+
+/* Card backs from ./backs/, chosen in the Solitude 93 menu */
+#cards-mat.custom-back .cards.turned {
+  background: var(--card-back) center / 100% 100% no-repeat;
+  border-radius: 4px;
+}
+
+/* Jail Cell: the JailCell back art marks the free cells */
+#cards-mat.custom-back .pile.jailhouse::before {
+  background: var(--card-back) center / 100% 100% no-repeat;
+  border-radius: 4px;
+}
+
+/* the cards being dragged stay hidden in their pile */
+.cards.lifted {
+  visibility: hidden;
+}
+
+.drag-stack {
+  position: absolute;
+  inline-size: 72px;
+  block-size: 100px;
+}
+
+/* drop target highlight */
+.pile.c-accept > .cards:last-child,
+.pile.c-accept:empty::before {
+  box-shadow: inset 0 0 0 100px rgb(195 255 0 / 0.5);
+}
+
+/* Pyramid: the first card of a pair */
+.cards.selected {
+  box-shadow: inset 0 0 0 100px rgb(255 230 0 / 0.35);
+  outline: 2px solid #ff0;
+  outline-offset: -2px;
+}
+
+/* Konami x-ray */
+.cards.peek {
+  filter: sepia(0.7) brightness(0.85);
+  opacity: 0.85;
+}
+
+/* Klondike Draw 4 Wild: the Wild Draw Four card */
+.cards.wild:not(.turned) {
+  background: #111;
+  border: 3px solid #fff;
+  border-radius: 6px;
+  box-sizing: border-box;
+}
+
+.cards.wild:not(.turned)::before {
+  content: "";
+  position: absolute;
+  inset: 20px 9px;
+  border-radius: 50%;
+  background: conic-gradient(#e2231a 0 25%, #f7d117 0 50%, #33a532 0 75%, #0b5fb0 0);
+  transform: rotate(30deg);
+}
+
+.cards.wild:not(.turned)::after {
+  content: "+4";
+  position: absolute;
+  top: 1px;
+  left: 3px;
+  color: #fff;
+  font: bold 14px/1 Arial, sans-serif;
+}
+
+/* once played, the wild shows which card it became */
+.cards.wild[data-as]:not(.turned)::after {
+  content: attr(data-as);
+  padding: 1px 2px;
+  border-radius: 2px;
+  background: #fff;
+  color: #000;
+}
+
+.cards.wild.as-red[data-as]:not(.turned)::after {
+  color: #d00;
+}
+
+#status {
+  position: fixed;
+  z-index: 150;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  block-size: 22px;
+  padding: 3px 8px;
+  box-sizing: border-box;
+  overflow: hidden;
+  background: rgb(0 0 0 / 0.25);
+  color: #fff;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+#status .toast {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sol-veil {
+  position: fixed;
+  z-index: 2000; /* above cards in flight (900) */
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgb(0 0 0 / 0.3);
+}
+
+.sol-dialog {
+  min-inline-size: 240px;
+  padding: 8px 12px 12px;
+  border: 2px outset #fff;
+  background: #c0c0c0;
+  color: #000;
+}
+
+.sol-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-block-start: 8px;
+}
+
+.sol-buttons .suit-red {
+  color: #d00;
+}
+
+.sol-buttons button:disabled {
+  opacity: 0.4;
+}
+
+/* Hint */
+.cards.hint,
+.pile.hint::before {
+  animation: hint-blink 0.4s steps(2) 5;
+}
+
+@keyframes hint-blink {
+  50% {
+    box-shadow: inset 0 0 0 100px rgb(0 160 255 / 0.55);
+    outline: 2px solid #0af;
+    outline-offset: -2px;
+  }
+}
+
+/* Konami */
+.konami-banner {
+  position: fixed;
+  z-index: 1900;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  color: #fff;
+  font-family: "Courier New", monospace;
+  text-shadow: 3px 3px 0 #c00, -1px -1px 0 #000;
+  pointer-events: none;
+  animation: konami-banner 2.4s ease-out forwards;
+}
+
+.konami-banner b {
+  font-size: 64px;
+  letter-spacing: 6px;
+}
+
+.konami-banner span {
+  font-size: 16px;
+  letter-spacing: 3px;
+}
+
+@keyframes konami-banner {
+  0% {
+    opacity: 0;
+    transform: scale(3);
+  }
+  15% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-40px);
+  }
+}
+
+/* Boss key: a very boring spreadsheet */
+.boss {
+  position: fixed;
+  z-index: 2100;
+  inset: 0;
+  overflow: hidden;
+  background: #fff;
+  color: #000;
+  font: 11px Arial, sans-serif;
+}
+
+.boss-bar {
+  padding: 3px 6px;
+  border-bottom: 1px solid #808080;
+  background: #c0c0c0;
+}
+
+.boss-formula {
+  padding: 2px 6px;
+  border-bottom: 1px solid #808080;
+}
+
+.boss-formula span {
+  display: inline-block;
+  inline-size: 40px;
+  margin-inline-end: 8px;
+  border-inline-end: 1px solid #808080;
+}
+
+.boss table {
+  border-collapse: collapse;
+}
+
+.boss th {
+  min-inline-size: 26px;
+  border: 1px solid #808080;
+  background: #c0c0c0;
+  font-weight: normal;
+}
+
+.boss td {
+  min-inline-size: 78px;
+  padding: 1px 4px;
+  border: 1px solid #ddd;
+  white-space: nowrap;
+}
+
+/* Three-Piece Suit: finished runs arrive in top hats */
+.pile.dapper .cards::after {
+  content: "🎩";
+  position: absolute;
+  top: -15px;
+  left: 22px;
+  font-size: 22px;
+  line-height: 1;
+}
+
+/* Free-with-Ads Cell: sponsored free cells */
+.ad {
+  position: absolute;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  inline-size: 72px;
+  block-size: 100px;
+  padding: 4px;
+  box-sizing: border-box;
+  border: 2px outset #fff;
+  background: repeating-linear-gradient(45deg, #ff0 0 8px, #f0f 8px 16px);
+  color: #00f;
+  font: bold 11px/1.15 "Comic Sans MS", "Comic Sans", cursive;
+  text-align: center;
+  text-shadow: 1px 1px 0 #fff;
+  cursor: pointer;
+  animation: ad-blink 0.8s steps(2) infinite;
+}
+
+@keyframes ad-blink {
+  50% {
+    color: #f00;
+  }
+}
+
+.ad-dialog .ad-big {
+  margin: 8px 0;
+  padding: 18px 12px;
+  border: 3px dashed #f0f;
+  background: #ff0;
+  color: #00f;
+  font: bold 18px "Comic Sans MS", "Comic Sans", cursive;
+  text-align: center;
+}
+
+/* Jail Cell: bars over cards serving time, with moves left */
+.jail-bars {
+  position: absolute;
+  z-index: 50;
+  inline-size: 72px;
+  block-size: 100px;
+  border-radius: 4px;
+  background: repeating-linear-gradient(90deg, transparent 0 9px, #333 9px 13px);
+  box-shadow: inset 0 6px 0 #333, inset 0 -6px 0 #333;
+  pointer-events: none;
+}
+
+.jail-bars::after {
+  content: attr(data-left);
+  position: absolute;
+  right: -6px;
+  bottom: -6px;
+  inline-size: 20px;
+  block-size: 20px;
+  border-radius: 50%;
+  background: #c00;
+  color: #fff;
+  font: bold 12px/20px Arial, sans-serif;
+  text-align: center;
+}
+
+/* Twin Peaks: the owl card is wild */
+.cards.owl::after {
+  content: "🦉";
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  font-size: 22px;
+  line-height: 1;
+}
+
+.cards.owl {
+  box-shadow: 0 0 0 2px #fc0, 0 0 8px #fc0;
+}
+
+/* The $10,000 Pyramid: the prize board */
+.show-board {
+  position: absolute;
+  top: 10px;
+  left: 184px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  place-items: center;
+  inline-size: 300px;
+  block-size: 100px;
+  box-sizing: border-box;
+  padding: 6px;
+  border: 6px dotted #ffd84a;
+  border-radius: 8px;
+  background: #102a7a;
+  color: #fff;
+  font-family: "Courier New", monospace;
+  animation: show-lights 0.6s steps(2) infinite;
+}
+
+@keyframes show-lights {
+  50% {
+    border-color: #ff8a00;
+  }
+}
+
+.show-board b {
+  grid-column: 1 / -1;
+  color: #ffd84a;
+  font-size: 15px;
+  letter-spacing: 2px;
+}
+
+.show-clock,
+.show-money {
+  font-size: 28px;
+  font-weight: bold;
+}
+
+.show-clock.urgent,
+.show-board.over .show-clock {
+  color: #f44;
+}
+
+.show-money {
+  color: #7f7;
+}
+
+.show-board.over {
+  animation: none;
+  border-color: #888;
+}
+
+/* Pyramid Scheme: the money piling up at the top */
+.apex-bank {
+  position: absolute;
+  z-index: 50;
+  inline-size: 72px;
+  color: #fff;
+  font: bold 12px Arial, sans-serif;
+  text-align: center;
+  text-shadow: 0 1px 2px #000;
+  pointer-events: none;
+}
+
+/* Daily Challenges */
+.daily-dialog {
+  inline-size: min(440px, 92vw);
+}
+
+.daily-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-block-end: 6px;
+}
+
+.daily-cal {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+  text-align: center;
+}
+
+.daily-dow {
+  font-weight: bold;
+}
+
+.daily-date {
+  display: grid;
+  min-inline-size: 0;
+  padding: 2px 0;
+  line-height: 1.1;
+}
+
+.daily-date i {
+  block-size: 10px;
+  color: #070;
+  font-size: 9px;
+  font-style: normal;
+  letter-spacing: -1px;
+}
+
+.daily-date.today {
+  outline: 2px solid #000080;
+}
+
+.daily-date.selected {
+  background: #000080;
+  color: #fff;
+}
+
+.daily-date.selected i {
+  color: #ff0;
+}
+
+.daily-date.all-done i {
+  color: #c90;
+  font-size: 10px;
+}
+
+.daily-small {
+  margin: 6px 0;
+  font-size: 11px;
+}
+
+.daily-day {
+  margin: 8px 0 4px;
+  font-weight: bold;
+}
+
+.daily-list {
+  min-block-size: 150px;
+}
+
+.daily-row {
+  display: grid;
+  grid-template-columns: 62px 42px 1fr 22px 58px;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 4px;
+  border-bottom: 1px solid #a0a0a0;
+}
+
+.daily-row.done {
+  background: rgb(0 128 0 / 0.12);
+}
+
+.daily-mode {
+  font-weight: bold;
+}
+
+.daily-type {
+  font-size: 10px;
+  text-transform: uppercase;
+}
+
+.daily-text small {
+  display: block;
+  color: #444;
+  font-size: 10px;
+}
+
+.daily-state {
+  color: #070;
+  font-weight: bold;
+  text-align: center;
+}
+
+.daily-complete {
+  text-align: center;
+}
+
+.daily-trophy {
+  margin: 0;
+  font-size: 40px;
+}
+
+/* How to Play */
+.help-dialog {
+  inline-size: min(460px, 92vw);
+  max-block-size: 80vh;
+  overflow: auto;
+}
+
+.help-dialog h3 {
+  margin: 0 0 6px;
+}
+
+.help-dialog ul {
+  margin: 4px 0 8px;
+  padding-inline-start: 18px;
+}
+
+.help-dialog li {
+  margin-block-end: 3px;
+}
+
+.help-twist {
+  margin: 10px 0 2px;
+  color: #800080;
+}

@@ -1,0 +1,9 @@
+{
+	name: "deltree",
+	command: "deltree",
+	categories: ["Terminal", "Amusement"],
+	module: "deltree.js",
+	terminal: true,
+	multiple: true,
+	catalogable: false,
+}

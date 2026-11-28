@@ -1,0 +1,9 @@
+{
+	name: "head",
+	command: "head",
+	categories: ["Terminal", "Filesystem"],
+	module: "head.js",
+	terminal: true,
+	multiple: true,
+	catalogable: false,
+}

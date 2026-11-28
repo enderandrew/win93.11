@@ -1,0 +1,9 @@
+{
+  explorer: {
+    x: 456,
+    y: 482
+  },
+  code: {
+    maximized: true
+  }
+}

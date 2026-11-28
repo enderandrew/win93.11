@@ -1,0 +1,23 @@
+{
+  name: "Chocolate Doom",
+  command: "doom",
+  categories: ["Game", "Shooter", "FPS"],
+  description: "Doom, Heretic and Hexen, the way they were in the 90s, in a window, with a paperclip.",
+
+  width: 640,
+  height: 520,
+  resizable: true,
+  maximizable: true,
+
+  about: "./about.md",
+  module: "./ChocolateDoom.js",
+
+  decode: {
+    types: [
+      {
+        description: "Doom, Heretic or Hexen WAD",
+        accept: { "application/x-doom": [".wad"] },
+      },
+    ],
+  },
+}

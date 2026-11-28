@@ -1,0 +1,21 @@
+// One module, several names (the second ones are the MS-DOS names)
+[
+	{
+		name: "figlet",
+		command: "figlet",
+		categories: ["Terminal", "Amusement"],
+		module: "figlet.js",
+		terminal: true,
+		multiple: true,
+		catalogable: false,
+	},
+	{
+		name: "banner",
+		command: "banner",
+		categories: ["Terminal", "Amusement"],
+		module: "figlet.js",
+		terminal: true,
+		multiple: true,
+		catalogable: false,
+	},
+]

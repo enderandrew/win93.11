@@ -1,0 +1,5 @@
+{
+  theme: "cobalt",
+  lineWrapping: true,
+  minimap: false
+}

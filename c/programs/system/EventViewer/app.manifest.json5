@@ -1,0 +1,20 @@
+{
+  "name": "Event Viewer",
+  "command": "eventvwr",
+  "description": "Browse local system events and notification history.",
+  "categories": [
+    "System",
+    "Utility"
+  ],
+  "solo": true,
+  "dialog": {
+    "width": 650,
+    "height": 410,
+    "resizable": true,
+    "maximizable": true,
+    "minimizable": true,
+    "pivot": "center"
+  },
+  "module": "./EventViewer.js",
+  "about": "./about.md"
+}

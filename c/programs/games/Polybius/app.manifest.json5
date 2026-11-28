@@ -1,0 +1,12 @@
+{
+  name: "Polybius",
+  description: "The infamous arcade cabinet of urban legend that may have been a CIA experiment and may have killed a kid. Fun times.",
+  command: "polybius",
+  categories: ["Game", "Arcade"],
+
+  width: 1280,
+  height: 930,
+
+  about: "./about.md",
+  document: "./index.html",
+}

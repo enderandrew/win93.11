@@ -1,0 +1,17 @@
+{
+  name: "Favipong",
+  command: "favipong",
+  description: "Play pong in the favicon.  \n**Design & code:** [Jankenpopp](http://jankenpopp.com)",
+  categories: [
+    "Game",
+    "Arcade",
+  ],
+
+  width: 121,
+  height: 47,
+  maximizable: false,
+  minimizable: false,
+  resizable: false,
+
+  document: "./child.html",
+}

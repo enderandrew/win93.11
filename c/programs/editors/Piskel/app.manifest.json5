@@ -1,0 +1,40 @@
+{
+  name: "Piskel",
+  command: "piskel",
+  description: "Sprite editing program",
+  categories: ["Utility", "Editor", "Sprite", "Graphics"],
+
+  width: 960,
+  height: 660,
+
+  maximizable: true,
+  resizable: true,
+
+  // Each extension goes under its real type. Windows 93 makes an app the default opener for any extension its
+  // manifest adds to a type, so listing .jpg under image/png (as this once did) made Piskel open every JPG.
+  // Listed under their own types, images keep their usual opener and Piskel is under "Open with".
+  // Only .piskel files are Piskel's own, so it opens those.
+  decode: {
+    types: [
+      {
+        description: "Piskel sprite",
+        accept: {
+          "application/x-piskel": [".piskel"],
+        },
+      },
+      {
+        description: "Image",
+        accept: {
+          "image/png": [".png"],
+          "image/gif": [".gif"],
+          "image/jpeg": [".jpg", ".jpeg"],
+          "image/bmp": [".bmp"],
+          "image/webp": [".webp"],
+        },
+      },
+    ],
+  },
+
+  about: "./about.md",
+  document: "./index.html",
+}

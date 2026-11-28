@@ -1,0 +1,9 @@
+{
+	name: "ver",
+	command: "ver",
+	categories: ["Terminal", "System"],
+	module: "ver.js",
+	terminal: true,
+	multiple: true,
+	catalogable: false,
+}

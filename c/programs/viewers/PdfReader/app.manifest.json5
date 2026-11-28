@@ -1,0 +1,24 @@
+{
+  name: "PdfReader",
+  command: "pdfreader",
+  categories: ["Viewer", "PDF"],
+  description: "A super feature-rich PDF reader totally coded for Windows 93",
+
+  width: 800,
+  height: 600,
+  maximized: "{{pointer.isTouch}}",
+
+  decode: {
+    types: [
+      {
+        description: "PDF",
+        accept: {
+          "application/pdf": [".pdf"],
+        },
+      },
+    ],
+  },
+
+  about: "./about.md",
+  module: "./PdfReader.js",
+}

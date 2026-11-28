@@ -1,0 +1,13 @@
+{
+  name: "CastleGafa",
+  command: "castlegafa",
+  description: "Make your way through Castle Wolfenstein",
+  categories: ["Game", "Shooter", "FPS"],
+
+  about: "ABOUT.md",
+
+  width: 640,
+  height: 400,
+
+  document: "./index.html",
+}

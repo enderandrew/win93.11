@@ -1,0 +1,10 @@
+{
+  name: "CheckWave",
+  command: "checkwave",
+  categories: ["design"],
+
+  width: 600,
+  height: 600,
+
+  document: "./index.html",
+}

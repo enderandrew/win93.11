@@ -1,0 +1,19 @@
+{
+  name: "Cards Against Humanity Generator",
+  command: "cah-generator",
+  description: "Generate printer-ready CAH cards.",
+  categories: ["Amusement", "Graphics", "CAH"],
+
+  dialog: {
+    width: 1110,
+    height: 1300,
+    resizable: true,
+    maximizable: true,
+    minimizable: true,
+    pivot: "center",
+	inset: false,
+  },
+
+  about: "./about.md",
+  module: "./CAH-Generator.js",
+}

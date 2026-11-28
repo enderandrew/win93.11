@@ -1,0 +1,14 @@
+{
+  name: "A Darker Room",
+  command: "adarkroom",
+  description: "Narrative incremental text-based game.",
+  categories: ["Game", "Incremental", "Narrative"],
+
+  width: 1920,
+  height: 1080,
+
+  solo: true,
+
+  about: "./about.md",
+  document: "./index.html",
+}

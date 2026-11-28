@@ -1,0 +1,68 @@
+{
+  name: "WordPad 93",
+  command: "wordpad",
+  categories: ["Office", "Text", "Word Processor"],
+  description: "A word processor for people who think Word is too much and Notepad is too little. Now with 93% more pad.",
+
+  width: 640,
+  height: 460,
+  resizable: true,
+  maximizable: true,
+
+  about: "./about.md",
+  module: "./WordPad.js",
+
+  decode: {
+    types: [
+      {
+        description: "Rich Text Format",
+        accept: { "application/rtf": [".rtf"], "text/rtf": [".rtf"] },
+      },
+      {
+        description: "Word Document",
+        accept: { "application/vnd.openxmlformats-officedocument.wordprocessingml.document": [".docx"] },
+      },
+      {
+        description: "OpenDocument Text",
+        accept: { "application/vnd.oasis.opendocument.text": [".odt"] },
+      },
+      {
+        description: "Word 97-2003 Document",
+        accept: { "application/msword": [".doc"] },
+      },
+      {
+        description: "Web Page",
+        accept: { "text/html": [".html", ".htm"] },
+      },
+      {
+        description: "Text Document",
+        accept: { "text/plain": [".txt"] },
+      },
+    ],
+  },
+
+  encode: {
+    types: [
+      {
+        description: "Rich Text Format",
+        accept: { "application/rtf": [".rtf"], "text/rtf": [".rtf"] },
+      },
+      {
+        description: "Word Document",
+        accept: { "application/vnd.openxmlformats-officedocument.wordprocessingml.document": [".docx"] },
+      },
+      {
+        description: "OpenDocument Text",
+        accept: { "application/vnd.oasis.opendocument.text": [".odt"] },
+      },
+      {
+        description: "Web Page",
+        accept: { "text/html": [".html", ".htm"] },
+      },
+      {
+        description: "Text Document",
+        accept: { "text/plain": [".txt"] },
+      },
+    ],
+  },
+}

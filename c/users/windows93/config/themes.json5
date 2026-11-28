@@ -1,0 +1,8 @@
+{
+  current: "/42/themes/tribute/windows9x.theme.css",
+  options: {
+    windows9x: {
+      scheme: "/c/users/windows93/interface/themes/windows9x/schemes/Windows 93.theme"
+    }
+  }
+}

@@ -1,0 +1,247 @@
+{
+  icons: {
+    "/c/users/windows93/desktop/WINDOWS 93.desktop": {
+      column: 1,
+      row: 1,
+    },
+    "/c/users/windows93/desktop/System (C:).desktop": {
+      column: 1,
+      row: 2,
+    },
+    "/c/users/windows93/desktop/Home.desktop": {
+      column: 2,
+      row: 2,
+    },
+
+    "/c/users/windows93/desktop/Network Neighborhood.desktop": {
+      column: 1,
+      row: 3,
+    },
+    "/c/users/windows93/desktop/terminal.desktop": {
+      column: 2,
+      row: 3,
+    },
+    "/c/users/windows93/desktop/radio.desktop": {
+      column: 3,
+      row: 3,
+    },
+
+    "/c/users/windows93/desktop/doctor.desktop": {
+      column: 1,
+      row: 4,
+    },
+    "/c/users/windows93/desktop/piskel.desktop": {
+      column: 2,
+      row: 4,
+    },
+    "/c/users/windows93/desktop/jspaint.desktop": {
+      column: 3,
+      row: 4,
+    },
+    "/c/users/windows93/desktop/stress.desktop": {
+      column: 4,
+      row: 4,
+    },
+    "/c/users/windows93/desktop/catexplorer.desktop": {
+      column: 5,
+      row: 4,
+    },
+
+    "/c/users/windows93/desktop/catmario.desktop": {
+      column: 1,
+      row: 5,
+    },
+    "/c/users/windows93/desktop/arena93.desktop": {
+      column: 2,
+      row: 5,
+    },
+    "/c/users/windows93/desktop/chess960.desktop": {
+      column: 3,
+      row: 5,
+    },
+    "/c/users/windows93/desktop/solitude.desktop": {
+      column: 4,
+      row: 5,
+    },
+    "/c/users/windows93/desktop/emojirpg.desktop": {
+      column: 5,
+      row: 5,
+    },
+    "/c/users/windows93/desktop/hl3.desktop": {
+      column: 6,
+      row: 5,
+    },
+    "/c/users/windows93/desktop/sirtet.desktop": {
+      column: 7,
+      row: 5,
+    },
+    "/c/users/windows93/desktop/pinball.desktop": {
+      column: 8,
+      row: 5,
+    },
+    "/c/users/windows93/desktop/kof93.desktop": {
+      column: 9,
+      row: 5,
+    },
+
+    "/c/users/windows93/desktop/crazy.desktop": {
+      column: 1,
+      row: 6,
+    },
+    "/c/users/windows93/desktop/hydra.desktop": {
+      column: 2,
+      row: 6,
+    },
+    "/c/users/windows93/desktop/trojan.desktop": {
+      column: 3,
+      row: 6,
+    },
+    "/c/users/windows93/desktop/marburg.desktop": {
+      column: 4,
+      row: 6,
+    },
+    "/c/users/windows93/desktop/Totally not a virus.Trust me...im a dolphin.desktop": {
+      column: 5,
+      row: 6,
+    },
+    "/c/users/windows93/desktop/glitch.desktop": {
+      column: 6,
+      row: 6,
+    },
+    "/c/users/windows93/desktop/ie6.desktop": {
+      column: 7,
+      row: 6,
+    },
+
+
+    "/c/users/windows93/desktop/MANIFESTO.desktop": {
+      column: 1,
+      row: 7,
+    },
+    "/c/users/windows93/desktop/dj.desktop": {
+      column: 2,
+      row: 7,
+    },
+    "/c/users/windows93/desktop/dangerous.desktop": {
+      column: 3,
+      row: 7,
+    },
+    "/c/users/windows93/desktop/starwars.desktop": {
+      column: 4,
+      row: 7,
+    },
+    "/c/users/windows93/desktop/karaoke.desktop": {
+      column: 5,
+      row: 7,
+    },
+    "/c/users/windows93/desktop/manority.desktop": {
+      column: 6,
+      row: 7,
+    },
+    "/c/users/windows93/desktop/droidsiii.desktop": {
+      column: 7,
+      row: 7,
+    },
+
+    "/c/users/windows93/desktop/adarkroom.desktop": {
+      column: 1,
+      row: 8,
+    },
+    "/c/users/windows93/desktop/breakout.desktop": {
+      column: 2,
+      row: 8,
+    },
+    "/c/users/windows93/desktop/dinorun.desktop": {
+      column: 3,
+      row: 8,
+    },
+    "/c/users/windows93/desktop/jezzball.desktop": {
+      column: 4,
+      row: 8,
+    },
+    "/c/users/windows93/desktop/polybius.desktop": {
+      column: 5,
+      row: 8,
+    },
+    "/c/users/windows93/desktop/progressquest.desktop": {
+      column: 6,
+      row: 8,
+    },
+    "/c/users/windows93/desktop/oregon.desktop": {
+      column: 7,
+      row: 8,
+    },
+    "/c/users/windows93/desktop/Audio/": {
+      column: 1,
+      row: 9,
+    },
+    "/c/users/windows93/desktop/CAH/": {
+      column: 2,
+      row: 9,
+    },
+    "/c/users/windows93/desktop/Editors/": {
+      column: 3,
+      row: 9,
+    },
+    "/c/users/windows93/desktop/Emulators/": {
+      column: 4,
+      row: 9,
+    },
+    "/c/users/windows93/desktop/Games/": {
+      column: 5,
+      row: 9,
+    },
+    "/c/users/windows93/desktop/Misc/": {
+      column: 6,
+      row: 9,
+    },
+    "/c/users/windows93/desktop/Network/": {
+      column: 7,
+      row: 9,
+    },
+    "/c/users/windows93/desktop/System/": {
+      column: 8,
+      row: 9,
+    },
+    "/c/users/windows93/desktop/Video/": {
+      column: 9,
+      row: 9,
+    },
+    "/c/users/windows93/desktop/Viewers/": {
+      column: 10,
+      row: 9,
+    },
+
+    "/c/users/windows93/desktop/wordpad.desktop": {
+      column: 1,
+      row: 10
+    },
+    "/c/users/windows93/desktop/excellent.desktop": {
+      column: 2,
+      row: 10
+    },
+    "/c/users/windows93/desktop/powerpointless.desktop": {
+      column: 3,
+      row: 10
+    },
+    "/c/users/windows93/desktop/outlook.desktop": {
+      column: 4,
+      row: 10
+    },
+	
+    "/c/users/windows93/desktop/contact.desktop": {
+      column: 1,
+      row: 11
+    },
+    "/c/users/windows93/desktop/supportus.desktop": {
+      column: 2,
+      row: 11,
+    },
+
+    "/trash/": {
+      row: 12,
+      column: 1,
+    },
+
+  },
+}

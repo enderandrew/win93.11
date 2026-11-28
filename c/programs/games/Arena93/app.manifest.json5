@@ -1,0 +1,19 @@
+{
+  name: "Arena93",
+  command: "arena93",
+  description: "Minimal FPS game.  \n**Design & code:** [Jankenpopp] (http://jankenpopp.com)",
+  categories: ["Game", "FPS", "Multiplayer", "Internet"],
+
+  width: 640,
+  height: 400,
+  
+  authors: [
+      {
+        name: "Jankenpopp",
+        web: "https://jankenpopp.com",
+      },
+    ],
+
+  about: "./about.md",
+  document: "./index.html",
+}

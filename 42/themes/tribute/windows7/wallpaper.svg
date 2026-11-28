@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
+  <!-- HAMSTER7 default wallpaper: an original Aero-ish blue with light ribbons -->
+  <defs>
+    <radialGradient id="bg" cx="55%" cy="45%" r="80%">
+      <stop offset="0" stop-color="#3fa2ea"/>
+      <stop offset=".5" stop-color="#1563b5"/>
+      <stop offset="1" stop-color="#062a5e"/>
+    </radialGradient>
+    <linearGradient id="rib" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#fff" stop-opacity="0"/>
+      <stop offset=".5" stop-color="#e8fbff" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="soft"><feGaussianBlur stdDeviation="6"/></filter>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#bg)"/>
+  <g fill="none" stroke="url(#rib)" filter="url(#soft)">
+    <path d="M-100 820 C 400 600, 900 980, 1500 640 S 2100 520, 2100 520" stroke-width="70"/>
+    <path d="M-100 900 C 500 700, 1000 1040, 1600 720 S 2100 640, 2100 640" stroke-width="28" opacity=".8"/>
+    <path d="M-100 300 C 500 120, 1100 420, 2100 160" stroke-width="40" opacity=".35"/>
+  </g>
+  <g fill="#fff">
+    <circle cx="1450" cy="620" r="3" opacity=".7"/><circle cx="1210" cy="760" r="2" opacity=".6"/>
+    <circle cx="640" cy="700" r="2.5" opacity=".5"/><circle cx="980" cy="840" r="1.5" opacity=".6"/>
+  </g>
+</svg>

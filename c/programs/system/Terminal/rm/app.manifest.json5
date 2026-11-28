@@ -1,0 +1,30 @@
+// One module, several names (the second ones are the MS-DOS names)
+[
+	{
+		name: "rm",
+		command: "rm",
+		categories: ["Terminal", "Filesystem"],
+		module: "rm.js",
+		terminal: true,
+		multiple: true,
+		catalogable: false,
+	},
+	{
+		name: "del",
+		command: "del",
+		categories: ["Terminal", "Filesystem"],
+		module: "rm.js",
+		terminal: true,
+		multiple: true,
+		catalogable: false,
+	},
+	{
+		name: "erase",
+		command: "erase",
+		categories: ["Terminal", "Filesystem"],
+		module: "rm.js",
+		terminal: true,
+		multiple: true,
+		catalogable: false,
+	},
+]

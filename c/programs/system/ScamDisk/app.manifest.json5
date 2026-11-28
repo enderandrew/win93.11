@@ -1,0 +1,8 @@
+{
+  name: "ScamDisk",
+  command: "scamdisk",
+  description: "Microsoft ScamDisk Surface Scan & Dungeon Crawler.",
+  categories: ["System", "Games"],
+
+  module: "./ScamDisk.js",
+}

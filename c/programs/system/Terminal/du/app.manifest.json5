@@ -1,0 +1,9 @@
+{
+	name: "du",
+	command: "du",
+	categories: ["Terminal", "Filesystem"],
+	module: "du.js",
+	terminal: true,
+	multiple: true,
+	catalogable: false,
+}

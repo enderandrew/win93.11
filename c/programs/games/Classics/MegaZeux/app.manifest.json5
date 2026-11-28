@@ -1,0 +1,19 @@
+{
+  name: "MegaZeux",
+  command: "megazeux",
+  description: "Classic 1994 ANSI/ASCII Game Creation System and adventure engine in WebAssembly.",
+  categories: ["Games", "RPG", "Tools"],
+  about: "./about.md",
+
+  dialog: {
+    width: 960,
+    height: 720,
+    resizable: true,
+    maximizable: true,
+    minimizable: true,
+    pivot: "center",
+    inset: false,
+  },
+
+  module: "./MegaZeux.js",
+}

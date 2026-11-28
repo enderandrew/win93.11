@@ -1,0 +1,117 @@
+<!doctype html>
+<meta charset="UTF-8" />
+<title>Half-Life 3</title>
+
+<link rel="stylesheet" href="./style.css" />
+
+<!-- Creative Commons License Portal
+End Credits Web by xBytez/TylaKitty/Valve is licensed under
+a Creative Commons Attribution-NoDerivatives 4.0 International License.
+Based on a work at https://xbytez.eu/. -->
+
+<style>
+  [hidden] {
+    display: none !important;
+  }
+
+  /* Half-Life 3 fake loading screen (HalfLife3.js) */
+  #hl3 {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #000;
+    transition: opacity 1.5s;
+    user-select: none;
+  }
+
+  #hl3.hl3-fade {
+    opacity: 0;
+  }
+
+  .hl3-box {
+    position: relative;
+    line-height: 0;
+  }
+
+  .hl3-box img {
+    display: block;
+    pointer-events: none;
+  }
+
+  .hl3-text {
+    position: absolute;
+    inset: 0;
+    text-align: center;
+    font: 12px/1 "Helvetica Neue", "Arial Nova", "Nimbus Sans", Arial, sans-serif;
+    color: #fff;
+    box-shadow: 4px 5px 6px 0px rgb(0, 0, 0, 0.5);
+  }
+
+  .hl3-title {
+    margin-top: 45px;
+    font-size: 45px;
+    font-weight: bold;
+  }
+
+  .hl3-title sup {
+    font-size: 16px;
+    vertical-align: 21px;
+  }
+
+  .hl3-confirmed {
+    margin-top: 8px;
+  }
+
+  .hl3-loading {
+    margin-top: 240px;
+  }
+
+  .hl3-wait {
+    margin-top: 4px;
+    color: #999;
+  }
+
+  /* shown by cake.js only if the browser blocks the song from autoplaying */
+  #soundnote {
+    position: fixed;
+    right: 1rem;
+    bottom: 1rem;
+    opacity: 0.7;
+    cursor: pointer;
+  }
+</style>
+
+<body>
+  <div id="hl3"></div>
+
+  <div id="stillalive" hidden>
+    <div id="lyrics">
+      <div id="lyricsleft"></div>
+      <div id="lyricstop"></div>
+      <div id="lyricsright"></div>
+      <div id="lyricsbottom"></div>
+      <div id="lyricstext"></div>
+    </div>
+    <div id="credits">
+      <div id="creditsleft"></div>
+      <div id="creditstop"></div>
+      <div id="creditsright"></div>
+      <div id="creditsbottom"></div>
+      <div id="creditstext"></div>
+    </div>
+    <div id="picture">
+      <div id="pictureleft"></div>
+      <div id="picturetop"></div>
+      <div id="pictureright"></div>
+      <div id="picturebottom"></div>
+      <div id="picturetext"></div>
+    </div>
+  </div>
+
+  <script src="cakedata.js"></script>
+  <script src="cake.js"></script>
+  <script src="HalfLife3.js"></script>
+</body>

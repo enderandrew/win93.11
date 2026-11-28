@@ -1,0 +1,10 @@
+RewriteEngine On
+RewriteBase /c/programs/network/MadMaze/
+
+# Route all .htm and .html requests through proxy.php so the cookie/window.open shim is injected
+RewriteRule ^(.*\.htm[l]?)$ proxy.php?p=$1 [L,QSA,NC]
+
+# If any other asset (.gif, .js, .wav, etc.) isn't saved locally yet, fetch it via proxy.php
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_URI} !proxy\.php$
+RewriteRule ^(.*)$ proxy.php?p=$1 [L,QSA]

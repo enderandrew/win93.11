@@ -1,0 +1,19 @@
+{
+  name: "Commander Keen",
+  command: "keen",
+  description: "Commander Genius open-source engine for the Commander Keen DOS trilogy & Galaxy episodes.",
+  categories: ["Games", "Arcade"],
+  about: "./about.md",
+
+  dialog: {
+    width: 960,
+    height: 720,
+    resizable: true,
+    maximizable: true,
+    minimizable: true,
+    pivot: "center",
+    inset: false,
+  },
+
+  module: "./CommanderKeen.js",
+}

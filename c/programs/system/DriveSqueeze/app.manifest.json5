@@ -1,0 +1,8 @@
+{
+  name: "DriveSqueeze 3",
+  command: "drivesqueeze",
+  description: "Advanced Disk Compression Agent & Cluster Squeezer.",
+  categories: ["System", "Games"],
+
+  module: "./DriveSqueeze.js",
+}

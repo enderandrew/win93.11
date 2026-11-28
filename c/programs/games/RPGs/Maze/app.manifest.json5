@@ -1,0 +1,14 @@
+{
+  name: "Maze.txt",
+  command: "maze",
+  description: "Escape the ASCII Maze!",
+  categories: ["Game", "LogicGame"],
+
+  width: 380,
+  height: 380,
+  maximizable: false,
+  minimizable: true,
+  resizable: false,
+
+  document: "./index.html",
+}

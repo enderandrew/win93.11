@@ -1,0 +1,1 @@
+js-dos 8.5.3 + emulators 8.5.2 (GPL-2.0) - https://js-dos.com - copied from the npm package dist/ (source maps and debug builds removed)

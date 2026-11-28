@@ -1,0 +1,16 @@
+{
+  name: "Fortune",
+  command: "fortune",
+  description: "It is a fortune cookie. This does not need to be complicated. My fortune for you is that you will have an argument in your relationship trying to overcomplicate things. What has you so worked up? Eating a meal? A succulent Chinese meal?",
+  categories: ["Amusement"],
+
+  width: 380,
+  height: 306,
+  resizable: true,
+  maximizable: true,
+  inset: true,
+
+  about: "./about.md",
+  module: "./Fortune.js",
+  document: "./index.html",
+}

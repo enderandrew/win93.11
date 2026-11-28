@@ -1,0 +1,21 @@
+// One module, several names (the second ones are the MS-DOS names)
+[
+	{
+		name: "diff",
+		command: "diff",
+		categories: ["Terminal", "Filesystem"],
+		module: "diff.js",
+		terminal: true,
+		multiple: true,
+		catalogable: false,
+	},
+	{
+		name: "fc",
+		command: "fc",
+		categories: ["Terminal", "Filesystem"],
+		module: "diff.js",
+		terminal: true,
+		multiple: true,
+		catalogable: false,
+	},
+]

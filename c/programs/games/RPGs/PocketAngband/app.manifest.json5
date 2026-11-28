@@ -1,0 +1,19 @@
+{
+  name: "PocketAngband",
+  command: "pocketangband",
+  description: "Tolkien-inspired traditional roguelike dungeon delve in WebAssembly.",
+  categories: ["Games", "RPG"],
+  about: "./about.md",
+
+  dialog: {
+    width: 1024,
+    height: 768,
+    resizable: true,
+    maximizable: true,
+    minimizable: true,
+    pivot: "center",
+    inset: false,
+  },
+
+  module: "./PocketAngband.js",
+}

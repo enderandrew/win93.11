@@ -1,0 +1,60 @@
+{
+  name: "zxspectrum",
+  command: "zxspectrum",
+  description: "https://github.com/EmulatorJS/fuse-libretro",
+  categories: ["Emulator"],
+
+  // RetroArch core (/c/libs/retroarch/cores/fuse-wasm.data). The Spectrum
+  // ROMs are built into the core: no BIOS files needed.
+  options: {
+    core: "fuse",
+    keyboardEnabled: true,
+    // most of today's homebrew (Mojon Twins and friends) wants 128K
+    coreOptions: { fuse_machine: "Spectrum 128K" },
+    // port 1: Kempston joystick (RETRO_DEVICE_SUBCLASS(JOYPAD, 1) = 513),
+    // port 3: the keyboard (RETRO_DEVICE_SUBCLASS(KEYBOARD, 0) = 259)
+    remap: {
+      library: "Fuse",
+      input_libretro_device_p1: 513,
+      input_libretro_device_p3: 259,
+    },
+  },
+
+  width: 320,
+  height: 240,
+  inset: true,
+  maximized: "{{pointer.isTouch}}",
+  resizable: false,
+
+  decode: {
+    types: [
+      {
+        description: "ZX Spectrum tape",
+        accept: {
+          "application/x-tzx": [".tzx"],
+          "application/x-spectrum-tap": [".tap"],
+        },
+        icons: [{ src: "./icons/32x32/subtype/x-zx-spectrum.png", sizes: "32x32" }],
+      },
+      {
+        description: "ZX Spectrum snapshot",
+        accept: {
+          "application/x-spectrum-snapshot": [".z80", ".sna", ".szx"],
+          "application/x-spectrum-rzx": [".rzx"],
+        },
+        icons: [{ src: "./icons/32x32/subtype/x-zx-spectrum.png", sizes: "32x32" }],
+      },
+      {
+        description: "TR-DOS disk image",
+        accept: { "application/x-trdos": [".trd", ".scl"] },
+        icons: [{ src: "./icons/32x32/subtype/x-zx-spectrum.png", sizes: "32x32" }],
+      },
+      {
+        description: "Compressed ZX Spectrum program",
+        accept: { "application/zip": [], "application/x-7z-compressed": [] },
+      },
+    ],
+  },
+
+  document: "./index.html",
+}

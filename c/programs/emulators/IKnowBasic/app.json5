@@ -1,0 +1,108 @@
+{
+  name: "I Know Basic",
+  command: "basic",
+  categories: ["emulator", "programing", "code"],
+  description: "BASIC emulator/editor by [Joshua Bell](mailto:inexorabletash@gmail.com)",
+  copyright: "Source Code Copyright (C) 2009-2013 Joshua Bell. Apache License, Version 2.0.",
+
+  width: 700,
+  height: 500,
+  // empty: false,
+
+  decode: {
+    types: [
+      {
+        description: "Basic Source",
+        accept: {
+          "text/x-basic": [".bas"],
+        },
+        icons: [
+          { src: "./icons/16x16/subtype/x-basic.png", sizes: "16x16" },
+          { src: "./icons/32x32/subtype/x-basic.png", sizes: "32x32" },
+        ],
+      },
+    ],
+  },
+
+  menubar: [
+    { $ref: "FileMenu" }, //
+    { $ref: "ViewMenu" },
+    { $ref: "HelpMenu" },
+  ],
+
+  modules: "./app.js",
+  styles: "./display.css",
+
+  state: {
+    selection: [],
+  },
+
+  on: {
+    ":selection/0": "{{/$files/0/path = selection/0}}",
+  },
+
+  content: {
+    scope: "/$files/0",
+    content: [
+      {
+        tag: ".box-h",
+        content: [
+          {
+            tag: "aside.box-v",
+            width: 290,
+            style: { minWidth: "290px" },
+            content: [
+              {
+                tag: ".item-shrink.inset.screen",
+                height: 202,
+                content: {
+                  tag: "#frame.zoom",
+                  style: { "--zoom": 0.5 },
+                  tabIndex: 1,
+                  content: {
+                    tag: "#screen-wrapper.jsb-wrapper.box-stack",
+                    content: [
+                      { tag: "#lores.jsb-lores" },
+                      {
+                        tag: "canvas#hires.jsb-hires",
+                        width: 560,
+                        height: 384,
+                      },
+                      {
+                        tag: "canvas#hires2.jsb-hires",
+                        width: 560,
+                        height: 384,
+                      },
+                      { tag: "#screen.jsb-tty" },
+                    ],
+                  },
+                },
+              },
+              {
+                tag: "ui-folder.ma-t-xs.inset.paper", //
+                view: "tree",
+                transferable: false,
+                multiselectable: false,
+                selection: "{{/selection}}",
+                selectable: {
+                  selector: '[role="treeitem"][aria-description="file"]',
+                },
+                path: "/c/programs/IKnowBasic/examples/",
+              },
+            ],
+          },
+          {
+            tag: "textarea.font-mono.ma-l-xs",
+            tabIndex: 2,
+            debounce: 300,
+            prose: false,
+            compact: true,
+            autofocus: true,
+            wrap: "off",
+            bind: "text",
+          },
+        ],
+      },
+    ],
+  },
+}

@@ -1,0 +1,12 @@
+{
+  name: "SoundBoard",
+  command: "soundboard",
+  categories: ["Audio", "Music"],
+
+  dialog: {
+    width: 440,
+    height: 300,
+  },
+
+  module: "./app.js",
+}

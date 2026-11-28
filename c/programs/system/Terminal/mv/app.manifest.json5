@@ -1,0 +1,39 @@
+// One module, several names (the second ones are the MS-DOS names)
+[
+	{
+		name: "mv",
+		command: "mv",
+		categories: ["Terminal", "Filesystem"],
+		module: "mv.js",
+		terminal: true,
+		multiple: true,
+		catalogable: false,
+	},
+	{
+		name: "move",
+		command: "move",
+		categories: ["Terminal", "Filesystem"],
+		module: "mv.js",
+		terminal: true,
+		multiple: true,
+		catalogable: false,
+	},
+	{
+		name: "ren",
+		command: "ren",
+		categories: ["Terminal", "Filesystem"],
+		module: "mv.js",
+		terminal: true,
+		multiple: true,
+		catalogable: false,
+	},
+	{
+		name: "rename",
+		command: "rename",
+		categories: ["Terminal", "Filesystem"],
+		module: "mv.js",
+		terminal: true,
+		multiple: true,
+		catalogable: false,
+	},
+]

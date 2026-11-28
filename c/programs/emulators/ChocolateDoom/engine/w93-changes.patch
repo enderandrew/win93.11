@@ -1,0 +1,846 @@
+diff --git a/configure.ac b/configure.ac
+index ae1320b..b4d4951 100644
+--- a/configure.ac
++++ b/configure.ac
+@@ -115,7 +115,7 @@ AS_IF([test "x$with_libpng" != xno], [
+ 
+ # TODO: We currently link everything against libraries that don't need it.
+ # Use the specific library CFLAGS/LIBS variables instead of setting them here.
+-EMFLAGS="-gsource-map -s INVOKE_RUN=1 -s USE_SDL=2 -s USE_SDL_MIXER=2 -s LEGACY_GL_EMULATION=0 -s USE_SDL_NET=2 -s ASSERTIONS=0 -s WASM=1 -s ALLOW_MEMORY_GROWTH=0 -s FORCE_FILESYSTEM=1 -s EXTRA_EXPORTED_RUNTIME_METHODS=[['FS','ccall']] -s SAFE_HEAP=1 -s EXIT_RUNTIME=1 -s STACK_OVERFLOW_CHECK=1 -s PROXY_POSIX_SOCKETS=0 -s USE_PTHREADS=0 -s PROXY_TO_PTHREAD=0 -s TOTAL_MEMORY=64MB -s ERROR_ON_UNDEFINED_SYMBOLS=0 -s ASYNCIFY -O3 --source-map-base /"
++EMFLAGS="-s INVOKE_RUN=0 -s USE_SDL=2 -s USE_SDL_MIXER=2 -s USE_SDL_NET=2 -s ASSERTIONS=0 -s WASM=1 -s ALLOW_MEMORY_GROWTH=1 -s INITIAL_MEMORY=96MB -s FORCE_FILESYSTEM=1 -s EXPORTED_RUNTIME_METHODS=FS,ccall,cwrap,callMain -s EXIT_RUNTIME=1 -s PROXY_POSIX_SOCKETS=0 -s ERROR_ON_UNDEFINED_SYMBOLS=0 -s ASYNCIFY -s ASYNCIFY_STACK_SIZE=65536 -s ENVIRONMENT=web -O3"
+ 
+ CFLAGS="$CFLAGS $SDL_CFLAGS ${SAMPLERATE_CFLAGS:-} ${PNG_CFLAGS:-} $EMFLAGS"
+ LDFLAGS="$LDFLAGS $SDL_LIBS ${SAMPLERATE_LIBS:-} ${PNG_LIBS:-} $EMFLAGS -lwebsocket.js"
+@@ -209,6 +209,8 @@ pcsound/Makefile
+ data/Makefile
+ src/Makefile
+ src/doom/Makefile
++src/heretic/Makefile
++src/hexen/Makefile
+ src/resource.rc
+ src/setup-res.rc
+ textscreen/Makefile
+diff --git a/opl/opl.c b/opl/opl.c
+index a1aa1d9..3d04c41 100644
+--- a/opl/opl.c
++++ b/opl/opl.c
+@@ -24,6 +24,9 @@
+ #include "SDL.h"
+ 
+ #include "opl.h"
++#ifdef __EMSCRIPTEN__
++#include <emscripten.h>
++#endif
+ #include "opl_internal.h"
+ 
+ //#define OPL_DEBUG_TRACE
+@@ -86,8 +89,15 @@ static opl_init_result_t InitDriver(opl_driver_t *_driver,
+     driver = _driver;
+     init_stage_reg_writes = 1;
+ 
++#ifdef __EMSCRIPTEN__
++    // The only driver in the browser is the software emulator (an OPL3).
++    // Detecting it needs the audio callback to run, and browsers keep audio
++    // suspended until the first click, so don't wait for it.
++    result1 = result2 = OPL_INIT_OPL3;
++#else
+     result1 = OPL_Detect();
+     result2 = OPL_Detect();
++#endif
+     if (result1 == OPL_INIT_NONE || result2 == OPL_INIT_NONE)
+     {
+         printf("OPL_Init: No OPL detected using '%s' driver.\n", _driver->name);
+@@ -474,6 +484,9 @@ static void DelayCallback(void *_delay_data)
+ void OPL_Delay(uint64_t us)
+ {
+     delay_data_t delay_data;
++#ifdef __EMSCRIPTEN__
++    int waited = 0;
++#endif
+ 
+     if (driver == NULL)
+     {
+@@ -495,7 +508,17 @@ void OPL_Delay(uint64_t us)
+ 
+     while (!delay_data.finished)
+     {
++#ifdef __EMSCRIPTEN__
++        // No threads in the browser: the OPL callback runs from the audio
++        // callback, which only gets a chance if we yield to the event loop.
++        // Give up after a while: audio may still be suspended.
++        SDL_UnlockMutex(delay_data.mutex);
++        emscripten_sleep(1);
++        SDL_LockMutex(delay_data.mutex);
++        if (++waited > 250) break;
++#else
+         SDL_CondWait(delay_data.cond, delay_data.mutex);
++#endif
+     }
+ 
+     SDL_UnlockMutex(delay_data.mutex);
+diff --git a/src/Makefile.am b/src/Makefile.am
+index ca6bb5d..73203cc 100644
+--- a/src/Makefile.am
++++ b/src/Makefile.am
+@@ -1,9 +1,9 @@
+ 
+-SUBDIRS = doom
++SUBDIRS = doom heretic hexen
+ 
+ execgamesdir = ${bindir}
+ 
+-execgames_PROGRAMS = @PROGRAM_PREFIX@doom
++execgames_PROGRAMS = @PROGRAM_PREFIX@doom @PROGRAM_PREFIX@heretic @PROGRAM_PREFIX@hexen
+ 
+ AM_CFLAGS = -I$(top_srcdir)/textscreen            \
+             -I$(top_srcdir)/opl                   \
+@@ -111,6 +111,22 @@ else
+ endif
+ 
+ @PROGRAM_PREFIX@doom_LDADD = doom/libdoom.a $(EXTRA_LIBS)
++@PROGRAM_PREFIX@doom_LDFLAGS = -s EXPORTED_FUNCTIONS=_main,_w93_get,_w93_cheat,_w93_konami,_w93_message,_w93_set_string,_w93_pause,_malloc,_free
++
++
++@PROGRAM_PREFIX@heretic_SOURCES=$(SOURCE_FILES_WITH_DEH)
++@PROGRAM_PREFIX@heretic_LDADD = heretic/libheretic.a $(EXTRA_LIBS)
++@PROGRAM_PREFIX@heretic_LDFLAGS = -s EXPORTED_FUNCTIONS=_main,_w93_get,_w93_cheat,_w93_konami,_w93_message,_w93_set_string,_w93_pause,_malloc,_free
++
++@PROGRAM_PREFIX@hexen_SOURCES=$(SOURCE_FILES)
++@PROGRAM_PREFIX@hexen_LDADD = hexen/libhexen.a $(EXTRA_LIBS)
++@PROGRAM_PREFIX@hexen_LDFLAGS = -s EXPORTED_FUNCTIONS=_main,_w93_get,_w93_cheat,_w93_konami,_w93_message,_w93_set_string,_w93_pause,_malloc,_free
++
++heretic/libheretic.a:
++	$(MAKE) -C heretic
++
++hexen/libhexen.a:
++	$(MAKE) -C hexen
+ 
+ # Make "make" aware of convenience libraries in subdirectories
+ 
+diff --git a/src/doom/Makefile.am b/src/doom/Makefile.am
+index 89ca2b4..6360a35 100644
+--- a/src/doom/Makefile.am
++++ b/src/doom/Makefile.am
+@@ -71,5 +71,6 @@ sounds.c           sounds.h     \
+ statdump.c         statdump.h   \
+ st_lib.c           st_lib.h     \
+ st_stuff.c         st_stuff.h   \
+-wi_stuff.c         wi_stuff.h
++wi_stuff.c         wi_stuff.h   \
++w93.c
+ 
+diff --git a/src/doom/d_main.c b/src/doom/d_main.c
+index 9a462e2..9bd074d 100644
+--- a/src/doom/d_main.c
++++ b/src/doom/d_main.c
+@@ -1707,3 +1707,7 @@ void D_DoomMain(void)
+     D_DoomLoop(); // never returns
+ }
+ 
++
++// Pull the Windows 93 bridge (w93.c) out of libdoom.a into the link.
++extern int w93_get(int);
++void *w93_bridge_ref = (void *) w93_get;
+diff --git a/src/doom/g_game.c b/src/doom/g_game.c
+index f23586b..70051a1 100644
+--- a/src/doom/g_game.c
++++ b/src/doom/g_game.c
+@@ -370,8 +370,8 @@ void G_BuildTiccmd(ticcmd_t *cmd, int maketic)
+         side += sidemove[speed];
+     }
+ 
+-    // fullscreen
+-    if (gamekeydown[key_fullscreen]) {
++    // fullscreen: handled by the Windows 93 window (View > Full Screen)
++    if (0 && gamekeydown[key_fullscreen]) {
+         EmscriptenFullscreenChangeEvent fsce;
+         emscripten_get_fullscreen_status(&fsce);
+         if (!fsce.isFullscreen) {
+diff --git a/src/i_system.c b/src/i_system.c
+index 5546e04..0446e14 100644
+--- a/src/i_system.c
++++ b/src/i_system.c
+@@ -255,7 +255,8 @@ void I_Error(const char *error, ...)
+ 
+     if (already_quitting) {
+         fprintf(stderr, "Warning: recursive call to I_Error detected.\n");
+-        exit(-1);
++        emscripten_cancel_main_loop();
++        emscripten_force_exit(-1);
+     }
+     else {
+         already_quitting = true;
+@@ -306,7 +307,10 @@ void I_Error(const char *error, ...)
+ 
+     SDL_Quit();
+ 
+-    exit(-1);
++    // stop the browser main loop too, or it calls back into the dead game
++    // every frame; force_exit runs Module.onExit so the page hears about it
++    emscripten_cancel_main_loop();
++    emscripten_force_exit(-1);
+ }
+ 
+ //
+diff --git a/src/doom/w93.c b/src/doom/w93.c
+new file mode 100644
+index 0000000..d877339
+--- /dev/null
++++ b/src/doom/w93.c
+@@ -0,0 +1,167 @@
++//
++// Windows 93 bridge: small exported functions the W93 app calls from
++// JavaScript (Module.ccall) for the Konami code, parody text packs, cheats
++// from the menu bar and the status shown by the window chrome.
++//
++
++#include <string.h>
++#include <stdlib.h>
++#include <emscripten.h>
++
++#include "doomdef.h"
++#include "doomstat.h"
++#include "d_player.h"
++#include "deh_str.h"
++#include "deh_misc.h"
++#include "dstrings.h"
++#include "p_local.h"
++#include "p_inter.h"
++#include "d_items.h"
++#include "s_sound.h"
++#include "sounds.h"
++#include "z_zone.h"
++
++static char w93_msgbuf[256];
++
++static player_t *Me(void)
++{
++    if (gamestate != GS_LEVEL || !usergame) return NULL;
++    return &players[consoleplayer];
++}
++
++// Show a message at the top of the screen, like a pickup message.
++EMSCRIPTEN_KEEPALIVE void w93_message(const char *msg)
++{
++    player_t *p = &players[consoleplayer];
++    strncpy(w93_msgbuf, msg, sizeof(w93_msgbuf) - 1);
++    w93_msgbuf[sizeof(w93_msgbuf) - 1] = '\0';
++    p->message = w93_msgbuf;
++}
++
++// Replace any game string (pickups, menus, level names, quit messages...).
++// Unlike a DEHACKED file there is no length limit.
++EMSCRIPTEN_KEEPALIVE void w93_set_string(const char *from, const char *to)
++{
++    char *f = strdup(from);
++    char *t = strdup(to);
++    DEH_AddStringReplacement(f, t);
++}
++
++// Read game state for the window: status bar, Clippy, achievements.
++EMSCRIPTEN_KEEPALIVE int w93_get(int what)
++{
++    player_t *p = &players[consoleplayer];
++    switch (what) {
++        case 0: return gamestate;
++        case 1: return p->health;
++        case 2: return p->armorpoints;
++        case 3: return p->killcount;
++        case 4: return totalkills;
++        case 5: return gameepisode;
++        case 6: return gamemap;
++        case 7: return paused;
++        case 8: return menuactive;
++        case 9: return leveltime;
++        case 10: return usergame;
++        case 11: return automapactive;
++        case 12: return (p->cheats & CF_GODMODE) != 0;
++        case 13: return p->playerstate;
++        case 14: return p->itemcount;
++        case 15: return totalitems;
++        case 16: return p->secretcount;
++        case 17: return totalsecret;
++        case 18: return p->readyweapon;
++        case 19: return p->readyweapon < NUMWEAPONS && weaponinfo[p->readyweapon].ammo < NUMAMMO
++                     ? p->ammo[weaponinfo[p->readyweapon].ammo] : -1;
++        case 20: return p->damagecount;
++        case 21: return gameskill;
++        case 22: return demoplayback;
++        case 23: return (p->cheats & CF_NOCLIP) != 0;
++    }
++    return 0;
++}
++
++static void GiveEverything(player_t *p)
++{
++    int i;
++    p->armorpoints = deh_idkfa_armor;
++    p->armortype = deh_idkfa_armor_class;
++    for (i = 0; i < NUMWEAPONS; i++) p->weaponowned[i] = true;
++    for (i = 0; i < NUMAMMO; i++) p->ammo[i] = p->maxammo[i];
++    for (i = 0; i < NUMCARDS; i++) p->cards[i] = true;
++}
++
++// Cheats from the menu bar. Returns 0 when not in a game.
++//   0 god toggle, 1 all weapons/keys, 2 noclip toggle, 3 computer map,
++//   4 berserk, 5 invisibility, 6 full health
++EMSCRIPTEN_KEEPALIVE int w93_cheat(int which)
++{
++    player_t *p = Me();
++    if (!p || p->playerstate != PST_LIVE) return 0;
++
++    switch (which) {
++        case 0:
++            p->cheats ^= CF_GODMODE;
++            if (p->cheats & CF_GODMODE) {
++                if (p->mo) p->mo->health = deh_god_mode_health;
++                p->health = deh_god_mode_health;
++                p->message = DEH_String(STSTR_DQDON);
++            } else {
++                p->message = DEH_String(STSTR_DQDOFF);
++            }
++            break;
++        case 1:
++            GiveEverything(p);
++            p->message = DEH_String(STSTR_KFAADDED);
++            break;
++        case 2:
++            p->cheats ^= CF_NOCLIP;
++            p->message = DEH_String((p->cheats & CF_NOCLIP) ? STSTR_NCON : STSTR_NCOFF);
++            break;
++        case 3:
++            P_GivePower(p, pw_allmap);
++            p->message = DEH_String(GOTMAP);
++            break;
++        case 4:
++            P_GivePower(p, pw_strength);
++            p->message = DEH_String(GOTBERSERK);
++            break;
++        case 5:
++            P_GivePower(p, pw_invisibility);
++            p->message = DEH_String(GOTINVIS);
++            break;
++        case 6:
++            p->health = 100;
++            if (p->mo) p->mo->health = 100;
++            p->message = DEH_String(GOTMEDIKIT);
++            break;
++    }
++    return 1;
++}
++
++// Up Up Down Down Left Right Left Right B A.
++// God mode, everything, a fanfare and a lie about extra lives.
++EMSCRIPTEN_KEEPALIVE int w93_konami(void)
++{
++    player_t *p = Me();
++    if (!p || p->playerstate != PST_LIVE) return 0;
++
++    p->cheats |= CF_GODMODE;
++    if (p->mo) p->mo->health = deh_god_mode_health;
++    p->health = deh_god_mode_health;
++    GiveEverything(p);
++    P_GivePower(p, pw_strength);
++    S_StartSound(NULL, sfx_getpow);
++    w93_message("KONAMI CODE! +30 LIVES (DOOM HAS NO LIVES)");
++    return 1;
++}
++
++extern boolean sendpause;
++
++// Pause / unpause (used when the window loses focus). Only in a game.
++EMSCRIPTEN_KEEPALIVE int w93_pause(int on)
++{
++    if (gamestate != GS_LEVEL || !usergame || demoplayback) return 0;
++    if ((on != 0) != (paused != 0)) sendpause = true;
++    return 1;
++}
+diff -ruN a/src/heretic/Makefile.am b/src/heretic/Makefile.am
+--- a/src/heretic/Makefile.am	2026-11-06 22:02:19.876857766 -0600
++++ b/src/heretic/Makefile.am	2026-11-06 22:02:19.884620151 -0600
+@@ -8,6 +8,7 @@
+ noinst_LIBRARIES=libheretic.a
+ 
+ libheretic_a_SOURCES =                               \
++w93.c                           \
+                        am_data.h                     \
+ am_map.c               am_map.h                      \
+ ct_chat.c              ct_chat.h                     \
+diff -ruN a/src/heretic/d_main.c b/src/heretic/d_main.c
+--- a/src/heretic/d_main.c	2026-11-06 22:02:19.867968903 -0600
++++ b/src/heretic/d_main.c	2026-11-06 22:02:19.879307563 -0600
+@@ -17,6 +17,7 @@
+ // D_main.c
+ 
+ #include <stdio.h>
++#include <emscripten.h>
+ #include <stdlib.h>
+ 
+ #include "txt_main.h"
+@@ -232,6 +233,20 @@
+ //
+ //---------------------------------------------------------------------------
+ 
++static void D_RunFrame(void)
++{
++    // Frame syncronous IO operations
++    I_StartFrame();
++
++    // Process one or more tics
++    // Will run at least one tic
++    TryRunTics();
++
++    // Move positional sounds
++    S_UpdateSounds(players[consoleplayer].mo);
++    D_Display();
++}
++
+ void D_DoomLoop(void)
+ {
+     if (M_CheckParm("-debugfile"))
+@@ -246,19 +261,8 @@
+ 
+     main_loop_started = true;
+ 
+-    while (1)
+-    {
+-        // Frame syncronous IO operations
+-        I_StartFrame();
+-
+-        // Process one or more tics
+-        // Will run at least one tic
+-        TryRunTics();
+-
+-        // Move positional sounds
+-        S_UpdateSounds(players[consoleplayer].mo);
+-        D_Display();
+-    }
++    printf("Running emscripten_set_main_loop()\n");
++    emscripten_set_main_loop(D_RunFrame, 0, 0);
+ }
+ 
+ /*
+@@ -1170,3 +1174,7 @@
+ 
+     D_DoomLoop();               // Never returns
+ }
++
++// Pull the Windows 93 bridge (w93.c) into the link.
++extern int w93_get(int);
++void *w93_bridge_ref = (void *) w93_get;
+diff -ruN a/src/heretic/w93.c b/src/heretic/w93.c
+--- a/src/heretic/w93.c	1969-12-31 18:00:00.000000000 -0600
++++ b/src/heretic/w93.c	2026-11-06 22:02:19.884543557 -0600
+@@ -0,0 +1,169 @@
++//
++// Windows 93 bridge for Heretic: the same exported functions as the Doom
++// build (w93_get, w93_cheat, w93_konami, w93_message, w93_set_string,
++// w93_pause), so the W93 app drives all three engines the same way.
++//
++
++#include <string.h>
++#include <stdlib.h>
++#include <emscripten.h>
++
++#include "doomdef.h"
++#include "deh_str.h"
++#include "dstrings.h"
++#include "p_local.h"
++#include "s_sound.h"
++
++extern boolean automapactive;
++extern boolean sendpause;
++extern int playerkeys;
++
++static char w93_msgbuf[256];
++
++static player_t *Me(void)
++{
++    if (gamestate != GS_LEVEL || !usergame) return NULL;
++    return &players[consoleplayer];
++}
++
++EMSCRIPTEN_KEEPALIVE void w93_message(const char *msg)
++{
++    size_t len;
++    strncpy(w93_msgbuf, msg, sizeof(w93_msgbuf) - 1);
++    w93_msgbuf[sizeof(w93_msgbuf) - 1] = '\0';
++    // Raven's message line doesn't clip: text wider than the screen is a
++    // fatal "Bad V_DrawPatch", so trim it to fit.
++    len = strlen(w93_msgbuf);
++    while (len > 0 && MN_TextAWidth(w93_msgbuf) > SCREENWIDTH - 8) w93_msgbuf[--len] = '\0';
++    P_SetMessage(&players[consoleplayer], w93_msgbuf, true);
++}
++
++EMSCRIPTEN_KEEPALIVE void w93_set_string(const char *from, const char *to)
++{
++    DEH_AddStringReplacement(strdup(from), strdup(to));
++}
++
++EMSCRIPTEN_KEEPALIVE int w93_get(int what)
++{
++    player_t *p = &players[consoleplayer];
++    switch (what) {
++        case 0: return gamestate;
++        case 1: return p->health;
++        case 2: return p->armorpoints;
++        case 3: return p->killcount;
++        case 4: return totalkills;
++        case 5: return gameepisode;
++        case 6: return gamemap;
++        case 7: return paused;
++        case 8: return MenuActive;
++        case 9: return leveltime;
++        case 10: return usergame;
++        case 11: return automapactive;
++        case 12: return (p->cheats & CF_GODMODE) != 0;
++        case 13: return p->playerstate;
++        case 14: return p->itemcount;
++        case 15: return totalitems;
++        case 16: return p->secretcount;
++        case 17: return totalsecret;
++        case 18: return p->readyweapon;
++        case 19: {
++            int a = wpnlev1info[p->readyweapon].ammo;
++            return a < NUMAMMO ? p->ammo[a] : -1;
++        }
++        case 20: return p->damagecount;
++        case 21: return gameskill;
++        case 22: return demoplayback;
++        case 23: return (p->cheats & CF_NOCLIP) != 0;
++        case 24: return -1;
++    }
++    return 0;
++}
++
++static void GiveEverything(player_t *p)
++{
++    int i;
++    p->armorpoints = 200;
++    p->armortype = 2;
++    if (!p->backpack) {
++        for (i = 0; i < NUMAMMO; i++) p->maxammo[i] *= 2;
++        p->backpack = true;
++    }
++    for (i = 0; i < NUMWEAPONS - 1; i++) p->weaponowned[i] = true;
++    if (gamemode == shareware) {
++        p->weaponowned[wp_skullrod] = false;
++        p->weaponowned[wp_phoenixrod] = false;
++        p->weaponowned[wp_mace] = false;
++    }
++    for (i = 0; i < NUMAMMO; i++) p->ammo[i] = p->maxammo[i];
++    p->keys[key_yellow] = p->keys[key_green] = p->keys[key_blue] = true;
++    playerkeys = 7;
++}
++
++static void FullHealth(player_t *p)
++{
++    p->health = p->chickenTics ? MAXCHICKENHEALTH : MAXHEALTH;
++    if (p->mo) p->mo->health = p->health;
++}
++
++//   0 god, 1 weapons/keys, 2 noclip, 3 map, 4 tome of power,
++//   5 invisibility, 6 full health
++EMSCRIPTEN_KEEPALIVE int w93_cheat(int which)
++{
++    player_t *p = Me();
++    if (!p || p->playerstate != PST_LIVE) return 0;
++
++    switch (which) {
++        case 0:
++            p->cheats ^= CF_GODMODE;
++            P_SetMessage(p, DEH_String((p->cheats & CF_GODMODE) ? TXT_CHEATGODON : TXT_CHEATGODOFF), false);
++            break;
++        case 1:
++            GiveEverything(p);
++            P_SetMessage(p, DEH_String(TXT_CHEATWEAPONS), false);
++            break;
++        case 2:
++            p->cheats ^= CF_NOCLIP;
++            P_SetMessage(p, DEH_String((p->cheats & CF_NOCLIP) ? TXT_CHEATNOCLIPON : TXT_CHEATNOCLIPOFF), false);
++            break;
++        case 3:
++            P_GivePower(p, pw_allmap);
++            P_SetMessage(p, DEH_String(TXT_ITEMSUPERMAP), false);
++            break;
++        case 4:
++            P_UseArtifact(p, arti_tomeofpower);
++            P_SetMessage(p, DEH_String(TXT_CHEATPOWERON), false);
++            break;
++        case 5:
++            P_GivePower(p, pw_invisibility);
++            P_SetMessage(p, DEH_String(TXT_ARTIINVISIBILITY), false);
++            break;
++        case 6:
++            FullHealth(p);
++            P_SetMessage(p, DEH_String(TXT_CHEATHEALTH), false);
++            break;
++    }
++    return 1;
++}
++
++EMSCRIPTEN_KEEPALIVE int w93_konami(void)
++{
++    int i;
++    player_t *p = Me();
++    if (!p || p->playerstate != PST_LIVE) return 0;
++
++    p->cheats |= CF_GODMODE;
++    FullHealth(p);
++    GiveEverything(p);
++    for (i = arti_none + 1; i < NUMARTIFACTS; i++) P_GiveArtifact(p, i, NULL);
++    P_UseArtifact(p, arti_tomeofpower);
++    S_StartSound(NULL, sfx_wpnup);
++    w93_message("KONAMI CODE! +30 LIVES (CORVUS HAS 1)");
++    return 1;
++}
++
++EMSCRIPTEN_KEEPALIVE int w93_pause(int on)
++{
++    if (gamestate != GS_LEVEL || !usergame || demoplayback) return 0;
++    if ((on != 0) != (paused != 0)) sendpause = true;
++    return 1;
++}
+diff -ruN a/src/hexen/Makefile.am b/src/hexen/Makefile.am
+--- a/src/hexen/Makefile.am	2026-11-06 22:02:19.896438445 -0600
++++ b/src/hexen/Makefile.am	2026-11-06 22:02:19.975778241 -0600
+@@ -5,6 +5,7 @@
+ noinst_LIBRARIES=libhexen.a
+ 
+ libhexen_a_SOURCES =                  \
++w93.c                           \
+ a_action.c                            \
+                     am_data.h         \
+ am_map.c            am_map.h          \
+diff -ruN a/src/hexen/h2_main.c b/src/hexen/h2_main.c
+--- a/src/hexen/h2_main.c	2026-11-06 22:02:19.888525586 -0600
++++ b/src/hexen/h2_main.c	2026-11-06 22:02:19.899289133 -0600
+@@ -19,6 +19,7 @@
+ 
+ // haleyjd: removed WATCOMC
+ #include <stdio.h>
++#include <emscripten.h>
+ #include <stdlib.h>
+ #include <time.h>
+ 
+@@ -813,6 +814,21 @@
+ //
+ //==========================================================================
+ 
++static void H2_RunFrame(void)
++{
++    // Frame syncronous IO operations
++    I_StartFrame();
++
++    // Process one or more tics
++    // Will run at least one tic
++    TryRunTics();
++
++    // Move positional sounds
++    S_UpdateSounds(players[displayplayer].mo);
++
++    DrawAndBlit();
++}
++
+ void H2_GameLoop(void)
+ {
+     if (M_CheckParm("-debugfile"))
+@@ -826,20 +842,8 @@
+     I_SetGrabMouseCallback(D_GrabMouseCallback);
+     I_InitGraphics();
+ 
+-    while (1)
+-    {
+-        // Frame syncronous IO operations
+-        I_StartFrame();
+-
+-        // Process one or more tics
+-        // Will run at least one tic
+-        TryRunTics();
+-
+-        // Move positional sounds
+-        S_UpdateSounds(players[displayplayer].mo);
+-
+-        DrawAndBlit();
+-    }
++    printf("Running emscripten_set_main_loop()\n");
++    emscripten_set_main_loop(H2_RunFrame, 0, 0);
+ }
+ 
+ //==========================================================================
+@@ -1145,3 +1149,7 @@
+ {
+     M_MakeDirectory(SavePath);
+ }
++
++// Pull the Windows 93 bridge (w93.c) into the link.
++extern int w93_get(int);
++void *w93_bridge_ref = (void *) w93_get;
+diff -ruN a/src/hexen/w93.c b/src/hexen/w93.c
+--- a/src/hexen/w93.c	1969-12-31 18:00:00.000000000 -0600
++++ b/src/hexen/w93.c	2026-11-06 22:02:19.967968909 -0600
+@@ -0,0 +1,164 @@
++//
++// Windows 93 bridge for Hexen: the same exported functions as the Doom
++// build, so the W93 app drives all three engines the same way.
++//
++
++#include <string.h>
++#include <stdlib.h>
++#include <emscripten.h>
++
++#include "h2def.h"
++#include "deh_str.h"
++#include "p_local.h"
++#include "s_sound.h"
++
++extern boolean automapactive;
++extern boolean sendpause;
++extern boolean MenuActive;
++extern int ArmorIncrement[NUMCLASSES][NUMARMOR];
++extern int AutoArmorSave[NUMCLASSES];
++
++static char w93_msgbuf[256];
++
++static player_t *Me(void)
++{
++    if (gamestate != GS_LEVEL || !usergame) return NULL;
++    return &players[consoleplayer];
++}
++
++EMSCRIPTEN_KEEPALIVE void w93_message(const char *msg)
++{
++    size_t len;
++    strncpy(w93_msgbuf, msg, sizeof(w93_msgbuf) - 1);
++    w93_msgbuf[sizeof(w93_msgbuf) - 1] = '\0';
++    // Raven's message line doesn't clip: text wider than the screen is a
++    // fatal "Bad V_DrawPatch", so trim it to fit.
++    len = strlen(w93_msgbuf);
++    while (len > 0 && MN_TextAWidth(w93_msgbuf) > SCREENWIDTH - 8) w93_msgbuf[--len] = '\0';
++    P_SetMessage(&players[consoleplayer], w93_msgbuf, true);
++}
++
++// Hexen has no DEHACKED support, so text packs are a no-op here.
++EMSCRIPTEN_KEEPALIVE void w93_set_string(const char *from, const char *to)
++{
++    DEH_AddStringReplacement(strdup(from), strdup(to));
++}
++
++static int ArmorClass(player_t *p)
++{
++    int i, total = AutoArmorSave[p->class];
++    for (i = 0; i < NUMARMOR; i++) total += p->armorpoints[i];
++    return total / (5 * FRACUNIT);
++}
++
++EMSCRIPTEN_KEEPALIVE int w93_get(int what)
++{
++    player_t *p = &players[consoleplayer];
++    switch (what) {
++        case 0: return gamestate;
++        case 1: return p->health;
++        case 2: return ArmorClass(p);
++        case 3: return p->killcount;
++        case 4: return 0;   // Hexen hubs don't count totals
++        case 5: return gameepisode;
++        case 6: return gamemap;
++        case 7: return paused;
++        case 8: return MenuActive;
++        case 9: return leveltime;
++        case 10: return usergame;
++        case 11: return automapactive;
++        case 12: return (p->cheats & CF_GODMODE) != 0;
++        case 13: return p->playerstate;
++        case 14: return p->itemcount;
++        case 15: return 0;
++        case 16: return p->secretcount;
++        case 17: return 0;
++        case 18: return p->readyweapon;
++        case 19: return p->mana[MANA_1];
++        case 20: return p->damagecount;
++        case 21: return gameskill;
++        case 22: return demoplayback;
++        case 23: return (p->cheats & CF_NOCLIP) != 0;
++        case 24: return p->mana[MANA_2];
++        case 25: return p->class;
++    }
++    return 0;
++}
++
++static void GiveEverything(player_t *p)
++{
++    int i;
++    for (i = 0; i < NUMARMOR; i++) p->armorpoints[i] = ArmorIncrement[p->class][i];
++    for (i = 0; i < NUMWEAPONS; i++) p->weaponowned[i] = true;
++    for (i = 0; i < NUMMANA; i++) p->mana[i] = MAX_MANA;
++    p->keys = 2047;
++}
++
++static void FullHealth(player_t *p)
++{
++    p->health = p->morphTics ? MAXMORPHHEALTH : MAXHEALTH;
++    if (p->mo) p->mo->health = p->health;
++}
++
++//   0 god, 1 weapons/keys, 2 noclip, 3 map, 4 speed boots,
++//   5 icon of the defender, 6 full health
++EMSCRIPTEN_KEEPALIVE int w93_cheat(int which)
++{
++    player_t *p = Me();
++    if (!p || p->playerstate != PST_LIVE) return 0;
++
++    switch (which) {
++        case 0:
++            p->cheats ^= CF_GODMODE;
++            P_SetMessage(p, (p->cheats & CF_GODMODE) ? TXT_CHEATGODON : TXT_CHEATGODOFF, true);
++            break;
++        case 1:
++            GiveEverything(p);
++            P_SetMessage(p, TXT_CHEATWEAPONS, true);
++            break;
++        case 2:
++            p->cheats ^= CF_NOCLIP;
++            P_SetMessage(p, (p->cheats & CF_NOCLIP) ? TXT_CHEATNOCLIPON : TXT_CHEATNOCLIPOFF, true);
++            break;
++        case 3:
++            P_GivePower(p, pw_allmap);
++            P_SetMessage(p, "MAP OF THE REALM", true);
++            break;
++        case 4:
++            P_GivePower(p, pw_speed);
++            P_SetMessage(p, "BOOTS OF SPEED", true);
++            break;
++        case 5:
++            P_GivePower(p, pw_invulnerability);
++            P_SetMessage(p, "ICON OF THE DEFENDER", true);
++            break;
++        case 6:
++            FullHealth(p);
++            P_SetMessage(p, TXT_CHEATHEALTH, true);
++            break;
++    }
++    return 1;
++}
++
++EMSCRIPTEN_KEEPALIVE int w93_konami(void)
++{
++    int i, j;
++    player_t *p = Me();
++    if (!p || p->playerstate != PST_LIVE) return 0;
++
++    p->cheats |= CF_GODMODE;
++    FullHealth(p);
++    GiveEverything(p);
++    for (i = arti_none + 1; i < arti_firstpuzzitem; i++)
++        for (j = 0; j < 5; j++) P_GiveArtifact(p, i, NULL);
++    S_StartSound(NULL, SFX_PICKUP_WEAPON);
++    w93_message("KONAMI CODE! +30 LIVES (YOU HAD 1)");
++    return 1;
++}
++
++EMSCRIPTEN_KEEPALIVE int w93_pause(int on)
++{
++    if (gamestate != GS_LEVEL || !usergame || demoplayback) return 0;
++    if ((on != 0) != (paused != 0)) sendpause = true;
++    return 1;
++}

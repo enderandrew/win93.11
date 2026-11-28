@@ -1,0 +1,241 @@
+body {
+	background-color: #272823;
+	color: #EEE;
+	/* Self-contained positioning, rather than relying on css/main.css.
+	 *
+	 * This rule only ever set background-image and silently inherited
+	 * background-repeat / -position / -size from main.css's body rule. That
+	 * held for as long as main.css was guaranteed to be loaded, and stopped
+	 * holding the moment a second page existed that does not load it: on
+	 * mobile.html the image applied with the DEFAULT repeat and no size,
+	 * producing a tiled wall of logo over the whole page. Reported directly,
+	 * twice. A stylesheet that only works when another one happens to be
+	 * present is the actual defect; these three lines fix it at the source. */
+	background-image: url("../img/Logo1.png");
+	background-repeat: no-repeat;
+	background-position: left 5% bottom 5%;
+	background-size: min(985px, 46vw) auto;
+}
+
+div.headerButton {
+	border-left: 1px solid #EEE;
+}
+
+div#notifyGradient {
+	background-color: #272823;
+	background: -webkit-linear-gradient( rgba(39, 40, 35, 0) 0%, rgba(39, 40, 35, 1) 100% );
+	background: linear-gradient( rgba(39, 40, 35, 0) 0%, rgba(39, 40, 35, 1) 100% );
+	filter: alpha( Opacity=0, FinishOpacity=100, Style=1, StartX=0, StartY=0, FinishX=0, FinishY=850 );
+}
+
+div#saveNotify {
+	background: #272823;
+}
+
+/* Events */
+
+#eventBackground{
+	background-color: #293025;
+}
+
+.eventPanel {
+	background: none repeat scroll 0 0 #293025;
+}
+
+.eventPanel:before {
+	background-color: #272823;
+}
+
+.eventTitle:after {
+	background-color: #272823;
+}
+
+div.tooltip {
+	background-color: #171813;
+	border: 1px solid black;
+	box-shadow: -1px 3px 2px #111;
+}
+
+div#population {
+	background-color: #272823;
+}
+
+div#village:before {
+	background: #272823;
+}
+
+div#village {
+	border: 1px solid #EEE;
+}
+
+div#stores:before {
+	background: #272823;
+}
+
+div#stores {
+	border: 1px solid #EEE;
+}
+
+div#blueprints:before {
+	background: #272823;
+}
+
+div#blueprints {
+	border: 1px solid #EEE;
+}
+
+div#weapons:before {
+	background: #272823;
+}
+
+div#weapons {
+	border: 1px solid #EEE;
+}
+
+div#bagspace {
+	background-color: #272823;
+}
+
+div#outfitting:before {
+	background: #272823;
+}
+
+div#perks {
+	border: 1px solid #EEE;
+}
+
+div#perks:before {
+	background-color: #272823;
+}
+
+div#outfitting {
+	border: 1px solid #EEE;
+}
+
+#bagspace-world {
+	border: 1px solid #EEE;
+}
+
+div.supplyItem {
+	border: 1px solid #EEE;
+}
+
+#backpackTitle {
+	background-color: #272823;
+}
+
+#backpackSpace {
+	background-color: #272823;
+}
+
+#healthCounter {
+	background-color: #272823;
+}
+
+#map {
+	border: 1px solid #EEE;
+}
+
+#map .landmark {
+	color: #EEE;
+}
+
+#dropMenu {
+	background: none repeat scroll 0 0 #272823;
+	box-shadow: -1px 3px 2px #111;
+}
+
+div.button {
+	border: 1px solid #EEE;
+	position: relative;
+	isolation: isolate;
+	overflow: hidden;
+}
+
+div.button div.cooldown,
+.cooldown {
+	background-color: rgba(255, 255, 255, 0.22);
+}
+
+div.button.disabled, div.button.disabled:hover {
+	border-color: #444;
+	color: #444;
+}
+
+
+.upBtn:after, .upManyBtn:after {
+	border-color: transparent transparent #272823;
+}
+
+.upBtn:before, .upManyBtn:before {
+	border-color: transparent transparent #EEE;
+}
+
+.upBtn.disabled:before, .upManyBtn.disabled:before {
+	border-color: transparent transparent #555;
+}
+
+.dnBtn:after, .dnManyBtn:after {
+	border-color: #272823 transparent transparent;
+}
+
+.dnBtn:before, .dnManyBtn:before {
+	border-color: #EEE transparent transparent;
+}
+
+.dnBtn.disabled:before, .dnManyBtn.disabled:before {
+	border-color: #555 transparent transparent;
+}
+
+body.noMask .eventTitle {
+	background-color: #EEE;
+	color: #272823;
+}
+
+body.noMask .eventTitle:after {
+	background-color: #EEE;
+}
+
+body.noMask .eventPanel {
+	background-color: #EEE;
+}
+
+body.noMask #description {
+	color: #272823;
+}
+
+body.noMask #buttons > .button {
+	border: 1px solid #272823;
+	color: #272823;
+}
+
+#stars > div, #starsBack > div {
+	color: black;
+}
+
+.endGame, .outro {
+	color:#272823;
+}
+
+#wait-btn {
+	border-color: black;
+	color: black;
+}
+
+#theEnd {
+	color: #272823;
+}
+
+.logo-icon > path {
+  stroke: white;
+}
+
+.storeRow:nth-child(even) {background-color: #505050;}
+
+div#stokeButton::after {
+	content: '';
+	width: 150%;
+	-webkit-box-shadow: -35px 0px 60px 8px rgba(255,100,100,1);
+	-moz-box-shadow: -35px 0px 60px 8px rgba(255,100,100,1);
+	box-shadow: -35px 0px 60px 8px rgba(255,100,100,1);
+}

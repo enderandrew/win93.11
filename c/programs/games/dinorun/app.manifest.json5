@@ -1,0 +1,14 @@
+{
+  name: "Dino Run",
+  command: "dinorun",
+  description: "Existential endless runner. Why is poor T-Rex self-aware?",
+  categories: ["Game", "Arcade"],
+
+  width: 600,
+  height: 600,
+  maximizable: true,
+  resizable: true,
+
+  about: "./about.md",
+  document: "./index.html",
+}

@@ -1,0 +1,220 @@
+/* Windows 93 / Retro Win95 JezzBall Theme */
+* {
+  box-sizing: border-box;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: #c0c0c0;
+  color: #000;
+  font-family: "MS Sans Serif", Tahoma, Arial, sans-serif;
+  font-size: 11px;
+  overflow: hidden;
+  height: 100%;
+}
+
+#window-frame {
+  display: flex;
+  flex-direction: column;
+  width: 968px;
+  margin: 4px auto;
+  background: #c0c0c0;
+  border: 2px outset #ffffff;
+  box-shadow: 2px 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+/* Classic Win95 Menubar */
+.menubar {
+  display: flex;
+  background: #c0c0c0;
+  border-bottom: 1px solid #808080;
+  padding: 1px 2px;
+  font-size: 11px;
+}
+
+.menu-item {
+  position: relative;
+  padding: 2px 6px;
+  cursor: pointer;
+}
+
+.menu-item:hover, .menu-item.active {
+  background: #000080;
+  color: #ffffff;
+}
+
+.menu-dropdown {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  background: #c0c0c0;
+  color: #000;
+  border: 2px outset #ffffff;
+  box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.35);
+  z-index: 10000;
+  min-width: 170px;
+  padding: 2px;
+}
+
+.menu-dropdown.show {
+  display: block;
+}
+
+.dropdown-entry {
+  padding: 3px 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.dropdown-entry:hover {
+  background: #000080;
+  color: #ffffff;
+}
+
+.dropdown-sep {
+  height: 1px;
+  background: #808080;
+  border-bottom: 1px solid #ffffff;
+  margin: 3px 2px;
+}
+
+.shortcut {
+  font-size: 10px;
+  opacity: 0.7;
+  padding-left: 12px;
+}
+
+/* Top Status Panel */
+#status-panel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 6px;
+  background: #c0c0c0;
+  border-bottom: 2px groove #ffffff;
+  gap: 8px;
+}
+
+.status-box {
+  border: 2px inset #ffffff;
+  padding: 3px 8px;
+  background: #c0c0c0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: bold;
+}
+
+.progress-container {
+  width: 130px;
+  height: 14px;
+  border: 1px inset #808080;
+  background: #ffffff;
+  position: relative;
+  overflow: hidden;
+}
+
+#progress-bar {
+  height: 100%;
+  width: 0%;
+  background: #000080;
+  transition: width 0.1s linear;
+}
+
+/* Playfield & SVG */
+#playfield-container {
+  position: relative;
+  width: 960px;
+  height: 480px;
+  margin: 2px auto 4px auto;
+  border: 2px inset #ffffff;
+  background: #000;
+  cursor: crosshair;
+}
+
+svg {
+  display: block;
+}
+
+/* Cells */
+.cell.wall {
+  fill: url(#wall-gradient) !important;
+  stroke: #14181f;
+  stroke-width: 0.5px;
+}
+
+.cell.air {
+  fill: #dcdcdc;
+  stroke: #b0b0b0;
+}
+
+/* Builder Lasers */
+.cell.blue {
+  fill: #0066ff !important;
+  stroke: #80b3ff !important;
+}
+
+.cell.red {
+  fill: #ff2200 !important;
+  stroke: #ff9980 !important;
+}
+
+.builder.head {
+  stroke: #ffffff;
+  stroke-width: 1px;
+}
+
+.builder.blue {
+  fill: #0055ff;
+}
+
+.builder.red {
+  fill: #ff1100;
+}
+
+.builder.tail {
+  fill-opacity: 0.7;
+}
+
+/* Atomic JezzBalls */
+.ball {
+  stroke-width: 1.5px;
+}
+.ball:nth-child(5n-4) { fill: #ff3333; stroke: #800000; }
+.ball:nth-child(5n-3) { fill: #3388ff; stroke: #002266; }
+.ball:nth-child(5n-2) { fill: #00cc44; stroke: #004d1a; }
+.ball:nth-child(5n-1) { fill: #ffbb00; stroke: #805500; }
+.ball:nth-child(5n)   { fill: #bb33ff; stroke: #4d0080; }
+
+/* In-Game Center Overlays */
+.overlay-msg {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: #c0c0c0;
+  border: 3px outset #ffffff;
+  box-shadow: 4px 4px 12px rgba(0, 0, 0, 0.5);
+  padding: 14px 24px;
+  text-align: center;
+  z-index: 999;
+  display: none;
+}
+
+.overlay-msg h2 {
+  margin: 0 0 10px 0;
+  font-size: 16px;
+}
+
+.overlay-msg button {
+  padding: 4px 14px;
+  font-weight: bold;
+  cursor: pointer;
+}

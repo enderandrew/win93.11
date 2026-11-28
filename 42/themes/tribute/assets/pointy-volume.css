@@ -1,0 +1,72 @@
+/* Pixel-stepped outlines keep the inherited button border around the tip. */
+:where(.theme--windowsXP, .theme--windowsVista, .theme--macos6, :root:not(.themed)) {
+  ui-volume {
+    --volume__indicator-w: 12px;
+    /* Four steps above and below a single center pixel. */
+    --volume__indicator-h: 9px;
+    --volume__indicator-container-filter: none;
+
+    .ui-volume__indicator {
+      /* Keep the stepped outline on whole pixels at every volume level. */
+      top: round(calc((100% - 4px) * (1 - var(--fraction))), 1px);
+      background: var(--thumb-bdc);
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+      clip-path:
+        polygon(
+          4px 0,
+          100% 0,
+          100% 100%,
+          4px 100%,
+          4px 8px,
+          3px 8px,
+          3px 7px,
+          2px 7px,
+          2px 6px,
+          1px 6px,
+          1px 5px,
+          0 5px,
+          0 4px,
+          1px 4px,
+          1px 3px,
+          2px 3px,
+          2px 2px,
+          3px 2px,
+          3px 1px,
+          4px 1px
+        );
+
+      &::before {
+        content: "";
+        position: absolute;
+        inset: 1px;
+        background: var(--thumb-bg);
+        box-shadow: var(--thumb-bsh);
+        clip-path:
+          polygon(
+            3px 0,
+            100% 0,
+            100% 100%,
+            3px 100%,
+            3px 6px,
+            2px 6px,
+            2px 5px,
+            1px 5px,
+            1px 4px,
+            0 4px,
+            0 3px,
+            1px 3px,
+            1px 2px,
+            2px 2px,
+            2px 1px,
+            3px 1px
+          );
+      }
+    }
+
+    .ui-volume__indicator--left {
+      transform: scaleX(-1);
+    }
+  }
+}

@@ -1,0 +1,33 @@
+<!doctype html>
+<head>
+<title>Random Cards Against Humanity</title>
+<meta charset='utf-8'>
+<link href="./style.css" rel="stylesheet">
+<script src="/c/libs/jquery/3.7/jquery.min.js"></script>
+</head>
+<body>
+<button onclick="location.replace(location.href.split('#')[0])">Gimme more!</button>
+<div id="container"></div>
+<div id="share">
+<div class="addthis_loading" style="font: 12px sans-serif;">Loading...</div>
+<div class="addthis_toolbox addthis_default_style">
+<a class="addthis_button_facebook"></a>
+<a class="addthis_button_twitter"></a>
+<a class="addthis_button_google_plusone_share"></a>
+&nbsp;&nbsp;These cards: <input type="text" id="link">
+</div>
+</div>
+<div id="about">
+Made with love by <a href="http://hachyderm.io/@mmastrac">Matt Mastracci</a>.
+</div>
+<script src="./data.js" charset="utf8"></script>
+<script src="./cah.js" charset="utf8"></script>
+<script>
+// Force https client-side
+if (location.protocol == "http:")
+	location.href = location.href.replace('http:', 'https:');
+
+generateCard();
+
+</script>
+</body>

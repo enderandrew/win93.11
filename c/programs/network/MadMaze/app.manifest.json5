@@ -1,0 +1,19 @@
+{
+  name: "MadMaze",
+  command: "madmaze",
+  description: "Classic 1989 Prodigy online first-person maze adventure.",
+  categories: ["Network", "Internet", "Game"],
+  about: "./about.md",
+
+  dialog: {
+    width: 680,
+    height: 540,
+    resizable: true,
+    maximizable: true,
+    minimizable: true,
+    pivot: "center",
+    inset: false,
+  },
+
+  module: "./MadMaze.js",
+}

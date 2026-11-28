@@ -1,0 +1,21 @@
+{
+  name: "calculate",
+  command: "calc",
+  categories: ["Utility", "maths", "System"],
+  description: "It calculates things for you. Math is the hard.",
+
+  width: 640,
+  height: 480,
+
+  maximizable: true,
+  resizable: true,
+
+  authors: [
+      {
+        name: "Jankenpopp",
+        web: "https://jankenpopp.com",
+      },
+    ],
+  about: "./about.md",
+  document: "./index.html",
+}

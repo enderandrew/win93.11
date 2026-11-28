@@ -1,0 +1,12 @@
+{
+  name: "Dangerous",
+  command: "dangerous",
+  description: "It is dangerous to go alone. Take this!",
+  categories: ["Amusement"],
+
+  width: 480,
+  height: 480,
+  inset: true,
+
+  document: "./index.html",
+}

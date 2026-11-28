@@ -1,0 +1,19 @@
+{
+  name: "Shakespear Insult Generator",
+  command: "insults",
+  description: "Why should you have to be clever? Let a fake, remixed Shakespeare be clever for you.",
+  categories: ["Amusement"],
+
+  dialog: {
+    width: 700,
+    height: 690,
+    resizable: true,
+    maximizable: true,
+    minimizable: true,
+    pivot: "center",
+	inset: false,
+  },
+
+  about: "./about.md",
+  module: "./Insults.js",
+}

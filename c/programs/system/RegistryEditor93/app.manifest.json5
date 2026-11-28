@@ -1,0 +1,20 @@
+{
+  "name": "Registry Editor",
+  "command": "regedit93",
+  "description": "Edit validated shell preferences and safely misconfigure fictional registry hives.",
+  "categories": [
+    "System",
+    "Utility"
+  ],
+  "solo": true,
+  "dialog": {
+    "width": 680,
+    "height": 530,
+    "resizable": true,
+    "maximizable": true,
+    "minimizable": true,
+    "pivot": "center"
+  },
+  "module": "./RegistryEditor93.js",
+  "about": "./about.md"
+}

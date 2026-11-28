@@ -1,0 +1,433 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<HTML>
+<HEAD>
+<meta name="GENERATOR" content="Microsoft&reg; HTML Help Workshop 4.00">
+<!-- Sitemap 1.0 -->
+</HEAD><BODY>
+<OBJECT type="text/site properties">
+	<param name="Window Styles" value="0x800624">
+</OBJECT>
+<UL>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="Drawing Lines and Shapes">
+		</OBJECT>
+	<UL>
+		<LI> <OBJECT type="text/sitemap">
+			<param name="Name" value="Draw a straight line ">
+			<param name="Local" value="paint_lines.html">
+			</OBJECT>
+		<LI> <OBJECT type="text/sitemap">
+			<param name="Name" value="Draw a free-form line ">
+			<param name="Local" value="paint_freeform_lines.html">
+			</OBJECT>
+		<LI> <OBJECT type="text/sitemap">
+			<param name="Name" value="Draw a curved line">
+			<param name="Local" value="paint_curves.html">
+			</OBJECT>
+		<LI> <OBJECT type="text/sitemap">
+			<param name="Name" value="Draw an ellipse or circle ">
+			<param name="Local" value="paint_ovals.html">
+			</OBJECT>
+		<LI> <OBJECT type="text/sitemap">
+			<param name="Name" value="Draw a rectangle or square ">
+			<param name="Local" value="paint_rectangles.html">
+			</OBJECT>
+		<LI> <OBJECT type="text/sitemap">
+			<param name="Name" value="Draw a polygon ">
+			<param name="Local" value="paint_polygons.html">
+			</OBJECT>
+	</UL>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="Putting Text in Pictures">
+		</OBJECT>
+	<UL>
+		<LI> <OBJECT type="text/sitemap">
+			<param name="Name" value="Type and format text ">
+			<param name="Local" value="paint_text.html">
+			</OBJECT>
+	</UL>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="Working with Color">
+		</OBJECT>
+	<UL>
+		<LI> <OBJECT type="text/sitemap">
+			<param name="Name" value="Set the default foreground and background colors">
+			<param name="Local" value="paint_set_default_colors.html">
+			</OBJECT>
+		<LI> <OBJECT type="text/sitemap">
+			<param name="Name" value="Fill an area with color ">
+			<param name="Local" value="paint_fill.html">
+			</OBJECT>
+		<LI> <OBJECT type="text/sitemap">
+			<param name="Name" value="Paint with a brush ">
+			<param name="Local" value="paint_brush.html">
+			</OBJECT>
+		<LI> <OBJECT type="text/sitemap">
+			<param name="Name" value="Create an airbrush effect ">
+			<param name="Local" value="paint_airbrush.html">
+			</OBJECT>
+		<LI> <OBJECT type="text/sitemap">
+			<param name="Name" value="Create custom colors ">
+			<param name="Local" value="paint_custom_colors.html">
+			</OBJECT>
+		<LI> <OBJECT type="text/sitemap">
+			<param name="Name" value="Use black and white instead of color ">
+			<param name="Local" value="paint_blackwhite.html">
+			</OBJECT>
+		<LI> <OBJECT type="text/sitemap">
+			<param name="Name" value="Invert all the colors in a picture ">
+			<param name="Local" value="paint_invert.html">
+			</OBJECT>
+		<LI> <OBJECT type="text/sitemap">
+			<param name="Name" value="Change the color of an existing line ">
+			<param name="Local" value="paint_change_color.html">
+			</OBJECT>
+		<LI> <OBJECT type="text/sitemap">
+			<param name="Name" value="Copy color from one area or object to another ">
+			<param name="Local" value="paint_not_in_color_box.html">
+			</OBJECT>
+	</UL>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="Erasing">
+		</OBJECT>
+	<UL>
+		<LI> <OBJECT type="text/sitemap">
+			<param name="Name" value="Erase a small area">
+			<param name="Local" value="paint_erase_small.html">
+			</OBJECT>
+		<LI> <OBJECT type="text/sitemap">
+			<param name="Name" value="Erase a large area">
+			<param name="Local" value="paint_erase_large.html">
+			</OBJECT>
+		<LI> <OBJECT type="text/sitemap">
+			<param name="Name" value="Erase an entire image">
+			<param name="Local" value="paint_clear_image.html">
+			</OBJECT>
+		<LI> <OBJECT type="text/sitemap">
+			<param name="Name" value="Undo changes ">
+			<param name="Local" value="paint_undo.html">
+			</OBJECT>
+	</UL>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="Working with Part of the Picture">
+		</OBJECT>
+	<UL>
+		<LI> <OBJECT type="text/sitemap">
+			<param name="Name" value="Select part of a picture ">
+			<param name="Local" value="paint_cutout_select.html">
+			</OBJECT>
+		<LI> <OBJECT type="text/sitemap">
+			<param name="Name" value="Copy and paste part of a picture">
+			<param name="Local" value="paint_cutout_copy_move.html">
+			</OBJECT>
+		<LI> <OBJECT type="text/sitemap">
+			<param name="Name" value="Save part of a picture into a bitmap file ">
+			<param name="Local" value="paint_cutout_save.html">
+			</OBJECT>
+		<LI> <OBJECT type="text/sitemap">
+			<param name="Name" value="Crop a picture to a selection">
+			<param name="Local" value="paint_crop.html">
+			</OBJECT>
+	</UL>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="Changing How Your Picture Looks on the Screen">
+		</OBJECT>
+	<UL>
+		<LI> <OBJECT type="text/sitemap">
+			<param name="Name" value="Change the size of your picture">
+			<param name="Local" value="paint_change_size.html">
+			</OBJECT>
+		<LI> <OBJECT type="text/sitemap">
+			<param name="Name" value="Zoom in or out ">
+			<param name="Local" value="paint_zoom.html">
+			</OBJECT>
+		<LI> <OBJECT type="text/sitemap">
+			<param name="Name" value="Enlarge the size of the viewing area">
+			<param name="Local" value="paint_enlarge_area.html">
+			</OBJECT>
+		<LI> <OBJECT type="text/sitemap">
+			<param name="Name" value="Display gridlines ">
+			<param name="Local" value="paint_grid.html">
+			</OBJECT>
+		<LI> <OBJECT type="text/sitemap">
+			<param name="Name" value="Flip or rotate a picture ">
+			<param name="Local" value="paint_flip_picture.html">
+			</OBJECT>
+		<LI> <OBJECT type="text/sitemap">
+			<param name="Name" value="Stretch or skew an item">
+			<param name="Local" value="paint_skew_picture.html">
+			</OBJECT>
+	</UL>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="Printing">
+		</OBJECT>
+	<UL>
+		<LI> <OBJECT type="text/sitemap">
+			<param name="Name" value="Print a picture ">
+			<param name="Local" value="paint_print.html">
+			</OBJECT>
+	</UL>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="Using Paint with Other Programs">
+		</OBJECT>
+	<UL>
+		<LI> <OBJECT type="text/sitemap">
+			<param name="Name" value="Insert a bitmap file into the current picture">
+			<param name="Local" value="paint_insert_file.html">
+			</OBJECT>
+	</UL>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="Tips and Tricks">
+		</OBJECT>
+	<UL>
+		<LI> <OBJECT type="text/sitemap">
+			<param name="Name" value="Use a picture as your desktop background ">
+			<param name="Local" value="paint_wallpaper.html">
+			</OBJECT>
+		<LI> <OBJECT type="text/sitemap">
+			<param name="Name" value="Display the tool box">
+			<param name="Local" value="paint_toolbox.html">
+			</OBJECT>
+		<LI> <OBJECT type="text/sitemap">
+			<param name="Name" value="Mouse and keyboard tricks">
+			<param name="Local" value="paint_shortcuts.html">
+			</OBJECT>
+		<LI> <OBJECT type="text/sitemap">
+			<param name="Name" value="Make part of a picture transparent">
+			<param name="Local" value="paint_transparency.html">
+			</OBJECT>
+	</UL>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="Building Web Pages">
+		</OBJECT>
+	<UL>
+		<LI> <OBJECT type="text/sitemap">
+			<param name="Name" value="About making web pages in Paint">
+			<param name="Local" value="paint_web_pages.html">
+			</OBJECT>
+		<LI> <OBJECT type="text/sitemap">
+			<param name="Name" value="The page tools">
+			<param name="Local" value="paint_page_tools.html">
+			</OBJECT>
+		<LI> <OBJECT type="text/sitemap">
+			<param name="Name" value="Select, move, and resize page elements">
+			<param name="Local" value="paint_pointer.html">
+			</OBJECT>
+		<LI> <OBJECT type="text/sitemap">
+			<param name="Name" value="Put text on a page">
+			<param name="Local" value="paint_text_box.html">
+			</OBJECT>
+		<LI> <OBJECT type="text/sitemap">
+			<param name="Name" value="Write in sections">
+			<param name="Local" value="paint_sections.html">
+			</OBJECT>
+		<LI> <OBJECT type="text/sitemap">
+			<param name="Name" value="Add a link">
+			<param name="Local" value="paint_links.html">
+			</OBJECT>
+		<LI> <OBJECT type="text/sitemap">
+			<param name="Name" value="Add animated GIFs">
+			<param name="Local" value="paint_gifs.html">
+			</OBJECT>
+		<LI> <OBJECT type="text/sitemap">
+			<param name="Name" value="Add pictures and photos">
+			<param name="Local" value="paint_pictures.html">
+			</OBJECT>
+		<LI> <OBJECT type="text/sitemap">
+			<param name="Name" value="Add a table or a divider">
+			<param name="Local" value="paint_tables_dividers.html">
+			</OBJECT>
+		<LI> <OBJECT type="text/sitemap">
+			<param name="Name" value="Add a guestbook, counter, or other site element">
+			<param name="Local" value="paint_site_elements.html">
+			</OBJECT>
+		<LI> <OBJECT type="text/sitemap">
+			<param name="Name" value="Change an element's settings">
+			<param name="Local" value="paint_element_properties.html">
+			</OBJECT>
+		<LI> <OBJECT type="text/sitemap">
+			<param name="Name" value="See and arrange layers">
+			<param name="Local" value="paint_layers.html">
+			</OBJECT>
+		<LI> <OBJECT type="text/sitemap">
+			<param name="Name" value="Set the page's background, size, and column">
+			<param name="Local" value="paint_page_style.html">
+			</OBJECT>
+	</UL>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="Publishing Your Site">
+		</OBJECT>
+	<UL>
+		<LI> <OBJECT type="text/sitemap">
+			<param name="Name" value="Put a page on the web">
+			<param name="Local" value="paint_publish.html">
+			</OBJECT>
+		<LI> <OBJECT type="text/sitemap">
+			<param name="Name" value="Sign in, or make another site">
+			<param name="Local" value="paint_sign_in.html">
+			</OBJECT>
+		<LI> <OBJECT type="text/sitemap">
+			<param name="Name" value="Manage your site's pages and files">
+			<param name="Local" value="paint_my_site.html">
+			</OBJECT>
+		<LI> <OBJECT type="text/sitemap">
+			<param name="Name" value="Write blog posts">
+			<param name="Local" value="paint_posts.html">
+			</OBJECT>
+		<LI> <OBJECT type="text/sitemap">
+			<param name="Name" value="Edit a page with other people">
+			<param name="Local" value="paint_share.html">
+			</OBJECT>
+		<LI> <OBJECT type="text/sitemap">
+			<param name="Name" value="Go back to an earlier version of a page">
+			<param name="Local" value="paint_page_history.html">
+			</OBJECT>
+	</UL>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="Using the AI Menu">
+		</OBJECT>
+	<UL>
+		<LI> <OBJECT type="text/sitemap">
+			<param name="Name" value="Let the AI paint a masterpiece (AI Mode)">
+			<param name="Local" value="paint_ai_mode.html">
+			</OBJECT>
+		<LI> <OBJECT type="text/sitemap">
+			<param name="Name" value="Generate a picture from a description">
+			<param name="Local" value="paint_ai_prompt.html">
+			</OBJECT>
+		<LI> <OBJECT type="text/sitemap">
+			<param name="Name" value="Enhance a picture">
+			<param name="Local" value="paint_ai_enhance.html">
+			</OBJECT>
+		<LI> <OBJECT type="text/sitemap">
+			<param name="Name" value="Remove something with Content-Aware Fill">
+			<param name="Local" value="paint_content_aware_fill.html">
+			</OBJECT>
+		<LI> <OBJECT type="text/sitemap">
+			<param name="Name" value="Show or hide the Paint Assistant">
+			<param name="Local" value="paint_assistant.html">
+			</OBJECT>
+	</UL>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="Adjusting Colors and Effects">
+		</OBJECT>
+	<UL>
+		<LI> <OBJECT type="text/sitemap">
+			<param name="Name" value="Change the brightness or contrast of a picture">
+			<param name="Local" value="paint_brightness_contrast.html">
+			</OBJECT>
+		<LI> <OBJECT type="text/sitemap">
+			<param name="Name" value="Change the colors of a picture">
+			<param name="Local" value="paint_hue_saturation.html">
+			</OBJECT>
+		<LI> <OBJECT type="text/sitemap">
+			<param name="Name" value="Make a picture see-through">
+			<param name="Local" value="paint_opacity.html">
+			</OBJECT>
+		<LI> <OBJECT type="text/sitemap">
+			<param name="Name" value="Reduce a picture to fewer colors">
+			<param name="Local" value="paint_posterize_threshold.html">
+			</OBJECT>
+		<LI> <OBJECT type="text/sitemap">
+			<param name="Name" value="Blur, sharpen, or add noise to a picture">
+			<param name="Local" value="paint_blur_sharpen.html">
+			</OBJECT>
+		<LI> <OBJECT type="text/sitemap">
+			<param name="Name" value="Apply a one-click filter">
+			<param name="Local" value="paint_quick_filters.html">
+			</OBJECT>
+		<LI> <OBJECT type="text/sitemap">
+			<param name="Name" value="Use the novelty adjustments">
+			<param name="Local" value="paint_novelty_filters.html">
+			</OBJECT>
+	</UL>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="Special Effects">
+		</OBJECT>
+	<UL>
+		<LI> <OBJECT type="text/sitemap">
+			<param name="Name" value="Defragment your picture">
+			<param name="Local" value="paint_defragment.html">
+			</OBJECT>
+		<LI> <OBJECT type="text/sitemap">
+			<param name="Name" value="Paint with the Blue Screen Brush">
+			<param name="Local" value="paint_blue_screen_brush.html">
+			</OBJECT>
+		<LI> <OBJECT type="text/sitemap">
+			<param name="Name" value="Let Paint draw randomly">
+			<param name="Local" value="paint_draw_randomly.html">
+			</OBJECT>
+	</UL>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="Accessibility">
+		</OBJECT>
+	<UL>
+		<LI> <OBJECT type="text/sitemap">
+			<param name="Name" value="Control Paint with your head or by hovering">
+			<param name="Local" value="paint_head_tracker.html">
+			</OBJECT>
+		<LI> <OBJECT type="text/sitemap">
+			<param name="Name" value="Add a large Undo button">
+			<param name="Local" value="paint_quick_undo.html">
+			</OBJECT>
+		<LI> <OBJECT type="text/sitemap">
+			<param name="Name" value="Arrange the color box vertically">
+			<param name="Local" value="paint_vertical_color_box.html">
+			</OBJECT>
+		<LI> <OBJECT type="text/sitemap">
+			<param name="Name" value="Make buttons and menus bigger">
+			<param name="Local" value="paint_enlarge_ui.html">
+			</OBJECT>
+		<LI> <OBJECT type="text/sitemap">
+			<param name="Name" value="Control Paint with your voice">
+			<param name="Local" value="paint_speech.html">
+			</OBJECT>
+		<LI> <OBJECT type="text/sitemap">
+			<param name="Name" value="Use Paint on a phone or tablet">
+			<param name="Local" value="paint_touch.html">
+			</OBJECT>
+	</UL>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="Subscriptions and Other Paperwork">
+		</OBJECT>
+	<UL>
+		<LI> <OBJECT type="text/sitemap">
+			<param name="Name" value="Upgrade to Paint+">
+			<param name="Local" value="paint_plus.html">
+			</OBJECT>
+		<LI> <OBJECT type="text/sitemap">
+			<param name="Name" value="Read the Terms of Service">
+			<param name="Local" value="paint_terms_of_service.html">
+			</OBJECT>
+		<LI> <OBJECT type="text/sitemap">
+			<param name="Name" value="Other commands">
+			<param name="Local" value="paint_other_commands.html">
+			</OBJECT>
+	</UL>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="Saving, Sharing, and Customizing">
+		</OBJECT>
+	<UL>
+		<LI> <OBJECT type="text/sitemap">
+			<param name="Name" value="See the history of your picture">
+			<param name="Local" value="paint_history.html">
+			</OBJECT>
+		<LI> <OBJECT type="text/sitemap">
+			<param name="Name" value="Save as an animated GIF or a web page">
+			<param name="Local" value="paint_save_gif_html.html">
+			</OBJECT>
+		<LI> <OBJECT type="text/sitemap">
+			<param name="Name" value="Open a picture from the web, or manage stored pictures">
+			<param name="Local" value="paint_web_files.html">
+			</OBJECT>
+		<LI> <OBJECT type="text/sitemap">
+			<param name="Name" value="Draw together with other people">
+			<param name="Local" value="paint_multi_user.html">
+			</OBJECT>
+		<LI> <OBJECT type="text/sitemap">
+			<param name="Name" value="Change how Paint looks">
+			<param name="Local" value="paint_themes_language.html">
+			</OBJECT>
+	</UL>
+</UL>
+</BODY></HTML>

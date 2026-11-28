@@ -1,0 +1,186 @@
+/**
+ * Name: GNOME 2
+ * Style: Mid-2000s Clearlooks / Human GTK+ 2.x Interface
+ */
+
+@import url("./assets/pixel-font-fix.css");
+
+.theme--gnome2,
+:root:not(.themed) {
+  --theme: "gnome2";
+
+  --theme-light: true;
+  --theme-dark: false;
+
+  --font-sans: "Ubuntu", "Cantarell", "DejaVu Sans", "Bitstream Vera Sans", sans-serif;
+  --font-sans-fs: 11px;
+  --font-sans-lh: 1.35;
+
+  --font-mono: "Ubuntu Mono", "DejaVu Sans Mono", monospace;
+  --font-mono-fs: 11px;
+
+  /* --- Clearlooks Theme Tokens --- */
+  --cl-bg: #edeceb;
+  --cl-surface: #f7f6f5;
+  --cl-dark: #3c3b37;
+  --cl-border: #9b9a94;
+  --cl-shadow: rgba(0, 0, 0, 0.15);
+
+  /* Metacity Slate Blue Titlebar */
+  --cl-meta-start: #7f9bb9;
+  --cl-meta-end: #5b7999;
+  --cl-meta-inactive: #b0b4b8;
+
+  /* Clearlooks Accent */
+  --cl-accent: #4b6983;
+  --cl-accent-light: #729fcf;
+
+  --main-bg: var(--cl-bg);
+  --main-fg: #2c2c2c;
+  --main-bdr: 3px;
+
+  --highlight-bg: var(--cl-accent);
+  --highlight-fg: #ffffff;
+
+  --dialog-pa: 0;
+  --dialog-gap: 0;
+  --dialog-bdw: 1px;
+  --button-bdw: 1px;
+
+  --dialog-bsh: 0 6px 20px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(0, 0, 0, 0.3);
+  --menu-bsh: 0 4px 12px rgba(0, 0, 0, 0.2);
+  --balloon-bsh: 0 2px 8px rgba(0, 0, 0, 0.18);
+
+  /* --- Desktop: GNOME 2 Slate-to-Deep Indigo Gradient --- */
+  --desktop-bg:
+    linear-gradient(
+      to bottom left,
+      #7895b2 0%,
+      #4b6885 40%,
+      #2c4156 75%,
+      #182635 100%
+    );
+  --desktop-fg: #ffffff;
+  --desktop__icon-bg: transparent;
+
+  .ui-icon__label {
+    border-radius: 3px;
+    padding: 1px 4px;
+    color: #ffffff;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95);
+  }
+
+  /* --- Window Chrome (Metacity Header) --- */
+  ui-dialog {
+    background: var(--cl-bg);
+    border: 1px solid #4a4843;
+    border-radius: 5px 5px 0 0;
+    overflow: hidden;
+  }
+
+  .ui-dialog__header {
+    background: linear-gradient(to bottom, #c2c6cb 0%, var(--cl-meta-inactive) 100%);
+    color: #4a4a4a;
+    padding: 3px 6px;
+    height: 22px;
+    border-bottom: 1px solid var(--cl-border);
+
+    ui-dialog[active] & {
+      background:
+        linear-gradient(
+          to bottom,
+          #96b1ce 0%,
+          var(--cl-meta-start) 45%,
+          var(--cl-meta-end) 100%
+        );
+      color: #ffffff;
+    }
+  }
+
+  .ui-dialog__title {
+    font-weight: bold;
+    font-size: 11px;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+    letter-spacing: 0.2px;
+  }
+
+  /* Square-Pill Metacity Gadgets */
+  .ui-dialog__button {
+    width: 14px;
+    height: 14px;
+    border-radius: 2px;
+    margin: 1px 2px;
+    border: 1px solid rgba(0, 0, 0, 0.35);
+    background: linear-gradient(to bottom, #ffffff 0%, var(--cl-bg) 70%, #d0cecb 100%);
+    box-shadow: inset 0 1px 0 #ffffff;
+
+    &:is(:active, .active) {
+      background: #c5c2bd;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.4);
+    }
+  }
+
+  /* --- Clearlooks Pill Buttons --- */
+  button,
+  .button,
+  input:is([type="button"], [type="reset"], [type="submit"]) {
+    font-family: var(--font-sans);
+    background:
+      linear-gradient(
+        to bottom,
+        #ffffff 0%,
+        var(--cl-surface) 35%,
+        var(--cl-bg) 85%,
+        #dcdad5 100%
+      );
+    border: 1px solid var(--cl-border);
+    border-radius: 3px;
+    color: #2c2c2c;
+    padding: 3px 12px;
+    box-shadow:
+      inset 0 1px 0 #ffffff,
+      0 1px 2px var(--cl-shadow);
+
+    &:hover:not(:disabled) {
+      border-color: #729fcf;
+      box-shadow:
+        inset 0 1px 0 #ffffff,
+        0 0 3px rgba(114, 159, 207, 0.6);
+    }
+
+    &:is(:active, .active):not(:disabled) {
+      background: linear-gradient(to bottom, #d2cfca 0%, var(--cl-bg) 60%, #ffffff 100%);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25);
+    }
+  }
+
+  /* --- Tabs --- */
+  .ui-tabs__tab {
+    background: #dedcd8;
+    border: 1px solid var(--cl-border);
+    border-bottom: none;
+    border-radius: 3px 3px 0 0;
+    font-family: var(--font-sans);
+    padding: 4px 10px;
+
+    &[aria-selected="true"] {
+      background: var(--cl-bg);
+      border-color: var(--cl-border);
+      font-weight: bold;
+    }
+  }
+
+  /* --- Top / Bottom Gnome Panel --- */
+  #taskbar {
+    background: linear-gradient(to bottom, #f3f2f0 0%, var(--cl-bg) 50%, #d8d6d2 100%);
+    border-top: 1px solid #ffffff;
+    border-bottom: 1px solid #a8a6a0;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  }
+
+  ui-dock > button[aria-pressed="true"] {
+    background: linear-gradient(to bottom, #d0cdc8 0%, var(--cl-bg) 100%);
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.3);
+    border-bottom: 2px solid var(--cl-accent);
+  }
+}

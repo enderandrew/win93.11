@@ -1,0 +1,19 @@
+{
+  name: "Nazghul-Haxima",
+  command: "haxima",
+  description: "Classic Ultima-inspired tile-based tactical CRPG running on the Nazghul engine.",
+  categories: ["Games", "RPG"],
+  about: "./about.md",
+
+  dialog: {
+    width: 1024,
+    height: 768,
+    resizable: true,
+    maximizable: true,
+    minimizable: true,
+    pivot: "center",
+    inset: false,
+  },
+
+  module: "./Haxima.js",
+}
