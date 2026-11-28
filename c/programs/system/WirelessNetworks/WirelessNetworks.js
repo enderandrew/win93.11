@@ -6,7 +6,7 @@ import { panel, node, button } from "/42/ui/desktop/shell/diagnosticPanel.js"
 let connected = null
 export function renderApp(app) {
   return panel(app, "Wireless Zero Configuration-ish", `Choose from ${WIFI_NETWORKS.length} fictional SSIDs. Windows will pretend to connect; your real network will not change.`, (root, { interval, signal }) => {
-    const status = node(root, "p")
+    const status = node(root, "p"); status.className = "w93diag-status"
     const tools = node(root, "div"); tools.className = "w93diag-tools"
     const list = node(root, "div"); list.className = "w93diag-scroll"
     list.setAttribute("role", "group"); list.setAttribute("aria-label", "Fictional wireless networks")
@@ -19,11 +19,13 @@ export function renderApp(app) {
     function display() {
       list.replaceChildren()
       for (const net of results) {
-        const label = node(list, "label"); label.style.cssText = "display:flex;align-items:center;gap:8px;padding:7px;border-bottom:1px solid #8885"
+        const label = node(list, "label"); label.className = "w93diag-network"
         const radio = node(label, "input"); radio.type = "radio"; radio.name = "w93-simulated-network"; radio.checked = selected?.name === net.name
         radio.addEventListener("change", () => { selected = net; refreshStatus() })
-        const bars = node(label, "span", "▂▄▆█".slice(0, net.strength)); bars.style.color = "#26843c"
-        node(label, "span", `${net.name} — ${net.secured ? "Secured (fictional)" : "Open (fictional)"}${connected?.name === net.name ? " · Connected" : ""}`)
+        const bars = node(label, "span", "▂▄▆█".slice(0, net.strength)); bars.className = "w93diag-network-bars"; bars.title = `Simulated signal strength: ${net.strength}/4`
+        const info = node(label, "span"); info.className = "w93diag-network-info"
+        node(info, "strong", net.name)
+        node(info, "small", `${net.secured ? "Secured (fictional)" : "Open (fictional)"}${connected?.name === net.name ? " · Connected" : ""} · Signal ${net.strength}/4`)
       }
       refreshStatus()
     }

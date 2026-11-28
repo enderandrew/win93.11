@@ -4,7 +4,7 @@ import { panel, node, table, row, button, fmtBytes } from "/42/ui/desktop/shell/
 
 export function renderApp(app) {
   return panel(app, "Storage Sense of Dread", "Read-only virtual disk inventory. No clusters were emotionally rearranged.", (root, { signal }) => {
-    const status = node(root, "p", "Click Analyze to inspect the virtual filesystem catalog and browser storage estimate.")
+    const status = node(root, "p", "Click Analyze to inspect the virtual filesystem catalog and browser storage estimate."); status.className = "w93diag-status"
     const body = table(root, ["Property", "Reading"])
     const run = button(root, "Analyze virtual disk", async () => {
       run.disabled = true

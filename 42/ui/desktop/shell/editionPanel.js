@@ -7,6 +7,7 @@ import { THEME_MESSAGES } from "./parodyCatalog.js"
 export function editionPanel(app) {
   return panel(app, "Windows Edition Explorer", "Discover alternate histories of Windows 93.11. Editions follow the Appearance theme; they never change the actual build or permissions.", (root, { signal }) => {
     const heading = node(root, "h3"), slogan = node(root, "p"), status = node(root, "p")
+    status.className = "w93diag-status"
     status.setAttribute("aria-live", "polite")
     const tools = node(root, "div"); tools.className = "w93diag-tools"
     const launch = async command => {

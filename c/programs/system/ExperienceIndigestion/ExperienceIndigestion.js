@@ -18,7 +18,7 @@ export async function benchmark({ signal, now = () => performance.now(), yieldTa
 
 export function renderApp(app) {
   return panel(app, "Windows Experience Indigestion", "Measuring your computer's ability to tolerate itself since 1993.", (root, { signal }) => {
-    const status = node(root, "p", "Ready. For best results, close the 93 other benchmark applications.")
+    const status = node(root, "p", "Ready. For best results, close the 93 other benchmark applications."); status.className = "w93diag-status"
     const body = table(root, ["Assessment", "Result"])
     const run = button(root, "Run assessment", async () => {
       run.disabled = true

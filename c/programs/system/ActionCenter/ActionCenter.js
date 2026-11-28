@@ -36,7 +36,7 @@ export function renderApp(app) {
       status.textContent = `${notifications.unread} unread · ${entries.length} stored · ${notifications.dnd ? "Do Not Disturb on" : "Notifications on"}. Critical errors and interactive legacy UI remain visible.`
       body.replaceChildren()
       for (const e of entries.filter(e => (!source.value || e.source === source.value) && (filter.value === "all" || filter.value === "unread" && !e.read || filter.value === "parody" && e.simulated || filter.value === "error" && e.level === "error"))) {
-        const tr = node(body, "tr")
+        const tr = node(body, "tr"); if (!e.read) tr.className = "w93diag-unread"
         const time = node(tr, "td", `${new Date(e.time).toLocaleString()}\n${e.source}${e.read ? "" : " • Unread"}`)
         const message = node(tr, "td"); node(message, "strong", `${e.title}${e.simulated ? " [parody]" : ""}`); node(message, "p", e.message)
         const actions = node(tr, "td")

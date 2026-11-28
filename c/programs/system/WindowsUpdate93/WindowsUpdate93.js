@@ -6,7 +6,7 @@ import { panel, node, table, row, button } from "/42/ui/desktop/shell/diagnostic
 
 export function renderApp(app) {
   return panel(app, "Windows Update 93", "93 fictional updates. This utility is satire, not the actual release installer. No real patches are downloaded or installed.", (root, { interval }) => {
-    const status = node(root, "p", "Your system is obsolete in a slightly different way.")
+    const status = node(root, "p", "Your system is obsolete in a slightly different way."); status.className = "w93diag-status"
     const tools = node(root, "div"); tools.className = "w93diag-tools"
     const available = table(root, ["Knowledge base", "Available fictional update"])
     for (const [kb, name] of UPDATES) row(available, [kb, name])

@@ -5,6 +5,7 @@ import { achievements } from "../../../api/os/achievements.js"
 import { stateKey, readState, writeState, listPoints, savePoint, deletePoint, capturePoint, previewPoint, queueRestore, cancelQueuedRestore, readApprovedFile, editShellConfig } from "../../../api/os/adminState.js"
 import { schedulable, loadTasks, saveTasks } from "../../../api/os/adminTasks.js"
 import { panel, node, button, table, row, select } from "./diagnosticPanel.js"
+import { controlPanelView } from "./controlPanelView.js"
 
 const home = () => os.env.HOME
 const ctx = () => ({ fs: os.fs, index: os.fileIndex, home: home(), parse: JSON5.parse })
@@ -54,19 +55,12 @@ function showPending(status) {
 export function controlPanel(app) {
   return panel(app, "Control Panel", "Adjust your computer's questionable settings. Existing utilities remain the same apps.", (root, { signal }) => {
     const groups = [
-      ["Appearance and personalization", [["appearance", "Appearance"], ["editions93", "Windows Editions"], ["fx", "FX / Visual Filters"], ["__saver", "Screen Savers"], ["actioncenter", "Notification settings"]]],
-      ["Administrative Fools", [["restore93", "System Restore / Temporal Displacement"], ["regedit93", "Registry Editor"], ["taskschd93", "Scheduled Tasks"], ["useraccounts93", "User Accounts"], ["crashreport93", "Crash Reporting"], ["psr93", "Problem Steps Recorder"]]],
+      ["Appearance and personalization", [["appearance", "Appearance"], ["mixer", "Audio Mixer"], ["editions93", "Windows Editions"], ["fx", "FX / Visual Filters"], ["__saver", "Screen Savers"], ["actioncenter", "Action Center"]]],
+      ["Administrative Fools", [["restore93", "System Restore"], ["regedit93", "Registry Editor"], ["taskschd93", "Scheduled Tasks"], ["useraccounts93", "User Accounts"], ["crashreport93", "Crash Reporting"], ["psr93", "Problem Steps Recorder"]]],
       ["System and Security Theater", [["devmangler", "Device Mangler"], ["eventvwr", "Event Viewer"], ["perfmon", "Performance Monitor"], ["winsat", "Windows Experience Indigestion"], ["storageinspect", "Storage Sense of Dread"], ["winupdate93", "Windows Update 93"], ["taskmgr", "Task Manager"], ["defrag", "Defrag"], ["scamdisk", "ScamDisk"]]],
-      ["Network and Internet Misoptions", [["wifi93", "Wireless Network Connection"], ["catexplorer", "Cat Explorer"]]],
+      ["Network and Internet Misoptions", [["wifi93", "Wireless Networks"], ["catexplorer", "Cat Explorer"]]],
     ]
-    for (const [heading, items] of groups) {
-      node(root, "h3", heading)
-      const group = tools(root)
-      for (const [command, label] of items) {
-        if (command === "__saver") button(group, label, () => os.shell?.screensaver?.settings())
-        else if (os.apps.getManifest(command)) launchButton(group, command, label)
-      }
-    }
+    root = controlPanelView(root, os, groups)
     node(root, "h3", "Security Theater and Privacy-ish")
     const status = statusLine(root), run = guarded(status, signal)
     const options = tools(root)
@@ -194,8 +188,10 @@ export function registryEditor(app) {
     const fields = {}
     let raw = null, loaded = false
     node(root, "h3", "HKEY_CURRENT_USER \\ Software \\ Windows93.11 \\ Shell")
+    const realBody = table(root, ["Name", "Type", "Data"], { compact: true })
     for (const [key, label] of REGISTRY_KEYS) {
-      const checkbox = node(node(root, "label", `${label} (${key}, REG_BOOL) `), "input"); checkbox.type = "checkbox"; checkbox.disabled = true; fields[key] = checkbox
+      const tr = row(realBody, [key, "REG_BOOL"])
+      const checkbox = node(node(node(tr, "td"), "label", `${label} `), "input"); checkbox.type = "checkbox"; checkbox.disabled = true; fields[key] = checkbox
     }
     async function refresh() {
       loaded = false
@@ -229,8 +225,10 @@ export function registryEditor(app) {
     const fict = {}
     let saved = {}, fictionAvailable = true
     try { saved = readState(store(), home(), "fictional-registry", {}) } catch (error) { fictionAvailable = false; status.textContent = errText(error) }
+    const fictionBody = table(root, ["Name", "Type", "Data"], { compact: true })
     for (const [key, fallback] of FICTITIOUS) {
-      const field = node(node(root, "label", `${key} (REG_SZ) `), "input"); field.maxLength = 120
+      const tr = row(fictionBody, [key, "REG_SZ"])
+      const field = node(node(tr, "td"), "input"); field.setAttribute("aria-label", key); field.maxLength = 120
       field.value = typeof saved?.[key] === "string" ? saved[key].slice(0, 120) : fallback; fict[key] = field
     }
     const fictionTools = tools(root)

@@ -5,7 +5,7 @@ export function renderApp(app) {
   return panel(app, "Device Mangler", "Plug and Pray hardware detection. Browser API availability is real; device names are not.", (root) => {
     const tools = node(root, "div")
     tools.className = "w93diag-tools"
-    const status = node(root, "p")
+    const status = node(root, "p"); status.className = "w93diag-status"
     const body = table(root, ["Device", "Driver / actual browser capability"])
     function scan() {
       body.replaceChildren()
