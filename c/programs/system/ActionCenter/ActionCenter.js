@@ -1,6 +1,7 @@
 import { notifications } from "/42/api/os/notifications.js"
 import { os } from "/42/api/os.js"
 import { panel, node, table, button, select } from "/42/ui/desktop/shell/diagnosticPanel.js"
+import { askConfirm } from "/42/ui/desktop/shell/askConfirm.js"
 
 export function renderApp(app) {
   return panel(app, "Action Center", "All the things Windows wanted to tell you. Up to 150 local notifications survive reloads. Nothing is uploaded.", (root, { interval }) => {
@@ -46,7 +47,7 @@ export function renderApp(app) {
       }
     }
     button(tools, "Mark all read", () => { notifications.markAllRead(); refresh(true) })
-    button(tools, "Clear history", () => { if (window.confirm("Delete locally saved notification history? Event Viewer session events are kept.")) { notifications.clear(); refresh(true) } })
+    button(tools, "Clear history", async () => { if (await askConfirm("Delete locally saved notification history? Event Viewer session events are kept.")) { notifications.clear(); refresh(true) } })
     button(tools, "Event Viewer", () => os.exec("eventvwr"))
     for (const el of [filter, source, preference]) el.addEventListener("change", () => refresh(true))
     interval(refresh, 1000)

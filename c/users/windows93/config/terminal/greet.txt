@@ -1,10 +1,4 @@
- ____                __                 ______              __                             
-/\  _`\             /\ \               /\  _  \            /\ \                            
-\ \ \L\_\    ___    \_\ \     __   _ __\ \ \L\ \    ___    \_\ \  _ __    __   __  __  __  
- \ \  _\L  /' _ `\  /'_` \  /'__`\/\`'__\ \  __ \ /' _ `\  /'_` \/\`'__\/'__`\/\ \/\ \/\ \ 
-  \ \ \L\ \/\ \/\ \/\ \L\ \/\  __/\ \ \/ \ \ \/\ \/\ \/\ \/\ \L\ \ \ \//\  __/\ \ \_/ \_/ \
-   \ \____/\ \_\ \_\ \___,_\ \____\\ \_\  \ \_\ \_\ \_\ \_\ \___,_\ \_\\ \____\\ \___x___/'
-    \/___/  \/_/\/_/\/__,_ /\/____/ \/_/   \/_/\/_/\/_/\/_/\/__,_ /\/_/ \/____/ \/__//__/  
-                                                                        
-Welcome to Windows 93.11 :)
-type "help" or some JavaScript...
+===== W I N D O W S  9 3 . 1 1 =====
+Commissioned 1993. Maintenance pending. Coffee detected (historical).
+Oh. An operator. We were beginning to think you were a rounding error.
+Type "help" or some JavaScript. Try ~/documents/ for the orientation note.

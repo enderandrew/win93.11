@@ -409,6 +409,7 @@ export class DockComponent extends Component {
           { label: dialogEl.alwaysOnTop ? "Remove Always on Top" : "Always on Top", disabled: !dialogEl.alwaysOnTop && !canPinWindow(dialogEl), action: () => dialogEl.setAlwaysOnTop() },
           { label: dialogEl.shaded ? "Roll Down (WindowShade)" : "Roll Up (WindowShade)", disabled: !dialogEl.shaded && !canShadeWindow(dialogEl), action: () => dialogEl.setWindowShade() },
           { label: "Snap layouts", content: snapMenuItems(dialogEl) },
+          { label: "Capture Window…", disabled: !os.apps.getManifest('snapshot93') || !dialogEl.id || dialogEl.minimized, action:()=>import('./shell/featureLinks.js').then(m=>m.openCapture(os,dialogEl.id)).catch(e=>os.alert(e)) },
         ]
         const plan = await composeMenu(
           isDockMenu

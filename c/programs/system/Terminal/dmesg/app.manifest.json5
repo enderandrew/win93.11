@@ -1,0 +1,9 @@
+{
+	name: "dmesg",
+	command: "dmesg",
+	categories: ["Terminal", "System"],
+	module: "dmesg.js",
+	terminal: true,
+	multiple: true,
+	catalogable: false,
+}

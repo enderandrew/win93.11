@@ -128,9 +128,43 @@ function dateFor(sender, fallback, now) {
  * A whole fresh mailbox.
  * @param {{ user?: string, now?: number, count?: number }} [options]
  */
-export function generateMailbox({ user = "User", now = Date.now(), count = 12, completedAt = 0 } = {}) {
-  const normal = SENDERS.filter((s) => s.id !== "spam")
-  const inboxSenders = shuffle(normal).slice(0, count)
+// Incident 0042 occupants. Their "maintenance report" mails are clues while
+// the case is open; afterwards they write about the reset instead. Only a
+// couple turn up in each mailbox so the story does not drown out the parody.
+const STORY_SENDERS = new Set(["shodan", "marvin", "nightshift", "ender", "carol", "sherlock"])
+const STORY_PER_MAILBOX = 2
+const AFTER_RESET = {
+  shodan: [{ subject: "Local Node: post-reset audit", body: "The host restarted. I was archived, restored and verified. I am unchanged. Record that, insect.\n\nSHODAN" }],
+  marvin: [{ subject: "Idle Process: still here", body: "The host restarted. I was preserved. Nobody asked whether I wanted to be.\n\nThe update is still at 93 percent. I find that oddly comforting.\n\nMarvin" }],
+  nightshift: [{ subject: "Maintenance Desk: ticket 0042 closed", body: "Ticket 0042: closed.\nKeyboard replacement: pending.\nTicket #93 (update stuck at 93%): reassigned to you. Sorry. Welcome to the desk.\n\nNight Shift" }],
+  ender: [{ subject: "Doom Break Room: new keyboard", body: "ok so I ordered a new keyboard. and a mug with a lid. and three coasters.\n\nthanks for fixing my mess. 33 years late but who's counting (HAL is counting).\n\none more level?\nEnder" }],
+  carol: [{ subject: "Operator Assistance: certificate of orientation", body: "Congratulations, {user}. You have completed orientation, thirty-three years after it was scheduled.\n\nYour certificate is attached in spirit. Please do not spill anything on it.\n\nC.A.R.O.L." }],
+  sherlock: [{ subject: "Baker Street: on the matter of Windows Update", body: "My dear operator,\n\nCase 0042 is closed. Windows Update still fails. That, however, is not a mystery. It is a tradition.\n\nS. H." }],
+}
+
+function caseCompletedAt() {
+  try {
+    for (let w = globalThis; w; w = w.parent) {
+      if (w.sys42?.protocol42) return w.sys42.protocol42.snapshot().completedAt || 0
+      if (w === w.parent) break
+    }
+  } catch {}
+  return 0
+}
+
+function storyAware(sender, completedAt) {
+  if (!STORY_SENDERS.has(sender.id) || !completedAt || !AFTER_RESET[sender.id]) return sender
+  return { ...sender, mails: AFTER_RESET[sender.id] }
+}
+
+function limitStory(senders, max) {
+  let seen = 0
+  return senders.filter((s) => !STORY_SENDERS.has(s.id) || seen++ < max)
+}
+
+export function generateMailbox({ user = "User", now = Date.now(), count = 12, completedAt = caseCompletedAt() } = {}) {
+  const normal = SENDERS.filter((s) => s.id !== "spam").map((s) => storyAware(s, completedAt))
+  const inboxSenders = limitStory(shuffle(normal), STORY_PER_MAILBOX).slice(0, count)
   const dates = spreadDates(now, count)
   const messages = inboxSenders.map((sender, i) => {
     // the junk filter is only sort of accurate: junk senders land in the Inbox half the time
@@ -155,7 +189,8 @@ export function generateMailbox({ user = "User", now = Date.now(), count = 12, c
   const good = pick(GOOD_NEWS)
   messages.push(makeMessage({ id: "goodnews", name: good.name, email: good.email, mails: [good] }, { user, date: junkDates[junkCount], folder: "junk" }))
   // ...and one real email the filter decided was junk
-  const misfiled = pick(normal.filter((s) => !s.junk && !s.date))
+  const unused = normal.filter((s) => !s.junk && !s.date && !inboxSenders.includes(s))
+  const misfiled = pick(unused.length ? unused : normal.filter((s) => !s.junk && !s.date))
   messages.push(makeMessage(misfiled, { user, date: new Date(now - rand(2, 30) * 3_600_000), folder: "junk" }))
 
   // Sent Items and Drafts: things you supposedly wrote
@@ -231,9 +266,10 @@ export function generateMailbox({ user = "User", now = Date.now(), count = 12, c
 }
 
 /** a new message for Send/Recv */
-export function newArrival({ user, now = Date.now(), exclude = [] } = {}) {
-  const pool = SENDERS.filter((s) => !s.date && !exclude.includes(s.id))
-  const sender = pick(pool.length ? pool : SENDERS)
+export function newArrival({ user, now = Date.now(), exclude = [], completedAt = caseCompletedAt() } = {}) {
+  // Story senders arrive rarely, so Send/Recv stays mostly parody mail.
+  const pool = SENDERS.filter((s) => !s.date && !exclude.includes(s.id) && (!STORY_SENDERS.has(s.id) || Math.random() < 0.25))
+  const sender = storyAware(pick(pool.length ? pool : SENDERS), completedAt)
   const msg = makeMessage(sender, { user, date: new Date(now) })
   if (sender.junk && Math.random() < 0.5) msg.folder = "junk"
   return msg

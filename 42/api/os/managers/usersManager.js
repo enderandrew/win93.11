@@ -4,6 +4,13 @@ import { fs } from "../../fs.js"
 import { loadDesktopStyle } from "../loadDesktopStyle.js"
 import { fileIndex } from "../../fileIndex.js"
 import { validHome } from "../adminState.js"
+import { inDesktopRealm } from "../../env/realm/inDesktopRealm.js"
+
+// Accounts shipped with the release. Visitors who booted an earlier release
+// already have a saved /users.json5, so add these once (when their homes
+// exist) and remember that, so a deliberately removed account stays removed.
+export const SHIPPED_USERS = ["ender", "glados", "hal9000", "shodan", "marvin", "nightshift"]
+const SHIPPED_USERS_VERSION = 1
 
 const DEFAULTS = {
   activeUser: "windows93",
@@ -28,6 +35,31 @@ export const DEFAULT_DIRECTORIES = {
 }
 
 class UsersManager extends ConfigFile {
+  #migrated = false
+
+  async postload() {
+    const value = this.value
+    if (!value || !Array.isArray(value.users)) return
+    if ((Number(value.shippedUsers) || 0) >= SHIPPED_USERS_VERSION) return
+    const known = new Set(value.users.map((user) => String(user).toLowerCase()))
+    const missing = SHIPPED_USERS.filter((user) => !known.has(user) && this.hasHome(user))
+    value.users = [...value.users, ...missing]
+    value.shippedUsers = SHIPPED_USERS_VERSION
+    this.#migrated = true
+  }
+
+  async load() {
+    await super.load()
+    // reset() saves on its own; an ordinary load must persist the migration.
+    if (!this.#migrated || !inDesktopRealm || this.isReadOnly) return
+    this.#migrated = false
+    try { await this.save({ immediate: true }) } catch (err) { console.warn("Could not save shipped user accounts", err) }
+  }
+
+  async reset() {
+    try { return await super.reset() } finally { this.#migrated = false }
+  }
+
   async save(options) {
     const saved = await super.save(options)
     // Session changes can reload immediately; commit queued index writes first.

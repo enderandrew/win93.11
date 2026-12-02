@@ -355,6 +355,9 @@ class AppsManager extends Emittable(ConfigFile) {
       throw new Error(`Unknown app: ${appName}`)
     }
 
+    // Experiment 093 (Incident 0042 story): games versus Welcome Center.
+    try { globalThis.sys42?.protocol42?.noteLaunch?.(manifest) } catch {}
+
     if (manifest.hasAudioInput) {
       AudioApp ??= (await import("../AudioApp.js")).AudioApp
       return AudioApp.launch(manifest, options)

@@ -1,7 +1,7 @@
 If you are the relief operator, welcome. Please read the other occupants' documents before accepting any of their claims.
 
-This is a virtual workstation. User switching is not authentication. The logs you find here are fictional records, not real diagnostics.
+Everyone on this workstation has an opinion and a log file. Trust the dates, not the opinions. User switching is not authentication; it is just a way to read someone else's desk.
 
-For actual system status use Event Viewer and Performance Monitor. For the orientation that never happened, open Welcome Center.
+The system keeps its own memory in Event Viewer. The Terminal remembers every reboot, if you ask it the right way. For the orientation that never happened, open Welcome Center.
 
 Please sign the handover sheet. Just kidding. There is no handover sheet.

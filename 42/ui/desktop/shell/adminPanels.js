@@ -1,3 +1,4 @@
+import { SETTINGS_LINKS, markSettingsSection } from "./featureLinks.js"
 // Native administrative applets, built on the existing shell and diagnostics UI.
 import { os } from "../../../api/os.js"
 import { JSON5 } from "../../../formats/data/JSON5.js"
@@ -6,6 +7,7 @@ import { stateKey, readState, writeState, listPoints, savePoint, deletePoint, ca
 import { schedulable, loadTasks, saveTasks } from "../../../api/os/adminTasks.js"
 import { panel, node, button, table, row, select } from "./diagnosticPanel.js"
 import { controlPanelView } from "./controlPanelView.js"
+import { askConfirm } from "./askConfirm.js"
 
 const home = () => os.env.HOME
 const ctx = () => ({ fs: os.fs, index: os.fileIndex, home: home(), parse: JSON5.parse })
@@ -15,6 +17,9 @@ const note = (source, title, message, action, level = "info", simulated = false)
   try { Promise.resolve(os.notify({ source, title, message, action, level, simulated })).catch(console.warn) } catch (error) { console.warn(error) }
 }
 const unlock = id => { void achievements.unlock(id).catch(console.warn) }
+// Incident 0042 case file (read-only here).
+const caseFile = () => { try { return os.protocol42?.snapshot() ?? globalThis.sys42?.protocol42?.snapshot() ?? {} } catch { return {} } }
+const BEFORE_COFFEE = "before-coffee"
 function record(source, title, message = "", level = "info", simulated = false) {
   os.diagnostics.record({ source, title, message, level, simulated })
 }
@@ -55,13 +60,17 @@ function showPending(status) {
 export function controlPanel(app) {
   return panel(app, "Control Panel", "Adjust your computer's questionable settings. Existing utilities remain the same apps.", (root, { signal }) => {
     const groups = [
-      ["Appearance and personalization", [["appearance", "Appearance"], ["mixer", "Audio Mixer"], ["editions93", "Windows Editions"], ["fx", "FX / Visual Filters"], ["__saver", "Screen Savers"], ["actioncenter", "Action Center"]]],
-      ["Administrative Fools", [["restore93", "System Restore"], ["regedit93", "Registry Editor"], ["taskschd93", "Scheduled Tasks"], ["useraccounts93", "User Accounts"], ["crashreport93", "Crash Reporting"], ["psr93", "Problem Steps Recorder"]]],
+      ["Appearance and personalization", [["appearance", "Appearance"], ["__gadgets", "Desktop Gadgets"], ...["layouts","desktops","wallpaper","themes","display","taskbar","windows"].map(k=>["__"+k,SETTINGS_LINKS[k][0]]), ["mixer", "Audio Mixer"], ["editions93", "Windows Editions"], ["fx", "FX / Visual Filters"], ["__saver", "Screen Savers"], ["actioncenter", "Action Center"]]],
+      ["Administrative Fools", [["__startup", "Startup Programs"], ["__session", "Session Restoration"], ["restore93", "System Restore"], ["regedit93", "Registry Editor"], ["taskschd93", "Scheduled Tasks"], ["useraccounts93", "User Accounts"], ["crashreport93", "Crash Reporting"], ["psr93", "Problem Steps Recorder"]]],
       ["System and Security Theater", [["devmangler", "Device Mangler"], ["eventvwr", "Event Viewer"], ["perfmon", "Performance Monitor"], ["winsat", "Windows Experience Indigestion"], ["storageinspect", "Storage Sense of Dread"], ["winupdate93", "Windows Update 93"], ["taskmgr", "Task Manager"], ["defrag", "Defrag"], ["scamdisk", "ScamDisk"]]],
-      ["Help and accessibility", [["welcome93", "Welcome Center"], ["help93", "Help and Support"], ["clipboard93", "Clipboard History"], ["snapshot93", "Screenshot Utility"]]],
+      ["Help and accessibility", [["__accessibility", "Accessibility Options"], ["welcome93", "Welcome Center"], ["help93", "Help and Support"], ["clipboard93", "Clipboard History"], ["snapshot93", "Screenshot Utility"]]],
       ["Network and Internet Misoptions", [["wifi93", "Wireless Networks"], ["catexplorer", "Cat Explorer"]]],
     ]
-    root = controlPanelView(root, os, groups)
+    const view = root
+    const localItems = Object.fromEntries(Object.entries(SETTINGS_LINKS).map(([key,[label,iconCommand,description]])=>['__'+key,{description,iconCommand,open:()=>view.openSettingsPage(key)}]))
+    root = controlPanelView(root, os, groups, localItems)
+    const gadgetsSection = markSettingsSection(node(root,"div"),"gadgets"); gadgetsSection.className="w93cp-gadget-settings"
+    const gadgetLoading = node(gadgetsSection,"p","Loading desktop gadget settings…")
     node(root, "h3", "Security Theater and Privacy-ish")
     const status = statusLine(root), run = guarded(status, signal)
     const options = tools(root)
@@ -94,7 +103,7 @@ export function controlPanel(app) {
     }
     const juice = os.shell?.juice
     if (juice?.set) {
-      node(root, "h3", "Visual Effects and Questionable Graphics")
+      markSettingsSection(node(root, "h3", "Visual Effects and Questionable Graphics"),"display")
       const visuals = tools(root)
       const quality = select(visuals, "Effects quality", ["auto", "low", "medium", "high", "off"].map(v=>[v,v[0].toUpperCase()+v.slice(1)]))
       const closeEffect = select(visuals, "Juicy close effect", [["random","Random"], ["incineration","Incineration"]])
@@ -112,9 +121,23 @@ export function controlPanel(app) {
       closeEffect.addEventListener("change",()=>juice.set("closeEffect",closeEffect.value),{signal})
       window.addEventListener("ui:juice.change",sync,{signal}); sync()
     }
+    const taskbarSection=markSettingsSection(node(root,'section'),'taskbar');node(taskbarSection,'h3','Taskbar and Start Menu')
+    import('./taskbarPreferences.js').then(async ({taskbarPrefs,updateTaskbar})=>{
+      const state=await (await import('./settings.js')).getShellSettings();if(signal.aborted)return
+      const prefs=taskbarPrefs(state)
+      for(const [key,label,values] of [['mode','Style',['auto','classic','unified']],['grouping','Grouping',['never','full','always']],['edge','Position',['bottom','top','left','right']]]){
+        const field=select(taskbarSection,label,values.map(v=>[v,v]));field.value=prefs[key];field.disabled=key==='edge'&&prefs.locked;field.onchange=()=>updateTaskbar({[key]:field.value})
+        window.addEventListener('ui:taskbar.preferences',()=>{const p=taskbarPrefs(state);field.value=p[key];field.disabled=key==='edge'&&p.locked},{signal})
+      }
+      for(const [key,label] of [['locked','Lock taskbar'],['large','Large pinned icons'],['autoHide','Auto-hide'],['overflow','Collapse notification area'],['quickLaunch','Quick Launch']]){
+        const el=node(node(taskbarSection,'label',label+' '),'input');el.type='checkbox';el.checked=prefs[key];el.onchange=()=>updateTaskbar({[key]:el.checked});window.addEventListener('ui:taskbar.preferences',()=>el.checked=taskbarPrefs(state)[key],{signal})
+      }
+    }).catch(error=>{if(!signal.aborted)node(taskbarSection,'p',errText(error))})
+    const windows=markSettingsSection(node(root,'section'),'windows');node(windows,'h3','Window Management');node(windows,'p','Hover Maximize for layouts; right-click a title bar for custom zones, Always on Top, WindowShade and Move to Desktop. Ctrl+Alt+T opens Task View.');button(windows,'Open Task View',()=>import('./windowTools.js').then(m=>m.showTaskView()));button(windows,'Keyboard shortcuts',()=>import('./featureLinks.js').then(m=>m.openKeyboardHelp(os)))
+    if (Object.hasOwn(SETTINGS_LINKS,app.config?.settingsPage)) view.openSettingsPage(app.config.settingsPage)
     import("./sessionTools.js").then(({renderSessionSettings})=>renderSessionSettings(root,os,signal)).catch(error=>{if(!signal.aborted)status.textContent=errText(error)})
-    import("./discoveryTools.js").then(({renderDiscoverySettings})=>renderDiscoverySettings(root,os,signal)).catch(error=>{if(!signal.aborted)status.textContent=errText(error)})
-    button(options, os.safeMode ? "Restart normally" : "Restart in Safe Mode", () => { if (window.confirm("Restart the desktop? Save your work first.")) restart(!os.safeMode) })
+    import("./discoveryTools.js").then(({renderDiscoverySettings})=>{if(signal.aborted)return;gadgetLoading.remove();return renderDiscoverySettings(gadgetsSection,os,signal)}).catch(error=>{if(!signal.aborted)node(gadgetsSection,"p",errText(error))})
+    button(options, os.safeMode ? "Restart normally" : "Restart in Safe Mode", async () => { if (await askConfirm("Restart the desktop? Save your work first.")) restart(!os.safeMode) })
     button(options, "Shut Down…", () => os.shell?.showShutDownDialog())
     status.textContent = os.safeMode ? "Coward Mode: optional effects and automatic app startup are temporarily disabled." : "All settings are local to this installation or virtual profile, as supported by the existing setting."
   })
@@ -132,10 +155,18 @@ export function systemRestore(app) {
       const old = points.value || selectedId
       points.replaceChildren(); node(points, "option", "Select a restore point").value = ""
       for (const p of listPoints(store(), home())) node(points, "option", `${p.name} — ${displayTime(p.time)} (${p.entries.length} files)`).value = p.id
+      // The oldest restore point on the machine belongs to the host, not the guest.
+      node(points, "option", `Before coffee — ${displayTime(new Date(1993, 11, 10, 23, 40).getTime())} (host restore point)`).value = BEFORE_COFFEE
       points.value = old; if (!points.value) points.value = ""
       showPending(status)
     }
     function selected() {
+      if (points.value === BEFORE_COFFEE) {
+        unlock("protocol42.beforecoffee")
+        throw new Error(caseFile().completedAt
+          ? "Restore point unavailable. The host has been cold reset since 1993; there is nothing left to go back to. The coffee stays spilled."
+          : "Restore point unavailable. It belongs to the host, which has not been restarted since 1993-11-29 23:57. A guest cannot restore its own host.")
+      }
       const p = listPoints(store(), home()).find(p => p.id === points.value)
       if (!p) throw new Error("Select a restore point first")
       return p
@@ -168,23 +199,23 @@ export function systemRestore(app) {
     button(actions, "Queue restore and restart", run(async () => {
       const p = selected()
       if (!preview || preview.point.id !== p.id || !preview.changes.length) throw new Error("Preview a restore point with changes first")
-      if (!window.confirm(`Restore ${preview.changes.length} files from '${p.name}' at next boot? Save all open work and close other desktop tabs first.`)) return
+      if (!await askConfirm(`Restore ${preview.changes.length} files from '${p.name}' at next boot? Save all open work and close other desktop tabs first.`)) return
       await withLock("restore-lock", () => queueRestore(store(), home(), p, preview.changes))
       status.textContent = "Restore queued. Restarting into temporal displacement…"
       record("System Restore", "Restore queued", p.name)
       restart()
     }))
-    button(actions, "Delete point", run(async () => { const p = selected(); if (window.confirm(`Delete only restore point '${p.name}'?`)) { await withLock("restore-lock", () => deletePoint(store(), home(), p.id)); resetPreview(); refresh() } }))
+    button(actions, "Delete point", run(async () => { const p = selected(); if (await askConfirm(`Delete only restore point '${p.name}'?`)) { await withLock("restore-lock", () => deletePoint(store(), home(), p.id)); resetPreview(); refresh() } }))
     button(actions, "Export point", run(async () => exportJSON("windows93-restore-point.json", selected())))
-    button(actions, "Cancel queued restore", run(async () => { if (!window.confirm("Cancel the queued restore?")) return; const ok = await withLock("restore-lock", () => cancelQueuedRestore(store(), home())); status.textContent = ok ? "Queued restore cancelled." : "No queued restore can be cancelled. Interrupted recovery journals are retained." }))
+    button(actions, "Cancel queued restore", run(async () => { if (!await askConfirm("Cancel the queued restore?")) return; const ok = await withLock("restore-lock", () => cancelQueuedRestore(store(), home())); status.textContent = ok ? "Queued restore cancelled." : "No queued restore can be cancelled. Interrupted recovery journals are retained." }))
     button(actions, "Export recovery journal", run(async () => { const pending = readState(store(), home(), "pending", null); if (!pending) throw new Error("No pending recovery journal"); exportJSON("windows93-recovery-journal.json", pending) }))
-    button(actions, "Restart", () => { if (window.confirm("Restart? Save all open work first.")) restart() })
+    button(actions, "Restart", async () => { if (await askConfirm("Restart? Save all open work first.")) restart() })
     os.users.ready.then(() => { if (!signal.aborted) refresh() }).catch(error => { if (!signal.aborted) status.textContent = errText(error) })
   })
 }
 
 const REGISTRY_KEYS = [["nags", "Parody Notifications"], ["trails", "Window Trails"], ["activated", "Fictional Windows Activation"]]
-const FICTITIOUS = [["EnableQuestionableDecisions", "1"], ["MaximumRegrets", "93"], ["CorporateSynergy", "Undefined"], ["BlameUser", "TRUE"], ["Incident0042", "COFFEE / maintenance lock (fictional)"], ["OriginalOperator", "OVERDUE"], ["UpgradeTarget", "Windows 93.11 (again)"]]
+const FICTITIOUS = [["EnableQuestionableDecisions", "1"], ["MaximumRegrets", "93"], ["CorporateSynergy", "Undefined"], ["BlameUser", "TRUE"], ["Incident0042", "COFFEE / maintenance lock"], ["OriginalOperator", "OVERDUE"], ["UpgradeTarget", "Windows 93.11 (again)"]]
 export function registryEditor(app) {
   return panel(app, "Registry Editor — RegretEdit", "HKEY_CURRENT_USER exposes three real, validated shell preferences. HKEY_LOCAL_MASOCHISM is fictional and cannot modify real system settings.", (root, { signal }) => {
     const status = statusLine(root), run = guarded(status, signal), bar = tools(root)
@@ -212,7 +243,7 @@ export function registryEditor(app) {
       if (raw !== current) throw new Error("Configuration changed. Reload and review before editing.")
       const after = editShellConfig(raw, Object.fromEntries(REGISTRY_KEYS.map(([key]) => [key, fields[key].checked])), JSON5)
       if (after === raw) { status.textContent = "No changes."; return }
-      if (!window.confirm("Save a restore point of the previous shell configuration, and queue the new settings for next boot?")) return
+      if (!await askConfirm("Save a restore point of the previous shell configuration, and queue the new settings for next boot?")) return
       await withLock("restore-lock", () => {
         if (readState(store(), home(), "pending", null)) throw new Error("A restore is already queued")
         if (raw !== null) savePoint(store(), home(), { ...pointName(), name: "Before RegretEdit", entries: [{ path: "config/shell.json5", text: raw }] })
@@ -222,8 +253,21 @@ export function registryEditor(app) {
       note("Registry Editor", "Changes queued", "Restart to apply. Your previous settings were preserved when present.", "restore93")
       unlock("system.registryedit"); showPending(status)
     }))
-    button(bar, "Restart", () => { if (window.confirm("Restart? Save your work first.")) restart() })
+    button(bar, "Restart", async () => { if (await askConfirm("Restart? Save your work first.")) restart() })
     launchButton(bar, "restore93", "Restore points / cancel")
+    node(root, "h3", "HKEY_LOCAL_MACHINE \\ SYS42 \\ Maintenance (read-only)")
+    const story = caseFile(), done = Boolean(story.completedAt)
+    const hostSince = done ? story.completedAt : new Date(1993, 10, 29, 23, 57).getTime()
+    const maintenanceBody = table(root, ["Name", "Type", "Data"], { compact: true })
+    for (const [key, type, value] of [
+      ["PendingReboot", "REG_DWORD", done ? "0x00000000 (0)" : "0x00000001 (1) since 1993-12-10"],
+      ["LastColdReset", "REG_SZ", done ? new Date(story.completedAt).toLocaleString() : "1993-11-29 23:57 (commissioning)"],
+      ["HostUptimeDays", "REG_DWORD", Math.floor((Date.now() - hostSince) / 86_400_000).toLocaleString("en-US")],
+      ["Watchdog", "REG_SZ", done ? "Restored" : "Disabled (maintenance lock)"],
+      ["UpdateProgress", "REG_DWORD", "93"],
+      ["KeyboardStatus", "REG_SZ", done ? "Replacement pending" : "Sticky (scancode 0x2E, coffee)"],
+      ["ResetProcedure", "REG_SZ", story.revealed || done ? "sudo hypervisor --cold-reset" : "(access denied)"],
+    ]) row(maintenanceBody, [key, type, value])
     node(root, "h3", "HKEY_LOCAL_MASOCHISM \\ CorporatePolicy (fictional)")
     const fict = {}
     let saved = {}, fictionAvailable = true
@@ -265,7 +309,7 @@ export function scheduledTasks(app) {
           const tr = row(body, [`${t.command}\n${t.status}`, t.enabled ? displayTime(t.next) : "Disabled", t.interval ? `${t.interval / 60000} min` : "Once"])
           const cell = node(tr, "td")
           button(cell, t.enabled ? "Pause" : "Resume", run(async () => { await withLock("tasks-lock", () => saveTasks(store(), home(), loadTasks(store(), home()).map(x => x.id === t.id ? { ...x, enabled: !x.enabled, next: !x.enabled ? Math.max(x.next, Date.now() + 60000) : x.next, status: x.enabled ? "Paused" : "Waiting" } : x))); refresh(true) }))
-          button(cell, "Delete", run(async () => { if (window.confirm(`Delete scheduled task ${t.command}?`)) { await withLock("tasks-lock", () => saveTasks(store(), home(), loadTasks(store(), home()).filter(x => x.id !== t.id))); refresh(true) } }))
+          button(cell, "Delete", run(async () => { if (await askConfirm(`Delete scheduled task ${t.command}?`)) { await withLock("tasks-lock", () => saveTasks(store(), home(), loadTasks(store(), home()).filter(x => x.id !== t.id))); refresh(true) } }))
         }
       } catch (error) { status.textContent = errText(error) }
     }
@@ -274,7 +318,7 @@ export function scheduledTasks(app) {
       if (!schedulable(manifest) || manifest.command !== command.value) throw new Error("Select an available application")
       if (!Number.isSafeInteger(next) || next <= Date.now()) throw new Error("Choose a future start time")
       const task = { id: uid(), command: command.value, next, interval: Number(recurrence.value) * 60000, enabled: true, status: "Waiting" }
-      if (!window.confirm(`Automatically launch ${manifest.name} at ${displayTime(next)} while this desktop is running?`)) return
+      if (!await askConfirm(`Automatically launch ${manifest.name} at ${displayTime(next)} while this desktop is running?`)) return
       await withLock("tasks-lock", () => saveTasks(store(), home(), [...loadTasks(store(), home()), task]))
       note("Scheduled Tasks", "Task scheduled", `${manifest.name}: ${displayTime(next)}`, "taskschd93"); unlock("system.taskschedule"); status.textContent = "Task saved."; refresh(true)
     }))
@@ -296,7 +340,7 @@ export function userAccounts(app) {
     button(bar, "Create profile", run(async () => {
       const profile = name.value.trim()
       if (!profile) throw new Error("Enter a profile name")
-      if (!window.confirm(`Create a new virtual home directory for '${profile}'? Existing profiles are not copied.`)) return
+      if (!await askConfirm(`Create a new virtual home directory for '${profile}'? Existing profiles are not copied.`)) return
       await os.users.createUser(profile)
       if (signal.aborted) return
       refresh(); users.value = profile; status.textContent = `Profile created: ${profile}`
@@ -307,7 +351,7 @@ export function userAccounts(app) {
     button(actions, "Provision missing home", run(async () => {
       const profile = users.value
       if (!profile || os.users.hasHome(profile)) throw new Error("Select a registered account with a missing home")
-      if (!window.confirm(`Create /c/users/${profile}/ with default folders?`)) return
+      if (!await askConfirm(`Create /c/users/${profile}/ with default folders?`)) return
       await os.users.provisionUser(profile)
       if (signal.aborted) return
       refresh(); status.textContent = `Home created: /c/users/${profile}/`
@@ -315,8 +359,8 @@ export function userAccounts(app) {
       if (["hal9000", "hal 9000"].includes(profile.toLowerCase())) unlock("system.hal")
     }))
     button(actions, "Refresh accounts", run(async () => { await os.users.ready; refresh() }))
-    button(actions, "Switch profile", run(async () => { if (!users.value || users.value === os.users.value.activeUser) return; if (window.confirm(`Switch to ${users.value}? Save all open work first; the desktop will reload.`)) { record("User Accounts", "Profile switch requested", users.value); await os.users.login(users.value) } }))
-    button(actions, "Log out", run(async () => { if (window.confirm("Log out? Save your work first.")) await os.users.logout() }))
+    button(actions, "Switch profile", run(async () => { if (!users.value || users.value === os.users.value.activeUser) return; if (await askConfirm(`Switch to ${users.value}? Save all open work first; the desktop will reload.`)) { record("User Accounts", "Profile switch requested", users.value); await os.users.login(users.value) } }))
+    button(actions, "Log out", run(async () => { if (await askConfirm("Log out? Save your work first.")) await os.users.logout() }))
     os.users.ready.then(() => { if (!signal.aborted) refresh() }).catch(error => { if (!signal.aborted) status.textContent = errText(error) })
   })
 }
@@ -344,7 +388,7 @@ export function problemSteps(app) {
       append(type.replace(/^ui:/, ""), safe)
     }, { signal })
     signal.addEventListener("abort", () => { recording = false }, { once: true })
-    button(bar, "Start new recording", () => { if (entries.length && !window.confirm("Discard the current recording? Export it first if needed.")) return; entries = []; body.replaceChildren(); recording = true; status.textContent = "Recording desktop events…" })
+    button(bar, "Start new recording", async () => { if (entries.length && !await askConfirm("Discard the current recording? Export it first if needed.")) return; entries = []; body.replaceChildren(); recording = true; status.textContent = "Recording desktop events…" })
     button(bar, "Stop", stop)
     const manual = node(node(bar, "label", "Optional note "), "input"); manual.maxLength = 200
     button(bar, "Add note", () => { if (manual.value.trim()) { append("note", manual.value.trim()); manual.value = "" } })

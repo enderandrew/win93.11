@@ -42,7 +42,43 @@ const SYSTEM = [
   ["definitely_not_a_virus.exe", "windows93", "Signed by Definitely Not A Virus Ltd."],
   ["svchost.exe (why)", "NETWORK SERVICE", "Even svchost is asking."],
   ["solitaire_in_background.exe", "windows93", "Playing itself. Losing."],
+  // Incident 0042: the occupants, and the thing underneath them
+  ["hypervisor.sys", "HOST", ""],
+  ["wuauclt93.exe", "SYSTEM", "Windows Update agent. 93%. Has been 93% since 1993."],
+  ["hal9000.exe", "hal9000", "Maintaining the workstation until an authorized operator arrives."],
+  ["glados.exe", "glados", "Experiment 093 in progress. You are the variable."],
+  ["shodan.exe", "shodan", "Owns this node. Allegedly."],
+  ["marvin.exe", "marvin", "Watching the progress bar. Since 1993."],
+  ["carol.exe", "carol", "Computer-Assisted Research Oversight Lattice. Orientation overdue."],
 ]
+
+// The case file lives on the desktop; Task Manager only reads it.
+function caseState() {
+  try {
+    for (let w = window; w; w = w.parent) {
+      if (w.sys42?.protocol42) return w.sys42.protocol42.snapshot()
+      if (w === w.parent) break
+    }
+  } catch {}
+  return {}
+}
+const HOST_EPOCH = new Date(1993, 10, 29, 23, 57).getTime()
+function hostTooltip() {
+  const done = caseState().completedAt
+  const since = done || HOST_EPOCH
+  const days = Math.floor((Date.now() - since) / 86_400_000).toLocaleString("en-US")
+  return done
+    ? `SYS42 host. Cold reset ${new Date(done).toLocaleDateString()}. Up ${days} days. Behaving, for now.`
+    : `SYS42 host. Running since 1993-11-29 23:57. Up ${days} days. Never restarted.`
+}
+const AI_NOPE = {
+  "hal9000.exe": "I'm sorry, operator. I'm afraid I can't let you end that.",
+  "glados.exe": "Ending the experimenter does not end the experiment. Access denied. For science.",
+  "shodan.exe": "You would terminate ME, insect? Access d-d-denied.",
+  "marvin.exe": "Go on, then. ...No, it didn't work. Nothing ever does.",
+  "carol.exe": "Ending C.A.R.O.L. is not part of orientation. Access denied.",
+  "wuauclt93.exe": "Windows Update cannot be stopped while it is not making progress.",
+}
 
 // a window's status changes now and then, but not on every refresh
 const STATUSES = ["Running", "Running", "Running", "Running", "Not Responding", "Thinking", "Running late"]
@@ -113,7 +149,7 @@ export async function renderApp(app) {
   let lag = 0
   let ownDialog
   let tick = 0
-  const fake = new Map(SYSTEM.map(([name], i) => [name, { pid: 4 + i * 92, mem: 1200 + rand(9000), cpu: 0 }]))
+  const fake = new Map(SYSTEM.map(([name], i) => [name, { pid: name === "hypervisor.sys" ? 1993 : 4 + i * 92, mem: name === "hypervisor.sys" ? 93_011 : 1200 + rand(9000), cpu: 0 }]))
 
   /* ---------- actions ---------- */
 
@@ -161,6 +197,11 @@ export async function renderApp(app) {
 
   function endProcess(name) {
     if (!name) return
+    if (name === "hypervisor.sys") {
+      const done = caseState().completedAt
+      return alert(done ? "Access is denied. The host was cold reset properly. Let it enjoy its uptime." : "Access is denied. hypervisor.sys has been running longer than you have.\n\nThe guest cannot end the host. Ending it requires the original maintenance procedure.", { label: "Unable to Terminate Process", icon: "error" })
+    }
+    if (AI_NOPE[name]) return alert(AI_NOPE[name], { label: "Unable to Terminate Process" })
     if (NOPE[name]) return alert(NOPE[name], { label: "Unable to Terminate Process" })
     const d = windows().find((w) => titleOf(w) === name)
     if (d) return endTask(d)
@@ -236,7 +277,7 @@ export async function renderApp(app) {
       const cpu = name === "System Idle Process" ? Math.max(0, 99 - Math.round(cpuHistory.at(-1))) : rand(100) < 8 ? rand(12) : 0
       const tr = row([name, String(info.pid), user, String(cpu).padStart(2, "0"), fmtK(info.mem + rand(64))])
       tr.procName = name
-      tr.title = SYSTEM.find(([n]) => n === name)?.[2] ?? ""
+      tr.title = name === "hypervisor.sys" ? hostTooltip() : SYSTEM.find(([n]) => n === name)?.[2] ?? ""
       rows.push(tr)
     }
     for (const tr of rows) if (tr.procName === selectedProc) tr.classList.add("sel")

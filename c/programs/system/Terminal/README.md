@@ -18,7 +18,8 @@ Options go at the end (`grep cat notes.txt -i`), because of how Windows 93.11 re
 | rmdir | rd | remove empty folders |
 | column | | print a CSV file as a table |
 | cp, mv, rm, mkdir | copy; move, ren, rename; del, erase; md | (existing commands, now with DOS names) |
-| cls, ver, echo, date, time, cal, whoami, uptime | | the usual |
+| cls, ver, echo, date, time, cal, whoami, uptime | | the usual (`uptime` shows the guest and the host) |
+| last, who, dmesg | | login and reboot history, who is logged on, kernel messages (`last reboot` is the interesting one) |
 | figlet | banner | big letters |
 | sl | | you meant `ls` |
 | yes | | stops after 93 lines |

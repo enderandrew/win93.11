@@ -114,6 +114,7 @@ export function initDesktops() {
     button.textContent = String(n)
     button.title = `${NAMES[n - 1]} (Ctrl+Alt+${n})`
     button.addEventListener("click", () => switchTo(n))
+    button.addEventListener('contextmenu',async e=>{e.preventDefault();e.stopPropagation();const {getOs}=await import('./settings.js');const os=await getOs();const {settingsItem}=await import('./featureLinks.js');const {menu}=await import('../../layout/menu.js');menu([settingsItem(os,'desktops'),settingsItem(os,'wallpaper')],{of:e,opener:button})})
     pagerEl.append(button)
   }
   const quickLaunchEl = document.querySelector("#quickLaunch")

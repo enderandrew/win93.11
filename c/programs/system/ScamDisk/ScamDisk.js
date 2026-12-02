@@ -82,10 +82,12 @@ export async function launchApp(app) {
           hp: 25 + floor * 15,
           maxHp: 25 + floor * 15,
           atk: 8 + floor * 4,
-          name: `BAD_SECTOR_#${Math.floor(1000 + Math.random() * 9000)}`,
+          // Incident 0042: one sector on the first cylinder has been sticky since 1993.
+          name: floor === 1 && !enemies.some(e => e.name === "BAD_SECTOR_#0042") ? "BAD_SECTOR_#0042" : `BAD_SECTOR_#${Math.floor(1000 + Math.random() * 9000)}`,
         })
       }
     }
+    if (enemies.some(e => e.name === "BAD_SECTOR_#0042")) addLog("Sector 0042: sticky (sugar, caffeine, 1993). Resistant to repair.")
 
     addLog(`Scanning Track ${floor * 128} - Cylinder ${floor}...`)
   }

@@ -1,0 +1,9 @@
+{
+	name: "who",
+	command: "who",
+	categories: ["Terminal", "System"],
+	module: "who.js",
+	terminal: true,
+	multiple: true,
+	catalogable: false,
+}

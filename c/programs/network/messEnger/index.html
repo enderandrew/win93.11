@@ -215,6 +215,7 @@
       applyPersona(p);
       eliza = new ElizaBot();
       eliza.capitalizeFirstLetter = true;
+      eliza.debug = false; // bot.js logs every match to the console by default
       elizaReset();
     };
 
@@ -224,6 +225,16 @@
     };
 
     document.body.appendChild(script);
+  }
+
+  function escapeHTML(text) {
+    // Eliza splits sentences on ";" (so entities like &lt; would break) and
+    // matches apostrophes ("I'm", "don't"), so swap only the markup characters
+    // for look-alikes. Replies are inserted as element content, never as
+    // attributes, so quotes are harmless.
+    return String(text).replace(/[&<>]/g, function (c) {
+      return { "&": "\uFF06", "<": "\u2039", ">": "\u203A" }[c];
+    });
   }
 
   function format(text) {
@@ -273,7 +284,10 @@
       usr.textContent = 'you: ' + userinput;
 
       var caseReply = protocolReply(currentPersona.id,userinput);
-      var rrepl = caseReply ?? eliza.transform(userinput);
+      if (caseReply !== null) eliza.quit = false;
+      // Eliza echoes fragments of the input back; escape it so typed markup
+      // cannot run in this frame (data-file HTML is still allowed).
+      var rrepl = caseReply !== null ? caseReply : eliza.transform(escapeHTML(userinput));
 
       achieve('unlock', 'first');
       achieve('increment', 'messages');

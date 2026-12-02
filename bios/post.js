@@ -136,6 +136,17 @@ export function postHeader(biosEl, version) {
   el.append(footEl)
 }
 
+// Incident 0042: the keyboard has been sticky since the coffee. The BIOS runs
+// before any module, so read the case file straight from storage.
+function caseCompleted() {
+  try {
+    const raw = JSON.parse(localStorage.getItem("windows93.11.case0042.v1") ?? "null")
+    return raw?.version === 1 && Number.isSafeInteger(raw.completedAt) && raw.completedAt > 0
+  } catch {
+    return false
+  }
+}
+
 /** The rest of the POST, before the splash screen (bios/splash.js). */
 export async function post(env, logError, signal) {
   // bios.js loads this file as post.js?original, splash.js as post.js: two
@@ -145,12 +156,18 @@ export async function post(env, logError, signal) {
 
   let skip = false
   let saidSetup = false
+  let keyboardError = false
+  let pressedF1 = false
   const onKey = (e) => {
     if (e.key === "Escape") skip = true
     else if ((e.key === "Delete" || e.key === "F2") && !saidSetup) {
       saidSetup = true
       line("\nSETUP is password protected. The password is not 'hunter2'. Continuing.\n", "b-yellow")
-    } else if (e.key === "F1") line("\nThank you for pressing F1. It changes nothing.\n", "b-grey")
+    } else if (e.key === "F1") {
+      if (keyboardError && !pressedF1) line("\nF1 received. Residue on scancode 0x2E: coffee, 1993-12-10. Continuing anyway.\n", "b-grey")
+      else line("\nThank you for pressing F1. It changes nothing.\n", "b-grey")
+      pressedF1 = true
+    }
   }
   if (signal?.aborted) return
   addEventListener("keydown", onKey, { signal })
@@ -214,8 +231,11 @@ export async function post(env, logError, signal) {
       ["Network", net ? `${net} (modem noises suppressed)` : "Null modem"],
       ["Host", env?.browser?.name ? `${cap(env.browser.name)} / ${cap(env.engine?.name ?? "?")} on ${env.os?.name ?? "?"} (${env?.device?.type ?? "beige box"})` : String(env ?? "?")],
       ["Turbo", "ON (the button is decorative)"],
-      ["Keyboard", "OK. If not, press F1 to continue."],
+      caseCompleted()
+        ? ["Keyboard", "OK (replacement pending)"]
+        : ["Keyboard", "Error or no keyboard present. Press F1 to continue."],
     ]
+    keyboardError = !caseCompleted()
     line("\n")
     for (const [name, value] of facts) {
       await sleep(16 + Math.random() * 90)

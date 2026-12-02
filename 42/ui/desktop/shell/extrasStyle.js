@@ -11,13 +11,14 @@ export const EXTRAS_CSS = `
   width: 22px; height: 22px; min-width: 0; min-height: 0; padding: 0;
   font-weight: bold; line-height: 1;
 }
-.ui-quicklaunch__button img, .ui-quicklaunch__button svg, .ui-tray-icon svg {
+.ui-quicklaunch__button img, .ui-quicklaunch__button svg, .ui-tray-icon svg, .ui-tray-icon img {
   display: block; flex: none;
   /* !important: the base stylesheet sizes every svg inside a button */
   width: 16px !important; height: 16px !important; min-width: 0; max-width: none;
   image-rendering: pixelated; pointer-events: none;
 }
 .ui-tray-icon { width: 18px; height: 18px; }
+#tray > .ui-tray-icon[hidden] { display: none !important; }
 
 .ui-pager { display: flex; align-items: center; gap: 1px; margin-inline: 2px; }
 .ui-pager__button {

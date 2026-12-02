@@ -319,6 +319,21 @@ os.desktop.el = os.render({
                           action: () => os.exec("appearance"),
                         },
                         {
+                          label: "Desktop Gadgets",
+                          picto: "monitor",
+                          content: async () => {
+                            try {
+                              const { gadgetMenuItems } = await import("./42/ui/desktop/shell/discoveryTools.js")
+                              return await gadgetMenuItems(os)
+                            } catch (error) {
+                              console.warn("Desktop gadgets unavailable", error)
+                              return [{ label: "Desktop gadgets unavailable", disabled: true }]
+                            }
+                          },
+                        },
+                        { label: "Desktop personalization", content: async () => (await import("./42/ui/desktop/shell/featureLinks.js")).desktopFeatureItems(os) },
+                        { label: "Keyboard shortcuts", action: () => import("./42/ui/desktop/shell/featureLinks.js").then(m=>m.openKeyboardHelp(os)) },
+                        {
                           label: "Screen Saver…",
                           picto: "monitor",
                           action: () => os.shell?.screensaver?.settings(),
@@ -596,6 +611,8 @@ os.desktop.el = os.render({
               label: "Pinned applications",
               content: async () => (await import("./42/ui/desktop/shell/taskbarPreferences.js")).startPinnedMenu(os),
             },
+            { label: "Startup Programs", action: async () => (await import("./42/ui/desktop/shell/featureLinks.js")).openSettings(os,"startup") },
+            { label: "Recently closed applications", content: async () => { const items=await (await import("./42/ui/desktop/shell/windowTools.js")).recentWindowItems();return items.length?items:[{label:"No recent applications",disabled:true}] } },
             {
               label: "Programs",
               picto: "apps/programs",
@@ -937,6 +954,7 @@ os.desktop.done = true
 try { markDesktopReady() } catch (error) { console.warn("Desktop timing unavailable", error) }
 if (!safeMode) os.apps.initTrays()
 shellReady.then(()=>import("./42/ui/desktop/shell/discoveryTools.js")).then(({initDiscovery})=>initDiscovery(os)).catch(error=>console.warn("Discovery tools unavailable",error))
+shellReady.then(()=>import("./42/ui/desktop/shell/featureLinks.js")).then(m=>m.initDiscoveryShortcuts(os)).catch(console.warn)
 shellReady.then(()=>import("./42/ui/desktop/shell/sessionTools.js")).then(({initSessionTools})=>initSessionTools(os)).catch(error=>console.warn("Session tools unavailable",error))
 
 // Administrative services are optional, not a new boot dependency.

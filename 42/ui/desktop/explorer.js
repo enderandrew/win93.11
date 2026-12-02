@@ -291,6 +291,7 @@ export class ExplorerComponent extends Component {
         })
       }
 
+      if(!this.isPicker)menuItems.push('---',{label:'Clipboard History…',action:()=>os.exec('clipboard93')},{label:'File operations…',action:()=>import('./shell/fileOperations.js').then(m=>m.showOperationsMonitor())})
       return menuItems
     }
 

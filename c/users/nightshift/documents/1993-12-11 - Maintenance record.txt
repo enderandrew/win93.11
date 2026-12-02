@@ -1,1 +1,3 @@
-Recovered fictional maintenance record. December 11, 1993: coffee damage confirmed; upgrade lock persists. The original operator is absent. Do not mistake this document for a live Event Viewer record.
+Recovered maintenance record. December 11, 1993: coffee damage confirmed; upgrade lock persists. The original operator is absent.
+
+The system kept its own copy. Event Viewer, Historical log, 1993. Somebody should read it.

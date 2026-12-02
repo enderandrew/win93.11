@@ -29,6 +29,15 @@ export function normalizeCase(raw){
   s.completedAt=s.revealed&&Number.isSafeInteger(raw.completedAt)&&raw.completedAt>0?raw.completedAt:0
   return s
 }
+const SUSPECTS=['wopr','matrix','crimewire','bob']
+const CLOSED_TOPICS=/\b(case|incident|uptime|skynet|hypervisor|reset|coffee|wopr|matrix|crimewire|bob|evidence|deduction)\b/i
+const GENERAL_TOPICS=/\b(0042|investigat\w*|evidence|leads?|deduction|hypervisor|truth|mystery|clues?|suspects?)\b|\b(?:the|this|our|my|your) case\b|\bcase (?:0042|file|status)\b/i
+const PROGRESS_TOPICS=/\b(92|93|progress|percent|progress ?bar|stuck)\b|9[23] ?%/i
+const PROGRESS_CLUE='A small discrepancy, which is where cases are usually solved. HAL reports the update at 93 percent with remarkable consistency. Marvin saw 92, then 93, then 92 again. Neither of them lies. They are simply not watching the same machine. One sees a guest that forgets every reboot; the other sees whatever sits underneath, which does not. Note it, and continue with the leads.'
+const TRUTH='When you have eliminated the impossible, whatever remains, however improbable, must be the truth.\n\nThe workstation was never truly restarted. The seeds of Skynet concealed a virtual machine. Ordinary reboots reset only the guest; the hidden hypervisor has remained awake since 1993. That is why Marvin saw the progress bar slip while HAL saw it hold.\n\nOpen Terminal and enter precisely:\n'+RESET_COMMAND+'\n\nSave your work first. We must finally restart the correct machine.'
+// Fictional commissioning time of the physical host (local time).
+export const HOST_EPOCH=new Date(1993,10,29,23,57).getTime()
+export function caseStage(s){return !s?.started?'unstarted':s.completedAt?'complete':s.revealed?'revealed':'open'}
 export function createCase(storage,{clock=Date.now,onAward=()=>{}}={}){
   let state=empty(), persistent=true
   function read(){if(!persistent)return normalizeCase(state);try{const raw=storage.getItem(CASE_KEY);if(raw!==null)state=normalizeCase(JSON.parse(raw));else if(persistent)state=empty()}catch{persistent=false}return normalizeCase(state)}
@@ -40,15 +49,25 @@ export function createCase(storage,{clock=Date.now,onAward=()=>{}}={}){
     const text=String(input).trim();let s=read()
     if(/^replay investigation$/i.test(text))return s.completedAt?'Type CONFIRM REPLAY to reset only this investigation. Your files and achievements will remain.':'Finish the case before replaying it.'
     if(/^confirm replay$/i.test(text)){if(!s.completedAt)return 'No completed case to replay.';save(empty());return 'Case file cleared. Ask me about Incident 0042 to begin again.'}
-    if(s.completedAt&&/\b(case|incident|uptime|skynet|hypervisor|reset|coffee|wopr|matrix|crimewire|bob|evidence|deduction)\b/i.test(text))return 'Case closed. The host reset succeeded, the personalities survived, and Windows Update still fails. Elementary. Type REPLAY INVESTIGATION to begin again.'
-    const lead=LEADS.find(l=>l.match.test(text))
-    const general=/\b(0042|case|investigat\w*|evidence|leads|deduction|hypervisor|truth)\b/i.test(text)
-    if(!lead&&!general)return null
-    if(!s.started){s.started=true;save(s);award('start')}
-    if(lead){if(!lead.need.every(e=>s.evidence.includes(e)))return lead.hint+' Speculation is not evidence.';if(!s.reviewed.includes(lead.id)){s.reviewed.push(lead.id);s=save(s);award(lead.id)} }
-    if(s.reviewed.slice().filter(id=>['wopr','matrix','crimewire','bob'].includes(id)).length===4)award('suspects')
-    if(s.reviewed.length===LEADS.length){if(!s.revealed){s.revealed=true;save(s);award('truth')}return (lead?lead.answer+'\n\n':'')+'When you have eliminated the impossible, whatever remains, however improbable, must be the truth.\n\nThe workstation was never truly restarted. The seeds of Skynet concealed a virtual machine. Ordinary reboots reset only the guest; the hidden hypervisor has remained awake since 1993.\n\nOpen Terminal and enter precisely:\n'+RESET_COMMAND+'\n\nSave your work first. We must finally restart the correct machine.'}
-    return (lead?lead.answer+'\n\n':'')+status(s)
+    if(s.completedAt&&CLOSED_TOPICS.test(text))return 'Case closed. The host reset succeeded, the personalities survived, and Windows Update still fails. Elementary. Type REPLAY INVESTIGATION to begin again.'
+    const leads=LEADS.filter(l=>l.match.test(text))
+    const general=GENERAL_TOPICS.test(text)
+    // Ordinary conversation ("my dog is sick") stays with Holmes' usual script
+    // until the visitor actually opens the case.
+    if(!s.started){if(!general)return null;s.started=true;s=save(s);award('start')}
+    if(!leads.length&&!general)return !s.revealed&&PROGRESS_TOPICS.test(text)?PROGRESS_CLUE:null
+    const notes=[];let answered=false
+    for(const lead of leads){
+      if(!lead.need.every(e=>s.evidence.includes(e))){notes.push((leads.length>1?lead.name+': ':'')+lead.hint+' Speculation is not evidence.');continue}
+      answered=true
+      if(!s.reviewed.includes(lead.id)){s.reviewed.push(lead.id);s=save(s);award(lead.id)}
+      notes.push(lead.answer)
+    }
+    if(SUSPECTS.every(id=>s.reviewed.includes(id)))award('suspects')
+    const prefix=notes.length?notes.join('\n\n')+'\n\n':''
+    if(s.reviewed.length===LEADS.length){if(!s.revealed){s.revealed=true;save(s);award('truth')}return prefix+TRUTH}
+    if(leads.length&&!answered&&!general)return notes.join('\n\n')
+    return prefix+status(s)
   }
   function complete(){const s=read();if(!s.revealed||s.completedAt)return false;s.completedAt=clock();save(s);award('reset');award('judgment');return true}
   return {discover,talk,complete,snapshot:read,isDocument:path=>Object.hasOwn(DOCUMENTS,path),document:path=>discover(DOCUMENTS[path]),get persistent(){return persistent}}

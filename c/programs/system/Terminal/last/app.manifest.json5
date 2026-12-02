@@ -1,0 +1,9 @@
+{
+	name: "last",
+	command: "last",
+	categories: ["Terminal", "System"],
+	module: "last.js",
+	terminal: true,
+	multiple: true,
+	catalogable: false,
+}

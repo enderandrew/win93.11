@@ -30,6 +30,7 @@ export const launchApp = (app) =>
 			if (!bad.length) bad.push("/c/windows/clouds.gif (imaginary)");
 			out(`\n${C.yellow}ScanDisk found ${bad.length} bad sector(s):${C.reset}`);
 			bad.forEach((p, i) => out(`  Cluster ${(93 + i * 1093).toLocaleString("en-US")}: ${p} (${pick(REASONS)})`));
+			out(`  Cluster 0042: keyboard buffer (sticky residue: coffee, 1993; not repairable from the guest)`);
 			out(`\nBad sectors were marked as ${C.green}certified safe${C.reset} by Dr. Marburg. Nothing was fixed.`);
 			out(`${C.dim}Your disk is ${50 + Math.floor(Math.random() * 49)}% fragmented. Type ‘defrag’ to play with it.${C.reset}`);
 		},

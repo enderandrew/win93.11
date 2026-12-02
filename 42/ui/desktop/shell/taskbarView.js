@@ -121,7 +121,7 @@ export async function initTaskbarView() {
       for(const x of g){x.classList.add('w93-dock-hidden');x.w93Representative=b}
     }
     for(const [c,b] of reps)if(!desired.has(c)){b.remove();reps.delete(c)}
-    if(tray){const children=[...tray.children];more.hidden=safe||!p.overflow||children.length<=3;more.style.display=more.hidden?'none':'';more.ariaExpanded=String(expanded);more.textContent=expanded?'«':'»';children.forEach((b,i)=>b.classList.toggle('w93-tray-hidden',!safe&&p.overflow&&!expanded&&i>=3))}
+    if(tray){const children=[...tray.children].filter(b=>!b.hidden);more.hidden=safe||!p.overflow||children.length<=3;more.style.display=more.hidden?'none':'';more.ariaExpanded=String(expanded);more.textContent=expanded?'«':'»';[...tray.children].forEach(b=>b.classList.toggle('w93-tray-hidden',!safe&&p.overflow&&!expanded&&children.indexOf(b)>=3))}
   }
   for(const type of ['ui:dialog.open','ui:dialog.close','ui:dialog.destroy','ui:dialog.activate','ui:dialog.minimize','ui:dialog.unminimize','ui:dialog.title-change'])document.addEventListener(type,schedule)
   for(const type of ['ui:desktop.switch','ui:desktop.move','ui:taskbar.preferences','ui:quicklaunch.render','resize'])window.addEventListener(type,schedule)

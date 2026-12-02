@@ -149,6 +149,8 @@ function extra(fn, ...args) {
 
 // What a tip's button does
 const ACTIONS = {
+  ...Object.fromEntries(['gadgets','accessibility','startup','session','layouts','desktops','wallpaper','themes','display','taskbar','windows'].map(key=>['settings-'+key,async()=>{try{const os=await getOs();await (await import('./featureLinks.js')).openSettings(os,key)}catch(error){console.warn(error);say('That settings page could not be opened.')}}])),
+  taskview:async()=> (await import('./windowTools.js')).showTaskView(),
   ...Object.fromEntries(["eventvwr", "devmangler", "perfmon", "winsat", "storageinspect", "actioncenter", "wifi93", "winupdate93", "achievements", "controlpanel93", "restore93", "regedit93", "taskschd93", "useraccounts93", "crashreport93", "psr93", "fx", "editions93", "help93", "welcome93", "clipboard93", "snapshot93"].map(command => [command, async () => {
     try {
       const os = await getOs()
@@ -253,7 +255,7 @@ function nextTip() {
   if (isCopilotTheme() && Math.random() < 0.65) return { text: copilotLine(who) }
   if (tipBag.length === 0) {
     tipBag = [
-      ...TIPS.map(([text, button]) => ({ text, button })),
+      ...TIPS.map(line => Array.isArray(line) ? {text:line[0],button:line[1]} : {text:line}),
       // a line can be plain text, or [text, [label, action]] for a button
       ...character().lines.map((line) => (Array.isArray(line) ? { text: line[0], button: line[1] } : { text: line })),
       ...QUIPS.slice()
@@ -355,6 +357,7 @@ function contextMenu(e) {
   menu(
     [
       { label: "Tell me something", picto: "help", action: () => tellTip() },
+      { label: "Explore desktop features", content: async()=>{const os=await getOs();const {SETTINGS_LINKS,settingsItem}=await import('./featureLinks.js');return Object.keys(SETTINGS_LINKS).map(key=>settingsItem(os,key))} },
       { label: "Animate!", picto: "magic", action: () => party() },
       "---",
       {
@@ -525,6 +528,24 @@ function greeting() {
     if(who==='floppy')return 'I survived another operating system procedure! WOOF!'
     if(who==='carol')return 'Orientation complete. Host maintenance successful. Keyboard replacement pending.'
     return 'Welcome back, operator. The correct machine has finally restarted. Windows Update remains unimpressed.'
+  }
+  // Incident 0042: nudges while the case is open. Not every greeting.
+  const story = globalThis.sys42?.protocol42?.snapshot()
+  if (story?.revealed && Math.random() < 0.5) {
+    if (who === 'floppy') return 'WOOF! Holmes says to restart the BIG computer! The one under this one! Save your bones first!'
+    if (who === 'carol') return 'Final orientation step pending: Terminal, the exact command Holmes gave you, and saved work. In that order.'
+    return "It looks like you're trying to restart a hypervisor. Would you like help? Holmes already gave you the exact command. Type it in Terminal."
+  }
+  if (story?.started && Math.random() < 0.3) {
+    const hints = [
+      "It looks like you're investigating Incident 0042. Have you tried reading the documents in /c/users/? Everyone left notes.",
+      "Tip: Outlook Excess keeps recovered mail. Some of it is in Junk. Junk is where the good stuff is.",
+      "Tip: Event Viewer has a Historical log. It goes back further than you'd think.",
+      "Tip: The Terminal knows how long the host has been up. Try uptime.",
+      `Holmes has reconciled ${story.reviewed?.length ?? 0} of 6 leads. I've reconciled 0. I'm a ${who === 'floppy' ? 'dog' : 'desktop assistant'}.`,
+    ]
+    if (who === 'floppy' && story.reviewed?.includes('bob')) hints.push("WOOF! They cleared me in the Bob investigation! I am a GOOD BOY. It's official!")
+    return pick(hints)
   }
   const h = new Date().getHours()
   if (h >= 0 && h < 5) return pick(REACTIONS.night)

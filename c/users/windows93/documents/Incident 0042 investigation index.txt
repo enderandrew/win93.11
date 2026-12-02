@@ -1,1 +1,3 @@
 Evidence: /c/users/ender/documents/; /c/users/hal9000/documents/; /c/users/glados/documents/; /c/users/nightshift/documents/. Recovered mail and Holmes provide independent clues.
+
+The machine keeps records of its own. Event Viewer remembers 1993. The Terminal remembers every reboot: try uptime, last reboot and dmesg. Marvin and HAL disagree about the progress bar. One of them is watching the wrong machine.

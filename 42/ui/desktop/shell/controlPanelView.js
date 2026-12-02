@@ -2,7 +2,7 @@
 // not copies of app icons, hard-coded Windows colors or a second settings store.
 import { node, button } from './diagnosticPanel.js'
 
-export function controlPanelView(root, os, groups) {
+export function controlPanelView(root, os, groups, localItems = {}) {
   root.classList.add('w93cp')
   const nav = node(root, 'div'); nav.className = 'w93cp-toolbar'
   const main = node(root, 'div'); main.className = 'w93cp-main'
@@ -25,6 +25,11 @@ export function controlPanelView(root, os, groups) {
   try { const saved = localStorage.getItem(prefsKey); if (saved === 'small' || saved === 'large') mode = saved } catch {}
   const launch = action => { try { Promise.resolve(action()).catch(error => os.alert(error)) } catch(error) { os.alert(error) } }
   for (const [group, entries] of groups) for (const [command, label] of entries) {
+    const local = localItems[command]
+    if (local) {
+      items.push({group,command,label,description:local.description,iconCommand:local.iconCommand,launch:()=>{showPage('settings');local.open(settings)}})
+      continue
+    }
     const manifest = command === '__saver' ? null : os.apps.getManifest(command)
     if (command === '__saver' ? !os.shell?.screensaver?.settings : !manifest) continue
     const iconCommand = command === '__saver' ? 'appearance' : command
@@ -60,6 +65,7 @@ export function controlPanelView(root, os, groups) {
     count.textContent = `${matches.length} object(s)`
   }
   function showPage(next) {
+    if(next==='icons')pendingSection=undefined
     page = next
     main.classList.toggle('w93cp-show-settings', page === 'settings')
     area.hidden = sidebar.hidden = page === 'settings'; settings.hidden = page !== 'settings'
@@ -84,6 +90,19 @@ export function controlPanelView(root, os, groups) {
   // The settings DOM is constructed once and remains mounted, so live controls
   // and their existing abort-bound listeners are preserved across view changes.
   large.setAttribute('aria-pressed', String(mode === 'large')); small.setAttribute('aria-pressed', String(mode === 'small'))
+  // Route requests can arrive while asynchronous settings sections are loading.
+  let pendingSection
+  const reveal = () => {
+    if (!pendingSection) return
+    const target = [...settings.querySelectorAll('[data-w93-settings]')].find(el => el.dataset.w93Settings === pendingSection)
+    if (target) { pendingSection = undefined; target.scrollIntoView({block:'start'});target.setAttribute('tabindex','-1');target.focus?.({preventScroll:true}) }
+  }
+  root.openSettingsPage = key => { showPage('settings'); pendingSection = key; reveal() }
+  if (typeof MutationObserver !== 'undefined') {
+    const observer = new MutationObserver(() => { if (!root.isConnected) { observer.disconnect(); return } reveal() })
+    observer.observe(settings, {childList:true,subtree:true,attributes:true,attributeFilter:['data-w93-settings']})
+    root.closest?.('ui-dialog')?.signal?.addEventListener('abort',()=>observer.disconnect(),{once:true})
+  }
   showPage('icons')
   return settings
 }

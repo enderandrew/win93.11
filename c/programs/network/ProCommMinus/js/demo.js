@@ -47,6 +47,26 @@ const BULLETINS = [
     "Also, whoever keeps calling at 3am with a 300 baud modem:",
     "I can hear it from my bedroom. The whole house can hear it.",
   ]],
+  ["Help! (msg #0042)", [
+    "From: EnderAndrew                 Date: 12-10-93  23:59",
+    "Subj: how do u dry a keyboard??",
+    "",
+    "ok so doom came out today and i was doing one level and then",
+    "it was several levels and i knocked my coffee into the keyboard.",
+    "windows was installing an update. it said 93%. then it said 92%.",
+    "",
+    "the C key is stuck. i'm typing this on my brother's machine.",
+    "i'll fix it tomorrow. will the update be ok if i leave it running?",
+    "",
+    "From: SysOp                       Date: 12-11-93  09:14",
+    "Re: how do u dry a keyboard??",
+    "",
+    "Rice. Also NEVER leave an update half done. Pull the plug and do",
+    "a proper cold start or it'll be weird forever.",
+    "",
+    "From: EnderAndrew                 Date: 12-11-93  09:20",
+    "lol it's fine. brb",
+  ]],
 ]
 
 const FILES = [
@@ -65,6 +85,7 @@ const ONELINERS = [
   ["dolphin", "eee-eee *click click*"],
   ["Lord_Vader", "anyone wanna trade LORD tips"],
   ["m0m", "GET OFF THE PHONE I NEED TO CALL GRANDMA"],
+  ["EnderAndrew", "brb, one more level (12-10-93)"],
 ]
 
 const ENEMIES = [

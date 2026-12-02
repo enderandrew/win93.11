@@ -8,6 +8,7 @@ import { editionFor } from "./editions.js"
 import { visibleInterval } from "./visibleInterval.js"
 import { trayBalloon } from "./balloon.js"
 import { getOs, getShellSettings } from "./settings.js"
+import { askConfirm } from "./askConfirm.js"
 
 const MINUTE = 60_000
 
@@ -43,7 +44,7 @@ export function windowsUpdateBalloon() {
         label: "Restart now",
         action: async () => {
           const { restartWithUpdates } = await import("./shutdown.js")
-          if (window.confirm("Restart Windows 93.11 after a simulated update? Save your open work first.")) await restartWithUpdates()
+          if (await askConfirm("Restart Windows 93.11 after a simulated update? Save your open work first.")) await restartWithUpdates()
         },
       },
       { label: "View updates", action: async () => { const os = await getOs(); if (os.apps?.getManifest?.("winupdate93")) return os.exec("winupdate93") } },

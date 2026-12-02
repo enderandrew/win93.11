@@ -4,6 +4,7 @@
 // https://github.com/xtermjs/xtermjs.org/blob/master/js/demo.js#L111
 
 import { findProtocol, RESET_COMMAND } from "../../../api/os/protocol42.js"
+import { POD_BAY, podBayReply } from "./storyCommands.js"
 import { os } from "../../../api/os.js"
 import { keep } from "../../../api/keep.js"
 import { parseExec } from "../../../api/os/exec.js"
@@ -539,13 +540,28 @@ export class Shell {
 
     line = line.trim()
 
-    if (/^(?:sudo\s+)?hypervisor(?:\s|$)/i.test(line)) {
+    const storyLine = line.replace(/\s+/g, " ").toLowerCase()
+    if (/^(?:sudo )?hypervisor(?: |$)/.test(storyLine) || POD_BAY.test(storyLine)) {
+      // Keep story commands in history so a typo can be recalled and fixed.
+      this.history = [...new Set([line, ...this.history])]
+      this.sessionCommands = [...new Set([line, ...this.sessionCommands])]
+    }
+    if (POD_BAY.test(storyLine)) {
+      this.stdout.writeln(podBayReply())
+      this.status = ERROR
+      this.stdin.onData(data => this.handleData(data))
+      this.term.write(this.prompt()); this.position = 0; this.line = ""
+      return
+    }
+    if (/^(?:sudo )?hypervisor(?: |$)/.test(storyLine)) {
       const story = findProtocol()
-      if (line === RESET_COMMAND && story?.snapshot().revealed && !story.snapshot().completedAt) {
-        this.stdout.writeln("SYS42 MAINTENANCE INTERFACE — fictional host reset. Confirm in the desktop dialog.")
+      if (storyLine === RESET_COMMAND && story?.snapshot().revealed && !story.snapshot().completedAt) {
+        this.stdout.writeln("SYS42 MAINTENANCE INTERFACE — host cold reset. Confirm in the desktop dialog.")
         try { this.status = await story.reset() ? SUCCESS : ERROR } catch (error) { this.stderr.writeln("Host maintenance simulation unavailable: " + error.message); this.status = ERROR }
       } else {
-        this.stderr.writeln(story?.snapshot().completedAt ? "Host maintenance already completed." : "hypervisor: command not found")
+        const done = story?.snapshot().completedAt
+        const revealed = story?.snapshot().revealed
+        this.stderr.writeln(done ? "Host maintenance already completed." : revealed ? `hypervisor: refusing partial maintenance. Holmes gave the exact procedure: ${RESET_COMMAND}` : "hypervisor: command not found")
         this.status = COMMAND_NOT_FOUND
       }
       this.stdin.onData(data => this.handleData(data))

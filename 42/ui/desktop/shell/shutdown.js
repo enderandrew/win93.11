@@ -5,6 +5,7 @@ import { UPDATES } from "./parodyCatalog.js"
 import { recordNotification } from "../../../api/os/diagnostics.js"
 import { getOs } from "./settings.js"
 import { dialog, alert } from "../../layout/dialog.js"
+import { askConfirm } from "./askConfirm.js"
 
 const OPTIONS = [
   ["shutdown", "Shut down"],
@@ -117,7 +118,7 @@ async function run(choice, { forceUpdates = false } = {}) {
     }
     case "safe": {
       if (restarting) return
-      if (!window.confirm("Restart in Coward Mode? Save your work. Optional effects and automatic apps will be disabled for this boot.")) return
+      if (!await askConfirm("Restart in Coward Mode? Save your work. Optional effects and automatic apps will be disabled for this boot.")) return
       restarting = true
       await playSolitaireExit()
       reboot(true, true)
@@ -181,6 +182,8 @@ export async function showShutDownDialog() {
   }
 
   let choice = "shutdown"
+  let saveSession = false
+  let submitting = false
 
   const dialogEl = await dialog({
     label: "Shut Down Windows 93.11",
@@ -192,8 +195,15 @@ export async function showShutDownDialog() {
     class: { "ui-dialog-shutdown": true },
     content: {
       tag: "form.rows.gap.pa",
-      onsubmit(e) {
+      async onsubmit(e) {
         e.preventDefault()
+        if (submitting) return
+        submitting = true
+        if (saveSession && ['shutdown','restart'].includes(choice)) {
+          try { const os=await getOs(); const {saveCurrentSession}=await import('./sessionTools.js'); if(!os.safeMode)await saveCurrentSession(os) }
+          catch(error){submitting=false;await alert(String(error.message??error),{label:'Session not saved'});return}
+        }
+        if (!dialogEl.isConnected) return
         dialogEl.close(true)
         return run(choice).catch(error => console.warn("Shutdown operation failed", error))
       },
@@ -218,6 +228,8 @@ export async function showShutDownDialog() {
             ],
           })),
         },
+        { tag:'label', content:[{tag:'input',type:'checkbox',onchange:e=>{saveSession=e.target.checked}},' Save current desktop session (shutdown/restart only)'] },
+        {tag:'small',content:'Saves application IDs and window positions only; not documents or game state.'},
         {
           tag: ".cols.gap-xs.justify-end",
           content: [

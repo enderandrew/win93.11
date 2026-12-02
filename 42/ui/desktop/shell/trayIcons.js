@@ -169,4 +169,21 @@ export function initTrayIcons() {
   wifi.addEventListener("click", () => launch("wifi93").catch(console.warn))
   trayEl.append(wifi, center)
   visibleInterval(refresh, 1000, { active: () => center.isConnected })
+  void initContextualIcons(trayEl,launch).catch(console.warn)
+}
+
+async function initContextualIcons(trayEl,launch){
+  const os=await getOs();await os.apps.ready
+  const {clipboardHistory}=await import('../../../api/os/clipboardHistory.js')
+  const {listOperations,showOperationsMonitor}=await import('./fileOperations.js')
+  const {loadTasks}=await import('../../../api/os/adminTasks.js')
+  const icons=[]
+  function add(title,command,active,action){
+    if(command&&!os.apps.getManifest(command))return
+    const b=makeIcon(title,'');const img=document.createElement('img');img.width=img.height=16;img.alt='';img.src=os.apps.getAppIcon(command||'explorer','16x16');b.append(img);b.hidden=true;trayEl.append(b);b.onclick=()=>Promise.resolve(action()).catch(console.warn);icons.push([b,active])
+  }
+  add('Clipboard History','clipboard93',()=>clipboardHistory.enabled,()=>launch('clipboard93'))
+  add('Active file operations',null,()=>listOperations().some(row=>row.state==='active'),showOperationsMonitor)
+  add('Scheduled Tasks','taskschd93',()=>!os.safeMode&&loadTasks(localStorage,os.env.HOME).some(t=>t.enabled),()=>launch('taskschd93'))
+  visibleInterval(()=>{let changed=false;for(const [b,active] of icons){const before=b.hidden;try{b.hidden=!active()}catch{b.hidden=true}changed ||= before!==b.hidden}if(changed)window.dispatchEvent(new Event('ui:taskbar.preferences'))},1000,{active:()=>trayEl.isConnected})
 }

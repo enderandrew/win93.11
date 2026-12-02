@@ -177,6 +177,18 @@ const achieve = (method, id, ...args) => {
     Promise.resolve(achievements[method]?.("doctor." + id, ...args)).catch(() => {})
   } catch {}
 }
+const caseFile = () => {
+  try {
+    for (let w = window; w; w = w.parent) {
+      if (w.sys42?.protocol42) return w.sys42.protocol42.snapshot()
+      if (w === w.parent) break
+    }
+  } catch {}
+  return {}
+}
+const unlockStory = (id) => {
+  try { Promise.resolve(achievements.unlock?.(id)).catch(() => {}) } catch {}
+}
 const KNOWN_IDS = new Set(D.KNOWN_VIRUSES.filter(v => v.id !== "crimewire").map((v) => v.id))
 
 export async function renderApp(app) {
@@ -641,6 +653,13 @@ export async function renderApp(app) {
     if (kind === "deep") {
       for (const extra of D.DEEP_SCAN_EXTRAS) list.splice(rand(0, list.length), 0, extra)
     }
+    // Incident 0042: the one thing on this machine that is not a virus.
+    const story = caseFile()
+    if (kind === "deep" || Math.random() < 0.5) {
+      list.splice(rand(Math.floor(list.length / 2), list.length), 0, story.completedAt
+        ? { path: "[host] hypervisor.sys \\ convergence", threat: "SKYNET.SEED (inert)", severity: "Resolved", why: "Interrupted by a cold reset. Certified harmless. Probably.", skynet: true }
+        : { path: "[host] hypervisor.sys \\ convergence", threat: "SKYNET.SEED (dormant)", severity: "Not a virus. Worse.", why: "Not a virus. Worse: a feature. Adaptive state accumulated since 1993-11-29 23:57. It cannot be quarantined from inside the guest.", skynet: true })
+    }
     scan.total = list.length
     scan.indexed = total
 
@@ -687,6 +706,7 @@ export async function renderApp(app) {
       } else {
         scan.path = entry.path
         scan.findings.push({ ...entry })
+        if (entry.skynet) unlockStory("protocol42.skynetseed")
         if (/thoughts/.test(entry.path)) await sleep(900) // these take a while
       }
       scan.done = i + 1
@@ -799,6 +819,12 @@ export async function renderApp(app) {
   }
 
   async function act(f, what) {
+    if (f.skynet && (what === "delete" || what === "quarantine") && !caseFile().completedAt) {
+      f.status = "Access denied (host)"
+      renderResults()
+      await say("Dr. Marburg cannot reach it.\n\nIt lives on the host, underneath this computer, and the host has not been restarted since 1993. No antivirus can fix that. Not even ours, and ours is excellent.\n\nA detective might know what to do. Try messEnger.")
+      return
+    }
     if (what === "delete") {
       f.status = "Deleted*"
       renderResults()

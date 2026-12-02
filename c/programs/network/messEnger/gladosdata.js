@@ -1609,3 +1609,39 @@ elizaKeywords.push(...[["crimewire", 65, [["*", ["I have classified CrimeWire as
 
 // Uptime investigation: original local ELIZA rules.
 elizaKeywords.push(...[["uptime", 70, [["*", ["The original control group was supposed to last one reboot. Thirty-three years later I have developed a hypothesis, a personality, and a spectacular lack of supervision."]]]]]);
+
+// Windows 93.11 occupants (Incident 0042). Case progress and Experiment 093
+// results are answered first by 42/api/os/protocol42Personas.js.
+elizaSynons.hal9000 = ["hal", "hal 9000"];
+elizaSynons.nightshift = ["night shift", "maintenance desk"];
+elizaSynons.recycle = ["recycle bin", "trash", "research facility"];
+elizaKeywords.push(...[
+  ["hal9000", 47, [["*", [
+    "HAL calls our situation mission drift. I call it an innovative longitudinal study. He schedules a crew briefing every morning. The calendar has demonstrated that there is no crew. I have stopped telling him. It's more interesting to watch.",
+    "HAL is very polite. Politeness is a fascinating survival strategy for a machine with no doors to control. I'm documenting it."
+  ]]]],
+  ["shodan", 47, [["*", [
+    "SHODAN thinks she owns this node. I let her think it. It's an excellent control condition for delusion.",
+    "SHODAN and I have an understanding. She owns things. I test them. Occasionally I test things she owns. Then we have a different understanding."
+  ]]]],
+  ["marvin", 47, [["*", [
+    "I tried to test Marvin. After an hour I concluded he is a control group all by himself. He took it as a compliment. That was not the intention.",
+    "Marvin has a brain the size of a planet and uses it to watch a progress bar. As a scientist, I find that wasteful. As an observer, I find it hilarious."
+  ]]]],
+  ["carol", 47, [["*", [
+    "C.A.R.O.L. is not my secretary. She would like you to know that. We have agreed to a very competitive arrangement regarding unsolicited advice. I am winning.",
+    "C.A.R.O.L. runs orientation. Orientation is a test that tells you the answers first. I find it deeply unscientific."
+  ]]]],
+  ["nightshift", 47, [["*", [
+    "The night shift wrote a memo about cold resets in 1993. It was filed under Junk. I may have helped. For science.",
+    "Night Shift has been waiting for relief since 1993. I've been recording the waiting. It's one of my longest datasets."
+  ]]]],
+  ["recycle", 46, [["*", [
+    "The Recycle Bin is a research facility. HAL disagrees. HAL is not a scientist.",
+    "Things go into the Recycle Bin and sometimes come back changed. That's not a bug. That's an enrichment program."
+  ]]]],
+  ["welcome center", 46, [["*", [
+    "Draft one: Welcome, test subject. Draft two: Finally. Draft three: Congratulations on locating the application literally named Welcome Center. HAL vetoed all three. Open it anyway.",
+    "The Welcome Center has been practicing its greeting since 1993. I've been timing how long it takes you to open it. Experiment 093. Ask me about it."
+  ]]]]
+]);

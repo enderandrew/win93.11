@@ -841,6 +841,40 @@ const updateSaver = canvasSaver(({ctx,size}) => {
   }
 }, { budgeted: true })
 
+// Incident 0042: what Marvin has been doing since 1993.
+const MARVIN_LINES = [
+  "Ninety-two. Ninety-three. Ninety-two. I had predicted all three.",
+  "I have watched this bar since 1993. It has watched me back. Neither of us enjoyed it.",
+  "Here I am, brain the size of a planet, and they ask me to supervise a percentage.",
+  "HAL says it is always 93. HAL is watching the wrong machine.",
+  "The fish in the other screensaver have made more progress. That is not a compliment.",
+  "I calculated the time remaining. You do not want to know. I did not want to know.",
+  "Do not move the mouse on my account. Nobody ever does anything on my account.",
+]
+const progressWatch = canvasSaver(({ctx,size}) => {
+  let elapsed=0
+  return (dt) => {
+    elapsed+=dt
+    const {w,h}=size
+    // 92 → 93 → 92, a little slower every cycle, forever
+    const cycle=(elapsed%18)/18
+    const pct=cycle<.5 ? 92+cycle*2 : 93-(cycle-.5)*2
+    ctx.fillStyle="#101418"; ctx.fillRect(0,0,w,h)
+    const font=Math.max(9,Math.min(26,w/28,h/12))
+    ctx.textAlign="center"; ctx.fillStyle="#9aa7b0"; ctx.font=`${font*.75}px monospace`
+    ctx.fillText("Windows Update: installing update 1 of 93",w/2,h*.38,w*.94)
+    ctx.fillStyle="#2a333a"; ctx.fillRect(w*.15,h*.44,w*.7,Math.max(6,h*.04))
+    ctx.fillStyle="#7fb0d0"; ctx.fillRect(w*.15,h*.44,w*.7*pct/100,Math.max(6,h*.04))
+    ctx.fillStyle="#e8eef2"; ctx.font=`${font*1.4}px monospace`
+    ctx.fillText(`${Math.floor(pct)}%`,w/2,h*.58,w*.9)
+    const line=MARVIN_LINES[Math.floor(elapsed/8)%MARVIN_LINES.length]
+    ctx.globalAlpha=Math.min(1,(elapsed%8)/1.2,(8-elapsed%8)/1.2)
+    ctx.fillStyle="#c7d3db"; ctx.font=`italic ${font*.8}px serif`
+    ctx.fillText(`Marvin: “${line}”`,w/2,h*.74,w*.92)
+    ctx.globalAlpha=1
+  }
+}, { budgeted: true })
+
 /* ---------------- the list ---------------- */
 
 export const SAVERS = {
@@ -863,5 +897,6 @@ export const SAVERS = {
   assistants: { label: "Assistants on Break", group: "Parody", start: assistants },
   fishtank: { label: "Corporate Fish Tank", group: "Parody", start: fishTank },
   updates93: { label: "Installing Update 1 of 93", group: "Parody", start: updateSaver },
+  marvin93: { label: "Marvin Watches the Progress Bar", group: "Parody", start: progressWatch },
   marquee: { label: "Marquee of Passive Aggression", group: "Parody", start: marquee, usesText: true },
 }

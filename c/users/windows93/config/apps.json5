@@ -6952,6 +6952,47 @@
       maximizable: true
     }
   },
+  crimewire: {
+    "name": "CrimeWire",
+    "command": "crimewire",
+    "description": "Vintage file-sharing parody and entirely fictional desktop infection. No network transfers.",
+    "categories": [
+      "Network",
+      "Internet",
+      "Amusement",
+      "Malware"
+    ],
+    "solo": true,
+    "dialog": {
+      "width": 760,
+      "height": 540,
+      "resizable": true,
+      "maximizable": true,
+      "minimizable": true,
+      "pivot": "center"
+    },
+    "module": "./CrimeWire.js",
+    "about": "./about.md",
+    "modified": 1795976878751,
+    "manifestPath": "/c/programs/network/CrimeWire/app.manifest.json5",
+    "manifestURL": "https://enderandrew.com/c/programs/network/CrimeWire/app.manifest.json5",
+    "dirPath": "/c/programs/network/CrimeWire/",
+    "dirURL": "https://enderandrew.com/c/programs/network/CrimeWire/",
+    "icons": [
+      {
+        "src": "/c/programs/network/CrimeWire/icon-16.png",
+        "sizes": "16x16"
+      },
+      {
+        "src": "/c/programs/network/CrimeWire/icon-32.png",
+        "sizes": "32x32"
+      },
+      {
+        "src": "/c/programs/network/CrimeWire/icon-64.png",
+        "sizes": "64x64"
+      }
+    ]
+  },
   madmaze: {
     name: "MadMaze",
     command: "madmaze",
@@ -7814,6 +7855,41 @@
       maximizable: true,
     }
   },
+  "clipboard93": {
+    "name": "Clipboard History",
+    "command": "clipboard93",
+    "description": "Reuse explicitly copied text and file paths.",
+    "categories": [
+      "System",
+      "Utility"
+    ],
+    "solo": true,
+    "dialog": {
+      "width": 640,
+      "height": 460,
+      "resizable": true,
+      "maximizable": true,
+      "minimizable": true,
+      "pivot": "center"
+    },
+    "module": "./ClipboardHistory93.js",
+    "about": "./about.md",
+    "modified": 0,
+    "manifestPath": "/c/programs/system/ClipboardHistory93/app.manifest.json5",
+    "manifestURL": "https://enderandrew.com/c/programs/system/ClipboardHistory93/app.manifest.json5",
+    "dirPath": "/c/programs/system/ClipboardHistory93/",
+    "dirURL": "https://enderandrew.com/c/programs/system/ClipboardHistory93/",
+    "icons": [
+      {
+        "src": "/c/programs/system/ClipboardHistory93/icon-16.png",
+        "sizes": "16x16"
+      },
+      {
+        "src": "/c/programs/system/ClipboardHistory93/icon-32.png",
+        "sizes": "32x32"
+      }
+    ]
+  },
   controlpanel93: {
     name: "Control Panel",
     command: "controlpanel93",
@@ -8151,6 +8227,41 @@
     ],
     dialog: {}
   },
+  "help93": {
+    "name": "Help and Support",
+    "command": "help93",
+    "description": "Search Windows 93.11 desktop help.",
+    "categories": [
+      "System",
+      "Utility"
+    ],
+    "solo": true,
+    "dialog": {
+      "width": 640,
+      "height": 460,
+      "resizable": true,
+      "maximizable": true,
+      "minimizable": true,
+      "pivot": "center"
+    },
+    "module": "./HelpSupport93.js",
+    "about": "./about.md",
+    "modified": 0,
+    "manifestPath": "/c/programs/system/HelpSupport93/app.manifest.json5",
+    "manifestURL": "https://enderandrew.com/c/programs/system/HelpSupport93/app.manifest.json5",
+    "dirPath": "/c/programs/system/HelpSupport93/",
+    "dirURL": "https://enderandrew.com/c/programs/system/HelpSupport93/",
+    "icons": [
+      {
+        "src": "/c/programs/system/HelpSupport93/icon-16.png",
+        "sizes": "16x16"
+      },
+      {
+        "src": "/c/programs/system/HelpSupport93/icon-32.png",
+        "sizes": "32x32"
+      }
+    ]
+  },
   js: {
     name: "JavaScript",
     decode: {
@@ -8393,6 +8504,41 @@
       }
     ]
   },
+  "snapshot93": {
+    "name": "Screenshot Utility",
+    "command": "snapshot93",
+    "description": "Export static window PNG thumbnails.",
+    "categories": [
+      "System",
+      "Utility"
+    ],
+    "solo": true,
+    "dialog": {
+      "width": 640,
+      "height": 460,
+      "resizable": true,
+      "maximizable": true,
+      "minimizable": true,
+      "pivot": "center"
+    },
+    "module": "./Screenshot93.js",
+    "about": "./about.md",
+    "modified": 0,
+    "manifestPath": "/c/programs/system/Screenshot93/app.manifest.json5",
+    "manifestURL": "https://enderandrew.com/c/programs/system/Screenshot93/app.manifest.json5",
+    "dirPath": "/c/programs/system/Screenshot93/",
+    "dirURL": "https://enderandrew.com/c/programs/system/Screenshot93/",
+    "icons": [
+      {
+        "src": "/c/programs/system/Screenshot93/icon-16.png",
+        "sizes": "16x16"
+      },
+      {
+        "src": "/c/programs/system/Screenshot93/icon-32.png",
+        "sizes": "32x32"
+      }
+    ]
+  },
   storageinspect: {
     name: "Storage Sense of Dread",
     command: "storageinspect",
@@ -8549,6 +8695,41 @@
       {
         src: "/c/programs/system/UserAccounts93/icon-32.png",
         sizes: "32x32"
+      }
+    ]
+  },
+  "welcome93": {
+    "name": "Welcome Center",
+    "command": "welcome93",
+    "description": "Discover desktop features and utilities.",
+    "categories": [
+      "System",
+      "Utility"
+    ],
+    "solo": true,
+    "dialog": {
+      "width": 640,
+      "height": 460,
+      "resizable": true,
+      "maximizable": true,
+      "minimizable": true,
+      "pivot": "center"
+    },
+    "module": "./WelcomeCenter93.js",
+    "about": "./about.md",
+    "modified": 0,
+    "manifestPath": "/c/programs/system/WelcomeCenter93/app.manifest.json5",
+    "manifestURL": "https://enderandrew.com/c/programs/system/WelcomeCenter93/app.manifest.json5",
+    "dirPath": "/c/programs/system/WelcomeCenter93/",
+    "dirURL": "https://enderandrew.com/c/programs/system/WelcomeCenter93/",
+    "icons": [
+      {
+        "src": "/c/programs/system/WelcomeCenter93/icon-16.png",
+        "sizes": "16x16"
+      },
+      {
+        "src": "/c/programs/system/WelcomeCenter93/icon-32.png",
+        "sizes": "32x32"
       }
     ]
   },

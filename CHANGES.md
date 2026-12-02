@@ -304,6 +304,10 @@ assuming a fork is fine from a license standpoint.
 - There is now an optional mystery game hidden within the operating system itself. Explore the applications, talk to the characters and examine the files to discover the story. Progress survives ordinary restarts and virtual account switching. There is no mandatory quest, real-time deadline or requirement to complete the mystery to use the desktop.
 - Additional achievements reward exploration and the new desktop features. Hidden achievement names, evidence locations and solutions are intentionally omitted here to avoid spoilers. Existing unlocks are preserved.
 
+- The other occupants now hold real conversations in messEnger (several hundred lines each), react as the investigation moves forward, and remember who did what in 1993. Mentions of suicide or self-harm always drop the act.
+- The story reaches further into the system: BIOS POST, Task Manager, Terminal, Event Viewer, Windows Update, System Restore, Registry Editor, Dr. Marburg, Defrag, ScamDisk, ProComm Minus, CatExplorer's search engine, a new screensaver, the desktop assistants and About Windows. Details omitted to avoid spoilers.
+- Ender's home folder is now a complete profile.
+
 ### Windows 12 — Copilot Everywhere Edition
 
 - Forward-looking parody theme inspired by [Windows 12 Web Edition](https://github.com/lttthedev/lttthedev.github.io), using its supplied dark SVG wallpaper and a native Sys42 stylesheet. No upstream application scripts or functionality imported; attribution and asset licensing notices are included with the theme.
@@ -381,6 +385,9 @@ assuming a fork is fine from a license standpoint.
 44. **Correct screensaver timer and password lifecycle.** Isolate desktop input while active, restore prior inert state, prevent stale password callbacks from closing a later session, use draft settings correctly, and dispose preview animation frames, observers and pixels. Assistant screensaver speech timers are cancelled on exit.
 45. **Improve background timer management.** Visibility-aware intervals pause when hidden, refresh on return and dispose listeners. Compact Task Manager updates rows incrementally, preserves focus and coalesces pending opens; full Task Manager launch also avoids duplicate starts. Frozen trails clear pending removal timers when disabled.
 46. **Release manifest compatibility.** HTTP 404/410 for `42.release.json` permits tarball-only installation with a locally derived content identity when no manifest-verified release is installed. Invalid manifests/server errors do not trigger fallback, and an existing verified release is never downgraded. Added `tools/generate-release-manifest.mjs` to generate the manifest from the final compressed archive.
+47. **Shipped accounts appear for existing visitors.** `/users.json5` is preserved across releases, so profiles added in a release never reached anyone who had booted before. A one-time migration adds shipped accounts whose home folders exist, and remembers that it ran, so deleted accounts stay deleted.
+48. **Themed confirmations.** 23 native `window.confirm()` prompts (restart, System Restore, Registry Editor, scheduled tasks, user accounts, session tools, Event Viewer, Action Center, Windows Update) now use the Windows 93.11 dialog. They no longer block the page or disappear inside frames that disallow pop-ups.
+49. **messEnger input escaping.** Bot replies that echo the user's words could run typed markup inside the messEnger frame. Typed markup is now shown as text. The ELIZA engine's per-reply debug logging is also switched off.
 
 ## New File Types
 - .3g2

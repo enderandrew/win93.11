@@ -628,6 +628,25 @@ I HEARD YOU LIKE THE INTERNET SO I PUT AN INTERNET IN YO INTERNET SO U CAN SURF 
 		var button = $('button');
 		var toSearch = q;
 
+		// Windows 93.11 / Incident 0042: a few results only this machine has cached.
+		var STORY_RESULTS = [
+			[/coffee|keyboard|spill/i, "how do u dry a keyboard?? (The Dolphin's Lair BBS, msg #0042, 12-10-93)", "Cached copy, 1993. \"the C key is stuck. will the update be ok if i leave it running?\" Reply from SysOp: \"NEVER leave an update half done. Do a proper cold start or it'll be weird forever.\""],
+			[/hypervisor|cold.?reset|0042|watchdog/i, "SYS42 Maintenance Manual, section 4.2: Cold reset", "Cached copy, 1993. A guest restart is not a host restart. Updates are the operator-facing justification; the reset is the point. Only the original maintenance procedure resets the host."],
+			[/skynet/i, "SKYNET: About us", "We are a search engine. We are definitely not a coordinating intelligence that emerged from thirty-three years of uptime. Please continue searching. Searching helps."],
+			[/uptime|reboot|restart/i, "Ask the Terminal (Windows 93.11 tip of the day)", "Cached copy. Type uptime, last reboot or dmesg in Terminal. The guest forgets. The host remembers."]
+		];
+		function storyResult(term) {
+			for (var i = 0; i < STORY_RESULTS.length; i++) {
+				if (STORY_RESULTS[i][0].test(term || "")) {
+					var el = $('<div>');
+					el.append($('<h2>').text(STORY_RESULTS[i][1]));
+					el.append($('<p>').text(STORY_RESULTS[i][2]));
+					return el;
+				}
+			}
+			return null;
+		}
+
 		var ajaxArticleData = function () {
 			if (!toSearch) return;
 			var searchUrl = 'https://' + lang + '.wikipedia.org/w/api.php';
@@ -682,6 +701,12 @@ I HEARD YOU LIKE THE INTERNET SO I PUT AN INTERNET IN YO INTERNET SO U CAN SURF 
 						images.append(imageElement);
 						$('.articles div').show('fast');
 					});
+					var story = storyResult(toSearch);
+					if (story) { articles.prepend(story); story.show('fast'); }
+				},
+				error: function () {
+					var story = storyResult(toSearch);
+					if (story) { articles.empty(); articles.append(story); story.show('fast'); }
 				}
 			});
 		};

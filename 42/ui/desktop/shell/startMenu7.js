@@ -496,6 +496,8 @@ function buildMenu(os, apps, state) {
     ["", "Music", folder(`${home}/music/`)],
     ["", "Games", folder(`${home}/roms/`)],
     ["recent"],
+    ["closed"],
+    ["", "Startup Programs", async () => (await import("./featureLinks.js")).openSettings(os,"startup")],
     ["sep"],
     ["", "Computer", folder("/")],
     ["", "Favorites", folder(`${home}/bookmarks/`)],
@@ -524,15 +526,15 @@ function buildMenu(os, apps, state) {
       right.append(Object.assign(document.createElement("div"), { className: "ui-start7__rsep" }))
       continue
     }
-    if (cls === "recent") {
+    if (cls === "recent" || cls === "closed") {
       // Recent Items: the same list as the classic Start > Documents (recent.js)
-      if (!os.shell?.recent) continue
+      if (cls === "recent" && !os.shell?.recent) continue
       const b = document.createElement("button")
       b.type = "button"
       b.className = "ui-start7__link ui-start7__link--sub"
-      b.textContent = "Recent Items"
+      b.textContent = cls === "closed" ? "Recently closed apps" : "Recent Items"
       b.addEventListener("click", async () => {
-        const items = await os.shell.recent.menuItems().catch(() => [])
+        const items = cls === "closed" ? await (await import("./windowTools.js")).recentWindowItems() : await os.shell.recent.menuItems().catch(() => [])
         const { menu } = await import("../../layout/menu.js")
         if (menuEl !== owner || !b.isConnected) return
         const r = b.getBoundingClientRect()
@@ -540,8 +542,7 @@ function buildMenu(os, apps, state) {
           items.length > 0
             ? [
                 ...items.map((item) => ({ ...item, action: () => (close(), item.action()) })),
-                "---",
-                { label: "Clear Recent Items", action: () => (close(), os.shell.recent.clear()) },
+                ...(cls === "recent" ? ["---", { label: "Clear Recent Items", action: () => (close(), os.shell.recent.clear()) }] : []),
               ]
             : [{ label: "(No recent items. You've been busy doing nothing.)", disabled: true }],
           { opener: b, of: { x: r.right, y: r.top } },

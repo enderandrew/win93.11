@@ -1,6 +1,6 @@
-import { untilIframeEditable } from "../../../../42/lib/timing/untilIframeEditable.js"
-import { alert, form } from "../../../../42/ui/layout/dialog.js"
-import { achievements } from "../../../../42/api/os/achievements.js"
+import { untilIframeEditable } from "/42/lib/timing/untilIframeEditable.js"
+import { alert, form } from "/42/ui/layout/dialog.js"
+import { achievements } from "/42/api/os/achievements.js"
 
 // Keep in sync with SHAPES in engine.js
 const SHAPES = {

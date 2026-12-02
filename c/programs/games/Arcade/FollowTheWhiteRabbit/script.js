@@ -22,7 +22,7 @@ await Promise.all([terrainImg.decode(), rabbitImg.decode()])
 
 const desktopRealm = getDesktopRealm()
 
-/** @type {import("../../../../42/ui/layout/dialog.js").DialogComponent} */
+/** @type {import("/42/ui/layout/dialog.js").DialogComponent} */
 const dialogEl = window.frameElement
   ? window.frameElement.closest("ui-dialog")
   : null

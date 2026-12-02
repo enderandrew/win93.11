@@ -13,7 +13,7 @@
     Konami code.
 */
 
-import { alert } from "../../../../42/ui/layout/dialog.js"
+import { alert } from "/42/ui/layout/dialog.js"
 
 const COLS = 10
 const ROWS = 7

@@ -337,6 +337,8 @@ export async function renderApp(app) {
                 selectEl = el
               },
             },
+            {tag:'button',content:'Theme packages… (close Appearance before importing)',onclick:()=>import('../../../../42/ui/desktop/shell/featureLinks.js').then(async m=>m.openSettings((await import('../../../../42/api/os.js')).os,'themes'))},
+            {tag:'button',content:'Windows Editions…',onclick:()=>import('../../../../42/api/os.js').then(({os})=>os.exec('editions93'))},
             {
               tag: ".rows.shrink.gap-xs",
               created: (el) => {
@@ -383,12 +385,10 @@ export async function renderApp(app) {
       },
       {
         label: "Wallpaper",
-        content: {
-          tag: "div",
-          created: (el) => {
-            wallpaperEl = el
-          },
-        },
+        content: [
+          {tag:'button',content:'Wallpaper slideshow / virtual desktops…',onclick:()=>import('../../../../42/ui/desktop/shell/featureLinks.js').then(async m=>m.openSettings((await import('../../../../42/api/os.js')).os,'wallpaper'))},
+          {tag:'div',created:el=>{wallpaperEl=el}},
+        ],
       },
       {
         label: "Colors",
@@ -460,6 +460,8 @@ export async function renderApp(app) {
                 onchange: (e) => { crtDraft = e.currentTarget.checked },
               }, " CRT Display Mode" ] },
             { tag: "p", content: "Safe Mode, reduced motion and Effects Quality Off suppress the effect. This is a shared display preference, not part of an individual theme." },
+            {tag:'button',content:'Effects Quality and display settings…',onclick:()=>import('../../../../42/ui/desktop/shell/featureLinks.js').then(async m=>m.openSettings((await import('../../../../42/api/os.js')).os,'display'))},
+            {tag:'button',content:'Theme packages… (close Appearance before importing)',onclick:()=>import('../../../../42/ui/desktop/shell/featureLinks.js').then(async m=>m.openSettings((await import('../../../../42/api/os.js')).os,'themes'))},
           ],
         },
       },

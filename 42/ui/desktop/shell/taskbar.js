@@ -64,6 +64,7 @@ export async function taskbarMenu() {
       ],
     },
     "---",
+    { label: "Session Restoration…", action:()=>import("./featureLinks.js").then(m=>m.openSettings(os,"session")) },
     { label: "Lock Workstation", disabled:!!os.safeMode, action:()=>import("./sessionTools.js").then(m=>m.lockWorkstation(os)).catch(console.warn) },
     { label: "Task View…", shortcut: "Ctrl+Alt+T", action: showTaskView },
     { label: "Reopen recently closed application", content: async () => { const items=await recentWindowItems(); return items.length?items:[{label:"No recent applications",disabled:true}] } },

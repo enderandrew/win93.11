@@ -549,7 +549,7 @@ function crashAt(x, y) {
   if (x < 0 || y < 0 || x >= cols || y >= rows) return { what: "wall", text: "Defrag reached the end of the disk. There is no more disk." }
   const i = idx(x, y)
   if (grid[i] === SYSTEM) return { what: "system file", text: `Cannot move ${systemNames.get(i) ?? "PAGEFILE.SYS"}: the file is in use. (So were you.)`, achievement: "unmovable" }
-  if (bad.has(i)) return { what: "bad sector", text: `ScanDisk found a bad sector at cluster ${i}. The snake was in it.`, achievement: "badsector" }
+  if (bad.has(i)) return { what: "bad sector", text: Math.random() < 0.2 ? "ScanDisk found a bad sector at cluster 0042. Residue: coffee, 1993. The snake was in it." : `ScanDisk found a bad sector at cluster ${i}. The snake was in it.`, achievement: "badsector" }
   // moving into the tail is fine: it moves out of the way this tick
   const tail = snake[snake.length - 1]
   if (snakeSet.has(i) && !(tail.x === x && tail.y === y && !(food && food.x === x && food.y === y))) return { what: "self", text: "Defrag tried to move a cluster onto itself. Recursion is not supported." }
@@ -566,7 +566,7 @@ function usePower() {
     const cells = [...bad]
     bad.clear()
     for (const i of cells) drawCell(i % cols, Math.floor(i / cols))
-    toast(`<b>ScanDisk</b> repaired ${n} bad sector${n === 1 ? "" : "s"}.`)
+    toast(`<b>ScanDisk</b> repaired ${n} bad sector${n === 1 ? "" : "s"}. Cluster 0042 skipped: sticky residue (coffee, 1993).`)
   } else if (p.kind === "cleanup") {
     const removed = Math.max(0, snake.length - 5)
     const gone = snake.splice(5)
