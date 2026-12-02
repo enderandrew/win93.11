@@ -447,6 +447,7 @@ class ThemesManager extends ConfigFile {
   }
 
   beginAppearanceSession() {
+    window.dispatchEvent(new Event("ui:theme.will-change"))
     this.captureAppearanceState()
     this.#appearanceSession = {
       current: this.value.current,
@@ -471,6 +472,7 @@ class ThemesManager extends ConfigFile {
   }
 
   async preview(path, options, init, restoring = false) {
+    window.dispatchEvent(new Event("ui:theme.will-change"))
     if (!init) await this.ready
     path = normalizeFilename(path)
     // console.log(`*************** ${path.split("/").pop()} ***************`)
@@ -538,6 +540,7 @@ class ThemesManager extends ConfigFile {
   }
 
   async apply(path, options) {
+    window.dispatchEvent(new Event("ui:theme.will-change"))
     if (path) await this.preview(path, options)
     if (this.current?.path) {
       this.value.current = this.current.path

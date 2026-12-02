@@ -1,0 +1,20 @@
+{
+  "name": "Clipboard History",
+  "command": "clipboard93",
+  "description": "Reuse explicitly copied text and file paths.",
+  "categories": [
+    "System",
+    "Utility"
+  ],
+  "solo": true,
+  "dialog": {
+    "width": 640,
+    "height": 460,
+    "resizable": true,
+    "maximizable": true,
+    "minimizable": true,
+    "pivot": "center"
+  },
+  "module": "./ClipboardHistory93.js",
+  "about": "./about.md"
+}

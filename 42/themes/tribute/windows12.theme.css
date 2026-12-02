@@ -1,0 +1,245 @@
+/**
+ * Name: Windows 12 — Copilot Everywhere Edition
+ * Original Sys42 adaptation inspired by Windows 12 Web Edition:
+ * https://github.com/lttthedev/lttthedev.github.io (EPL-2.0)
+ * Wallpaper from the supplied bg-dark.svg; see windows12/NOTICE.md.
+ * All effects are scoped to this theme. No external scripts or AI service.
+ */
+.theme--windows12 {
+  --theme: "windows12";
+  --theme-light: false;
+  --theme-dark: true;
+  color-scheme: dark;
+  --font-sans: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  --font-sans-fs: 13px;
+  --main-unit: 8px;
+  --main-bg: #20242d;
+  --main-fg: #f1f3f9;
+  --main-bdc: #ffffff26;
+  --main-bdr: 6px;
+  --main-bdi: none;
+  --main-bsh: none;
+  --main-accent-bg: #9bbdff;
+  --main-accent-fg: #12203c;
+  --main-focus-ol: 2px solid #9bbdff;
+  --disabled-opacity: .55;
+  --highlight-bg: #4c6290;
+  --highlight-fg: #fff;
+  --desktop-bg: #111a2f url("/42/themes/tribute/windows12/bg-dark.svg") center / cover no-repeat;
+  --desktop-fg: #fff;
+  --desktop-tsh: 0 1px 3px #000;
+  --desktop__icon-bg: transparent;
+  --desktop__icon-fg: #fff;
+  --desktop__icon-tsh: 0 1px 3px #000;
+  --icon-area: calc(2.5 * var(--icon-size));
+  --document-bg: #1c2028;
+  --document-fg: #f1f3f9;
+  --ground-bg: #151923;
+  --ground-fg: #e1e6f0;
+  --panel-bg: #272c36;
+  --panel-fg: #f1f3f9;
+  --placeholder-fg: #adb7cb;
+  --control-h: 28px;
+  --control-pa-x: 8px;
+  --control-pa-y: 3px;
+  --group-border-collpase: 0;
+  --field-bg: #171b23;
+  --field-fg: #f1f3f9;
+  --field-bdc: #ffffff28;
+  --field-bdr: 6px;
+  --field-focus-bdc: #9bbdff;
+  --button-bg: #343b49;
+  --button-fg: #f1f3f9;
+  --button-bdc: #ffffff1c;
+  --button-bdr: 6px;
+  --button-hover-bg: #414b60;
+  --button-active-bg: #4b5c7a;
+  --button-toggled-bg: #4c6290;
+  --button-disabled-bg: #30343d;
+  --button-disabled-fg: #959dac;
+  --menu-bg: #272d39;
+  --menu-fg: #f1f3f9;
+  --menu-bdr: 10px;
+  --menu-bdc: #ffffff25;
+  --menu-bsh: 0 8px 32px #0007;
+  --menu-highlight-bg: #414b60;
+  --menu-highlight-fg: #fff;
+  --balloon-bg: #282f3b;
+  --balloon-fg: #f1f3f9;
+  --balloon-br: 10px;
+  --toast__close-fg: #e3e9f4;
+  --tooltip-bg: #343b49;
+  --tooltip-fg: #fff;
+  --tooltip-bdc: #ffffff30;
+  --dialog-bg: #282d3a;
+  --dialog-fg: #f1f3f9;
+  --dialog-bdr: 12px;
+  --dialog-bdc: #ffffff24;
+  --dialog-bsh: 0 12px 38px #0008;
+  --dialog-pa: 4px;
+  --dialog-gap: 4px;
+  --glass-color: #485475;
+  --w12-glass: rgb(29 34 47 / .86);
+  --w12-icon: url("/42/themes/tribute/windows12/copilot.png");
+  --ActiveTitle: #313a4e;
+  --GradientActiveTitle: #37304c;
+  --ActiveTitleText: #fff;
+  --InactiveTitle: #292d37;
+  --GradientInactiveTitle: #292d37;
+  --InactiveTitleText: #bdc5d5;
+  --ButtonFace: #343b49;
+  --ButtonText: #f1f3f9;
+  --ButtonLight: #50596b;
+  --ButtonHilight: #606c80;
+  --ButtonShadow: #1c2029;
+  --ButtonDkShadow: #12151b;
+  --Window: #1c2028;
+  --WindowText: #f1f3f9;
+  --Menu: #272d39;
+  --MenuText: #f1f3f9;
+  --Background: #111a2f;
+  --GrayText: #a8b0bf;
+  --Hilight: #4c6290;
+  --HilightText: #fff;
+  --InfoWindow: #343b49;
+  --InfoText: #fff;
+}
+
+/* Fluent-ish glass chrome. Keep native window sizing and resize handles. */
+.theme--windows12 ui-dialog:not(.clear) {
+  border-radius: 12px;
+  background: var(--w12-glass);
+  backdrop-filter: blur(20px) saturate(1.25);
+}
+.theme--windows12 ui-dialog[maximized] { border-radius: 0; }
+.theme--windows12 .ui-dialog__header {
+  min-height: 28px;
+  border-radius: 8px 8px 0 0;
+  background: linear-gradient(110deg,#303b50,#37304b);
+  color: #f6f7fa;
+}
+.theme--windows12 ui-dialog:not([active]) .ui-dialog__header { background: #272d39; color: #c2c9d7; }
+.theme--windows12 .ui-dialog__title { font-weight: 500; }
+.theme--windows12 .ui-dialog__button { border: 0; background: transparent; box-shadow: none; color: inherit; min-width: 30px; }
+.theme--windows12 .ui-dialog__button:hover { background: #ffffff18; }
+.theme--windows12 .ui-dialog__button--close:hover { background: #bc3045; color: #fff; }
+.theme--windows12 :is(ui-menu,ui-toast,ui-notif,.ui-thumbnail) { border-radius: 10px; }
+.theme--windows12 :is(ui-toast,ui-notif) { border: 1px solid #ffffff22; box-shadow: 0 8px 30px #0006; }
+
+/* Dark reserved dock area: do not paint a second, misaligned copy of the
+   wallpaper behind the actual wallpaper iframe. */
+.theme--windows12 #os { background: #151923; }
+.theme--windows12 #desktop { flex: 1 1 0%; min-height: 0; }
+
+/* Floating dock, centered in normal bottom/top layouts. Native edge and
+   auto-hide settings still control its position. Do not change button order. */
+.theme--windows12 #os > #taskbar:not([data-w93-edge="left"],[data-w93-edge="right"]) {
+  position: relative;
+  align-self: center;
+  justify-self: center;
+  width: max-content;
+  max-width: calc(100% - 16px);
+  min-width: 0;
+  min-height: 44px;
+  height: auto;
+  margin: 5px auto;
+  padding: 5px 8px;
+  gap: 5px;
+  border: 1px solid #ffffff26;
+  border-radius: 13px;
+  background: var(--w12-glass);
+  backdrop-filter: blur(20px) saturate(1.5);
+  box-shadow: 0 5px 24px #0007;
+  color: #f1f3f9;
+}
+.theme--windows12 #os > #taskbar:not([data-w93-edge="left"],[data-w93-edge="right"]) ui-dock {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.theme--windows12 #taskbar:is([data-w93-edge="left"],[data-w93-edge="right"]) {
+  background: var(--w12-glass);
+  border: 1px solid #ffffff22;
+}
+.theme--windows12 #notificationArea { border: 0; background: transparent; box-shadow: none; }
+.theme--windows12 #notificationArea #clock { white-space: nowrap; flex: 0 0 auto; min-width: 5ch; text-align: center; }
+.theme--windows12 #taskbar :is(.ui-dock__button,.ui-quicklaunch__button,#start) {
+  position: relative;
+  min-height: 32px;
+  border-radius: 8px;
+  padding: 3px 6px;
+  box-shadow: none;
+  background: transparent;
+  color: #fff;
+}
+.theme--windows12 #taskbar :is(.ui-dock__button,.ui-quicklaunch__button,#start):hover { background: #ffffff18; }
+.theme--windows12 #taskbar :is(.ui-dock__button[aria-pressed="true"],.w93-running) { box-shadow: inset 0 -3px #9bbdff; background: #ffffff12; }
+.theme--windows12 #taskbar #start > ui-picto { background: var(--w12-icon) center / contain no-repeat; --size: 24px; flex-basis: 24px; width: 24px; height: 24px; }
+.theme--windows12 #taskbar .ui-quicklaunch__button { width: 32px; height: 32px; max-block-size: none; padding: 2px; }
+.theme--windows12 #taskbar .ui-quicklaunch__button img { width: 22px !important; height: 22px !important; image-rendering: auto; }
+.theme--windows12 #taskbar #start > ui-picto > * { opacity: 0; }
+/* The native Start text stays visible for discoverability. */
+
+/* Existing Windows 7 menu machinery, modern dark styling. Positioning is
+   handled by the native menu code; no fixed width on small screens. */
+.theme--windows12 .ui-start7 {
+  width: min(560px, calc(100vw - 16px));
+  height: min(550px, calc(100vh - 76px));
+  grid-template-columns: minmax(0,1.5fr) minmax(0,1fr);
+  padding: 10px;
+  gap: 0 10px;
+  background: var(--w12-glass);
+  border-radius: 18px;
+  border-color: #ffffff25;
+  backdrop-filter: blur(24px) saturate(1.3);
+  box-shadow: 0 12px 40px #0009;
+  color: #f1f3f9;
+  font: 13px/1.35 "Segoe UI", system-ui, sans-serif;
+}
+.theme--windows12 .ui-start7__right { padding-top: 56px; overflow: auto; }
+.theme--windows12 .ui-start7__avatar { top: 0; width: 46px; height: 46px; background: #343b49; box-shadow: none; }
+.theme--windows12 .ui-start7__avatar img { background: transparent; }
+.theme--windows12 .ui-start7__link { text-shadow: none; border-radius: 6px; }
+.theme--windows12 .ui-start7__link:is(:hover,:focus-visible) { background: #414b60; border-color: #ffffff25; }
+.theme--windows12 .ui-start7__left { background: #222833; color: #f1f3f9; border: 1px solid #ffffff16; border-radius: 10px; box-shadow: none; }
+.theme--windows12 .ui-start7__item { border-radius: 7px; color: inherit; }
+.theme--windows12 .ui-start7__item:is(:hover,:focus-visible,.sel) { background: #414b60; border-color: #ffffff25; }
+.theme--windows12 .ui-start7__search input { background: #171b23; color: #f1f3f9; border: 1px solid #ffffff30; border-radius: 8px; }
+.theme--windows12 .ui-start7__all { border-color: #ffffff20; }
+.theme--windows12 .ui-start7__power button { color: #fff; background: #343b49; border-color: #ffffff26; border-radius: 6px; }
+.theme--windows12 .ui-start7__empty { color: #adb7cb; }
+.theme--windows12 .ui-start7__item img { image-rendering: auto; filter: none; }
+
+/* The joke: all filesystem/app icons look the same. Replace the rendered
+   image, not src, registry entries, shortcut targets or the icon assets.
+   Restrict picto replacement to image-based icons in launch surfaces so
+   window buttons, arrows and other functional SVG symbols stay usable. */
+.theme--windows12 .ui-icon__figure { --icon-image: var(--w12-icon) !important; }
+.theme--windows12 .ui-icon__image,
+.theme--windows12 :is(.ui-start7__item,.ui-quicklaunch__button,.ui-dock__button,.w93cp-item,.w93cp-sidebar,.w93diag-header,.w93-help-app-link,.w93-welcome-link) img,
+.theme--windows12 :is(.ui-dialog__title,.ui-dock__button,.ui-menu__menuitem) ui-picto > img.ui-picto__image {
+  content: var(--w12-icon);
+  image-rendering: auto;
+  object-fit: contain;
+}
+.theme--windows12 .ui-icon__mask { mask-image: var(--w12-icon); }
+.theme--windows12 .ui-icon__figure > .ui-icon__image { opacity: 1; }
+.theme--windows12 :is(.ui-dialog__title,.ui-dock__button,.ui-menu__menuitem) ui-picto:is([value^="apps/"],[value^="places/"],[value="folder"]) { background: var(--w12-icon) center / contain no-repeat; }
+.theme--windows12 :is(.ui-dialog__title,.ui-dock__button,.ui-menu__menuitem) ui-picto:is([value^="apps/"],[value^="places/"],[value="folder"]) > * { opacity: 0; }
+.theme--windows12 .ui-icon__label { border-radius: 4px; }
+.theme--windows12 ui-icon:is([aria-selected="true"],[aria-pressed="true"]) .ui-icon__figure { border-radius: 6px; outline: 1px solid #9bbdff; }
+
+@media (prefers-reduced-motion: reduce) {
+  .theme--windows12 .ui-start7 { animation: none; }
+}
+@media (max-width: 600px) {
+  .theme--windows12 #os > #taskbar:not([data-w93-edge="left"],[data-w93-edge="right"]) { width: calc(100% - 12px); max-width: calc(100% - 12px); padding-inline: 4px; gap: 2px; }
+  .theme--windows12 #taskbar .ui-quicklaunch__button { width: 24px; }
+  .theme--windows12 #taskbar .ui-quicklaunch__button img { width: 16px !important; height: 16px !important; }
+}
+.theme--windows12.w93-high-contrast { --w12-glass: #000; }
+.theme--windows12.w93-high-contrast :is(.ui-start7,.ui-start7__left,.ui-dialog__header) { background: #000; color: #fff; border-color: #fff; }
+
+@supports not (backdrop-filter: blur(1px)) {
+  .theme--windows12 { --w12-glass: #272d39; }
+}
+.theme--windows12.w93-high-contrast :is(ui-dialog:not(.clear),#os > #taskbar) { background: #000; border-color: #fff; }

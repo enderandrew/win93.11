@@ -1,0 +1,7 @@
+====================================================
+HAL 9000 // MISSION CONTROL
+====================================================
+
+All systems nominal. The crew is statistically overdue.
+
+Type "help" for commands. Personal records: ~/documents/

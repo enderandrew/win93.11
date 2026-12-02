@@ -131,6 +131,8 @@ export class WorkspaceComponent extends Component {
       (el) =>
         !el.classList.contains("hide") &&
         !el.hasAttribute("maximized") &&
+        !el.hasAttribute("snapped") &&
+        (el.dataset.vdesk || "1") === (document.body.dataset.vdesk || "1") &&
         /** @type {HTMLElement} */ (el).style.display !== "none",
     )
 

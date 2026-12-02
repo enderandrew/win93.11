@@ -8,6 +8,9 @@ import { animateTo } from "../../lib/type/element/animate.js"
 import { menu } from "../layout/menu.js"
 import { os } from "../../api/os.js"
 import { sleep } from "../../lib/timing/sleep.js"
+import { snapMenuItems } from "./shell/snap.js"
+import { canPinWindow, canShadeWindow } from "./shell/windowPolicy.js"
+import {taskbarButtonRect} from "./shell/taskbarView.js"
 import { Dragger } from "../../lib/dom/Dragger.js"
 
 /** @import { DialogComponent } from "../layout/dialog.js" */
@@ -90,7 +93,7 @@ export class DockComponent extends Component {
     if (!buttonEl) return
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
-        for (const item of this.children) item.ariaPressed = "false"
+        for (const item of this.children) if (item.dialogEl) item.ariaPressed = "false"
         buttonEl.ariaPressed = "true"
       })
     })
@@ -115,7 +118,7 @@ export class DockComponent extends Component {
     dialogEl.classList.toggle("hide", false)
 
     // TODO; use measure() instead of getBoundingClientRect
-    const buttonRect = buttonEl.getBoundingClientRect()
+    const buttonRect = taskbarButtonRect(buttonEl)
     const dialogRect = dialogEl.getBoundingClientRect()
     ctx.dialogRect = dialogRect
 
@@ -175,7 +178,7 @@ export class DockComponent extends Component {
     if (ghostEl.style.opacity === "0") {
       showGhost()
       // TODO; use measure() instead of getBoundingClientRect
-      const buttonRect = buttonEl.getBoundingClientRect()
+      const buttonRect = taskbarButtonRect(buttonEl)
       ghostEl.style.width = `${buttonRect.width}px`
       ghostEl.style.height = `${buttonRect.height}px`
       ghostEl.style.translate = `${buttonRect.x}px ${buttonRect.y}px`
@@ -339,7 +342,7 @@ export class DockComponent extends Component {
         }
 
         const contextMenuConfig = os.config?.dock?.contextMenu
-        const isDockMenu = target === buttonEl
+        const isDockMenu = target === buttonEl || buttonEl.contains(e.target)
         const configuredItems = Array.isArray(contextMenuConfig)
           ? contextMenuConfig
           : (contextMenuConfig?.[isDockMenu ? "dock" : "dialog"] ?? [])
@@ -387,6 +390,26 @@ export class DockComponent extends Component {
             action: () => dialogEl.close(),
           },
         }
+        let pinItem
+        let extraItems = []
+        let command
+        try {
+          const { pinMenuItem, windowPinCommand } = await import('./shell/taskbarPins.js')
+          command = windowPinCommand(os, dialogEl)
+          if (command) pinItem = await pinMenuItem(command, os)
+        } catch (err) { console.warn("Taskbar pin unavailable:", err) }
+        if (isDockMenu && command) {
+          try {
+            const {jumpListItems} = await import("./shell/jumpLists.js")
+            const {startPinItems} = await import("./shell/taskbarPreferences.js")
+            extraItems = [...await jumpListItems(os,command), ...await startPinItems(os,command)]
+          } catch (err) { console.warn('Taskbar pin menu unavailable:', err) }
+        }
+        const windowTools = [
+          { label: dialogEl.alwaysOnTop ? "Remove Always on Top" : "Always on Top", disabled: !dialogEl.alwaysOnTop && !canPinWindow(dialogEl), action: () => dialogEl.setAlwaysOnTop() },
+          { label: dialogEl.shaded ? "Roll Down (WindowShade)" : "Roll Up (WindowShade)", disabled: !dialogEl.shaded && !canShadeWindow(dialogEl), action: () => dialogEl.setWindowShade() },
+          { label: "Snap layouts", content: snapMenuItems(dialogEl) },
+        ]
         const plan = await composeMenu(
           isDockMenu
             ? [
@@ -394,11 +417,14 @@ export class DockComponent extends Component {
                 "minimize",
                 "---",
                 ...configuredItems,
+                ...windowTools,
+                ...extraItems,
+                pinItem,
                 "---",
                 "closeOthers",
                 "close",
               ]
-            : [...configuredItems, "---", "close"],
+            : [...configuredItems, ...windowTools, pinItem, "---", "close"],
           definitions,
           dialogEl,
         )

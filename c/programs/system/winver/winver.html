@@ -70,6 +70,7 @@ https://windows93.net
       function main() {
         document.querySelector(".ver").textContent = parent.sys42?.env?.VERSION ?? "UNKNOWN"
         showActivation()
+        try { if(parent.sys42?.protocol42?.snapshot().completedAt){const p=document.createElement("p");p.textContent="SYS42 maintenance certification: Protocol 42 complete. Convergence interrupted. Keyboard pending.";document.querySelector(".fork")?.append(p)} } catch {}
         let disposed = false
         addEventListener("pagehide", () => { disposed = true }, {once:true})
         desktopImport("/42/ui/desktop/shell/editions.js").then(({activeEdition}) => {
@@ -96,6 +97,7 @@ https://windows93.net
         <div class="body">
             SYS42 Windows 93.11 <span class="edition">Premium Edition</span>
             Version 93.11 (build <span class="ver">UNKNOWN</span>)
+            <br/>Fictional maintenance record: commissioned 1993; Incident 0042 (coffee).<br/>
             <span class="licstatus"></span><a class="activate-link" href="#" hidden onclick="activate(event)"></a>
 
             <span class="fork">Windows 93.11 is an <b>unofficial fork</b> of Windows 93. It is not the original or official Windows 93, and the Windows 93 crew isn't responsible for anything weird you find here. Windows 93 was created by the Windows 93 crew: <a href="https://windows93.net" target="_blank" rel="noopener">windows93.net</a></span>

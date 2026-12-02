@@ -1,7 +1,7 @@
 // Browser-session task scheduler: explicit app IDs only, never arbitrary shell commands.
 import { readState, writeState } from "./adminState.js"
 const MINUTE = 60_000, MAX_TASKS = 32, MAX_INTERVAL = 7 * 24 * 60 * MINUTE
-const BLOCKED = new Set(["js", "hydra", "shutdown", "reboot", "format", "taskschd93", "crashreport93"])
+const BLOCKED = new Set(["js", "hydra", "crimewire", "shutdown", "reboot", "format", "taskschd93", "crashreport93"])
 export function schedulable(manifest) {
   return !!manifest && typeof manifest.command === "string" && /^[a-z0-9][a-z0-9_-]{0,79}$/i.test(manifest.command) && !BLOCKED.has(manifest.command.toLowerCase()) && (typeof manifest.module === "string" || typeof manifest.document === "string") && !manifest.tray && !manifest.hasAudioInput
 }

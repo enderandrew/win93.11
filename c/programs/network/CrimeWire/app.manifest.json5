@@ -1,0 +1,11 @@
+{
+  name: "CrimeWire",
+  command: "crimewire",
+  description: "Vintage file-sharing parody and entirely fictional desktop infection. No network transfers.",
+  categories: ["Network", "Internet", "Amusement", "Malware"],
+  solo: true,
+  dialog: {width: 760, height: 540, resizable: true, maximizable: true, minimizable: true, pivot: "center"},
+  module: "./CrimeWire.js",
+  icons: [{src: "./icon-64.png", sizes: "64x64"}],
+  about: "./about.md",
+}

@@ -94,6 +94,9 @@ function runningViruses() {
     const cert = appCert(item)
     if (cert) out.push({ app: item, cert })
   }
+  if (document.documentElement.classList.contains("w93-crimewire-infected") && !out.some(v => v.cert.id === "crimewire")) {
+    out.push({ app: { name: "CrimeWire (resident simulation)" }, cert: certFor({ command: "crimewire" }) })
+  }
   return out
 }
 
@@ -130,7 +133,7 @@ function shieldTick() {
     const cert = appCert(item)
     if (cert) {
       shield.hooks?.certify?.(cert)
-      notify(pick(D.SHIELD_VIRUS)(name))
+      notify(cert.id === "crimewire" ? "CrimeWire: probably safe, who knows?" : pick(D.SHIELD_VIRUS)(name))
     } else if (!selfFlagged && Math.random() < 0.07) {
       selfFlagged = true
       shieldSelfFlag().finally(() => (selfFlagged = false))
@@ -174,7 +177,7 @@ const achieve = (method, id, ...args) => {
     Promise.resolve(achievements[method]?.("doctor." + id, ...args)).catch(() => {})
   } catch {}
 }
-const KNOWN_IDS = new Set(D.KNOWN_VIRUSES.map((v) => v.id))
+const KNOWN_IDS = new Set(D.KNOWN_VIRUSES.filter(v => v.id !== "crimewire").map((v) => v.id))
 
 export async function renderApp(app) {
   const state = await app.initState({
@@ -248,6 +251,7 @@ export async function renderApp(app) {
       charge("certify")
       achieve("unlock", "certify")
       if (KNOWN_IDS.has(cert.id)) achieve("collect", "viruses", cert.id)
+      if (cert.id === "crimewire") achieve("unlock", "crimewire")
     }
     updateFooter()
     return rec
@@ -379,6 +383,7 @@ export async function renderApp(app) {
 
   const PANELS = {
     status(el) {
+      if(globalThis.sys42?.protocol42?.snapshot().completedAt) el.append(h("p", {class:"drm-tip"}, "Our advanced antivirus prevented an AI catastrophe. No viruses detected, proving our exceptional effectiveness. Upgrade now."))
       const on = state.shield
       const verdict = pick(["PROBABLY FINE", "FINE-ISH", "HAUNTED (BENIGN)", "MOSTLY HARMLESS", "CERTIFIABLE"])
       el.append(
@@ -983,7 +988,7 @@ export async function renderApp(app) {
       h("small", {}, "This is to certify that"),
       h("div", { class: "name" }, c.name),
       h("small", {}, `(${c.family})`),
-      h("p", {}, "has been examined by Dr. Marburg Antivirus and found to be ", h("b", {}, "PERFECTLY SAFE"), "."),
+      h("p", {}, "has been examined by Dr. Marburg Antivirus and found to be ", h("b", {}, c.id === "crimewire" ? "PROBABLY SAFE, WHO KNOWS?" : "PERFECTLY SAFE"), "."),
       h("p", {}, h("i", {}, c.reason)),
       h("small", {}, c.note),
       h("small", {}, `Certificate no. ${c.no} · Issued ${c.date} · Valid forever`),

@@ -1,0 +1,7 @@
+#93: Update stuck at 93%. Assigned to: future me.
+#42: Determine why there are multiple operating system editions in one workstation. Resolved: CSS. Reopened: philosophical concerns.
+#11: Welcome Center reporting no visitors. Priority: increasingly personal.
+#7: HAL requesting a door controller. Rejected: no physical door.
+#0: Find out who is on the next shift.
+
+All tickets remain open except the ones that have been closed.

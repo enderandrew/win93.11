@@ -14,6 +14,7 @@ const BOOKMARKS = {
     ["freemusicarchive.org", "http://freemusicarchive.org/"],
     ["pouet.net", "http://www.pouet.net/"],
     ["modarchive.org", "https://modarchive.org/"],
+	["Windows Icons", "https://windowsicons.alexmeub.com/"],
     {
       label: "Comics",
       items: [

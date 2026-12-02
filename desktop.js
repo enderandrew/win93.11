@@ -8,6 +8,7 @@ import "./42/ui/control/pathpicker.js"
 import "./42/api/gui/common.js"
 import "./42/ui/media/icon.js"
 import { os } from "./42/api/os.js"
+import { initProtocol } from "./42/ui/desktop/shell/protocolEnding.js"
 import { initDiagnostics, markDesktopReady } from "./42/api/os/diagnostics.js"
 import { animateIn, animateOut } from "./c/libs/animate-css/4.1/animate.js"
 import { juiceIn, juiceOut, juiceMenu } from "./42/ui/desktop/shell/juice.js"
@@ -24,6 +25,7 @@ import { joinPath } from "./42/lib/syntax/path/joinPath.js"
 
 /** @import { FolderComponent } from "./42/ui/media/folder.js" */
 
+initProtocol(os)
 try { initDiagnostics(os) } catch (error) { console.warn("Diagnostics unavailable", error) }
 
 const params = new URLSearchParams(location.search)
@@ -591,6 +593,10 @@ os.desktop.el = os.render({
           // },
           menu: () => [
             {
+              label: "Pinned applications",
+              content: async () => (await import("./42/ui/desktop/shell/taskbarPreferences.js")).startPinnedMenu(os),
+            },
+            {
               label: "Programs",
               picto: "apps/programs",
               content: () =>
@@ -891,7 +897,7 @@ document.body.append(os.desktop.el)
 // ------------------
 // Aero Snap, Alt+`, taskbar thumbnails, Run dialog… are optional: if they
 // fail to load (missing file, stale cache) the desktop still boots.
-import("./42/ui/desktop/shell.js")
+const shellReady = import("./42/ui/desktop/shell.js")
   .then(({ initShell, shell }) => {
     initShell()
     os.shell = shell
@@ -913,10 +919,25 @@ if (desktopFolderEl) {
   await desktopFolderEl.renderReady
 }
 
+window.addEventListener("ui:session.layout", (event) => {
+  if (!desktopFolderEl || desktopParam || !event.detail) return
+  getDesktopRect()
+  const icons = [...desktopFolderEl.querySelectorAll("ui-icon")]
+  const moving = new Set(icons.filter(icon => Object.hasOwn(event.detail, icon.value)).map(icon => icon.value))
+  for (const icon of icons) {
+    if (!moving.has(icon.value)) continue
+    const coord = getFreeIconCoord(event.detail[icon.value], icon.value, moving)
+    state.icons[icon.value] = coord
+    moving.delete(icon.value)
+  }
+  applyResponsiveLayout()
+})
 await os.desktop.loaded?.()
 os.desktop.done = true
 try { markDesktopReady() } catch (error) { console.warn("Desktop timing unavailable", error) }
 if (!safeMode) os.apps.initTrays()
+shellReady.then(()=>import("./42/ui/desktop/shell/discoveryTools.js")).then(({initDiscovery})=>initDiscovery(os)).catch(error=>console.warn("Discovery tools unavailable",error))
+shellReady.then(()=>import("./42/ui/desktop/shell/sessionTools.js")).then(({initSessionTools})=>initSessionTools(os)).catch(error=>console.warn("Session tools unavailable",error))
 
 // Administrative services are optional, not a new boot dependency.
 import("./42/api/os/adminRuntime.js").then(({ initAdministration }) => initAdministration(os)).catch(error => console.warn("Administrative services unavailable", error))

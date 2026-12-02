@@ -3,7 +3,7 @@
 // The window's HTML and the page's CSS go into an SVG <foreignObject> shown
 // as an <img>: nothing in it runs (no custom element wakes up, no iframe
 // reloads). Images and canvases are inlined as data URLs; iframes become a
-// plain panel with the app's icon, since their content can't be copied.
+// static image of an accessible game canvas, or a labelled fallback for protected content.
 
 let cssCache
 let cssCacheKey
@@ -77,17 +77,66 @@ function cached(cache, key) {
   return entry
 }
 
-function thumbnailData(source, width, height, maxWidth = 360, maxHeight = 240) {
-  if (!width || !height) return ""
+function thumbnailData(source, width, height, maxWidth = 360, maxHeight = 240, rejectTransparent = false) {
+  if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) return ""
   const scale = Math.min(1, maxWidth / width, maxHeight / height)
-  // Read WebGL canvases directly when already small; for large canvases
-  // draw into a bounded backing store before encoding.
-  if (scale === 1 && source.localName === "canvas") return source.toDataURL()
+  // Always use a small temporary backing store for game previews. In particular,
+  // never change the game's own canvas dimensions or request a new context on it.
   const canvas = document.createElement("canvas")
   canvas.width = Math.max(1, Math.round(width * scale))
   canvas.height = Math.max(1, Math.round(height * scale))
-  canvas.getContext("2d").drawImage(source, 0, 0, canvas.width, canvas.height)
-  return canvas.toDataURL()
+  try {
+    const ctx = canvas.getContext("2d")
+    ctx.drawImage(source, 0, 0, canvas.width, canvas.height)
+    // WebGL buffers can be discarded between frames; a transparent buffer is
+    // not a useful preview. Don't confuse a black/opaque game screen with one.
+    if (rejectTransparent && typeof ctx.getImageData === "function") {
+      const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data
+      let opaque = false
+      for (let i = 3; i < data.length; i += 4) if (data[i]) { opaque = true; break }
+      if (!opaque) return ""
+    }
+    const src = canvas.toDataURL()
+    return src === "data:," ? "" : src
+  } finally { canvas.width = canvas.height = 0 }
+}
+
+// Games sometimes create a hidden scratch canvas before the actual playfield,
+// or embed their renderer in another frame. Rank by displayed area, not DOM
+// order or the dimensions of a hidden high-resolution backing buffer.
+export function frameCanvasPreview(frame) {
+  const candidates = [], seen = new Set(), queue = [{ frame, depth: 0 }]
+  let frames = 0
+  while (queue.length && frames < 16 && candidates.length < 64) {
+    const { frame: current, depth } = queue.shift()
+    if (seen.has(current)) continue
+    seen.add(current); frames++
+    try {
+      const doc = current.contentDocument
+      if (!doc) continue // cross-origin or opaque sandbox: no bypass
+      for (const canvas of doc.querySelectorAll("canvas")) {
+        if (candidates.length >= 64) break
+        if (!(canvas.width > 0 && canvas.height > 0)) continue
+        const r = canvas.getBoundingClientRect()
+        const style = doc.defaultView?.getComputedStyle(canvas)
+        if (!(r.width > 0 && r.height > 0) || style?.display === "none" || style?.visibility === "hidden" || style?.opacity === "0") continue
+        candidates.push({ canvas, area: r.width * r.height })
+      }
+      if (depth < 3) for (const child of doc.querySelectorAll("iframe")) {
+        if (queue.length >= 16) break
+        const r = child.getBoundingClientRect()
+        if (r.width > 0 && r.height > 0) queue.push({ frame: child, depth: depth + 1 })
+      }
+    } catch {} // inaccessible frame or disappearing renderer
+  }
+  candidates.sort((a, b) => b.area - a.area)
+  for (const { canvas } of candidates.slice(0, 6)) {
+    try {
+      const src = thumbnailData(canvas, canvas.width, canvas.height, 360, 240, true)
+      if (src) return src
+    } catch {} // tainted or lost rendering context; try another visible canvas
+  }
+  return ""
 }
 
 function imageToDataURL(img) {
@@ -152,21 +201,22 @@ function capture(dialogEl, appIcon) {
   const canvasSwaps = canvases.map((canvas) => {
     let url = ""
     try {
-      url = thumbnailData(canvas, canvas.width, canvas.height)
+      url = thumbnailData(canvas, canvas.width, canvas.height, 360, 240, true)
     } catch {}
     const r = canvas.getBoundingClientRect()
-    return `<img class="${escapeAttr(canvas.className)}" src="${url}" style="width:${r.width}px;height:${r.height}px;display:block"/>`
+    const style = `${canvas.getAttribute?.("style") ?? ""};width:${r.width}px!important;height:${r.height}px!important;max-width:none;max-height:none;object-fit:contain`
+    return `<img class="${escapeAttr(canvas.className ?? "")}" src="${escapeAttr(url)}" style="${escapeAttr(style)}"/>`
   })
   const iframeSwaps = iframes.map((iframe) => {
     const r = iframe.getBoundingClientRect()
-    let inner = ""
-    // same-origin iframe: its canvas is what people want to see (games!)
-    try {
-      const c = iframe.contentDocument?.querySelector("canvas")
-      if (c && c.width > 0) inner = `<img src="${thumbnailData(c, c.width, c.height)}" style="width:100%;height:100%;object-fit:contain"/>`
-    } catch {}
-    if (!inner && appIcon) inner = `<img src="${escapeAttr(appIcon)}" style="width:32px;height:32px;margin:auto"/>`
-    return `<div style="width:${r.width}px;height:${r.height}px;display:flex;background:#fff">${inner}</div>`
+    const src = frameCanvasPreview(iframe)
+    // Explicit dimensions prevent theme-wide img/flex rules from collapsing
+    // a canvas picture into a tiny icon in the static SVG document.
+    const w = Math.max(0, r.width), h = Math.max(0, r.height)
+    const inner = src
+      ? `<img src="${escapeAttr(src)}" width="${Math.round(w)}" height="${Math.round(h)}" style="display:block!important;width:${w}px!important;height:${h}px!important;max-width:none!important;max-height:none!important;object-fit:contain;flex:none"/>`
+      : `<div style="margin:auto;text-align:center;font:12px sans-serif;color:#555">${appIcon ? `<img src="${escapeAttr(appIcon)}" width="32" height="32" style="display:block;width:32px;height:32px;margin:0 auto 6px"/>` : ""}Preview unavailable</div>`
+    return `<div style="width:${w}px;height:${h}px;display:flex;flex:none;overflow:hidden;background:#fff">${inner}</div>`
   })
 
   // the live tree is serialized as-is (moving an iframe would reload it),
@@ -176,9 +226,9 @@ function capture(dialogEl, appIcon) {
   let i = 0
   html = html.replace(/<img\b[^>]*>/g, () => imgSwaps[i++] ?? "")
   i = 0
-  html = html.replace(/<canvas\b[^>]*>[\s\S]*?<\/canvas>|<canvas\b[^>]*\/>/g, () => canvasSwaps[i++] ?? "")
+  html = html.replace(/<canvas\b[^>]*\/>|<canvas\b[^>]*>[\s\S]*?<\/canvas>/g, () => canvasSwaps[i++] ?? "")
   i = 0
-  html = html.replace(/<iframe\b[^>]*>[\s\S]*?<\/iframe>|<iframe\b[^>]*\/>/g, () => iframeSwaps[i++] ?? "")
+  html = html.replace(/<iframe\b[^>]*\/>|<iframe\b[^>]*>[\s\S]*?<\/iframe>/g, () => iframeSwaps[i++] ?? "")
   // scripts never run in an image, but keep the payload small
   html = html.replace(/<script\b[\s\S]*?<\/script>/g, "")
 

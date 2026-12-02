@@ -62,6 +62,7 @@ const ADDITIONAL_ICONS = {
   // Printers: "",
   // ProgramGroup: "",
   // Programs: "",
+  QuickLaunch: "places/folder-quicklaunch",
   // Run: "",
   // ScheduledTasks: "",
   // Settings: "",

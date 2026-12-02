@@ -7,6 +7,7 @@ const DEFAULTS = {
   trails: false, // frozen-window trails while dragging
   nags: true, // Windows Update, low disk space, cleanup wizard, watermark
   activated: false,
+  explorerFavorites: [],
   recent: [], // recently opened documents, newest first
 }
 

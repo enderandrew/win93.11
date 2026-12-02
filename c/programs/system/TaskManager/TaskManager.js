@@ -376,8 +376,11 @@ export async function renderApp(app) {
           tag: "checkbox",
           checked: state.alwaysOnTop,
           action: () => {
-            state.alwaysOnTop = !state.alwaysOnTop
-            if (state.alwaysOnTop) status("Always On Top: on. (It's a suggestion, really.)")
+            const next = !ownDialog?.alwaysOnTop
+            if (ownDialog?.setAlwaysOnTop?.(next)) {
+              state.alwaysOnTop = next
+              status(next ? "Always On Top: on. Bureaucracy takes precedence." : "Always On Top: off.")
+            }
           },
         },
         {
@@ -500,6 +503,11 @@ export async function renderApp(app) {
     created(el) {
       root = el
       ownDialog = el.closest("ui-dialog") ?? window.frameElement?.closest?.("ui-dialog")
+      app.ready.then(() => {
+        ownDialog ??= app.dialogEl
+        if (state.alwaysOnTop) ownDialog?.setAlwaysOnTop?.(true)
+        ownDialog?.addEventListener('ui:dialog.pin-change',e=>{if(e.target===ownDialog)state.alwaysOnTop=ownDialog.alwaysOnTop},{signal:app.signal})
+      })
       const style = document.createElement("style")
       style.textContent = CSS
       const tabBar = document.createElement("div")

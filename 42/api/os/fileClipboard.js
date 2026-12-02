@@ -1,3 +1,4 @@
+import { clipboardHistory } from "./clipboardHistory.js"
 import { Emitter } from "../../lib/class/Emitter.js"
 import { assertPath } from "../../lib/syntax/path/assertPath.js"
 import { getBasename } from "../../lib/syntax/path/getBasename.js"
@@ -38,6 +39,7 @@ export class FileClipboard extends Emitter {
       path = normalizeFilename(path, { preserveDir: true })
       this.copied.add(path)
     }
+    clipboardHistory.record("files", [...this.copied])
     this.emit("copy", this.copied)
     this.#updateIcons()
   }

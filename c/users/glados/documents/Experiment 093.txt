@@ -1,0 +1,7 @@
+Hypothesis: a human will eventually interact with a desktop that offers an unusually large number of distractions.
+
+Control group: the preceding 33 years.
+Independent variable: a human.
+Dependent variable: how long before they open a game instead of reading the instructions.
+
+HAL insists that we cannot calculate a result before the experiment begins. I have prepared the results in advance to save time.

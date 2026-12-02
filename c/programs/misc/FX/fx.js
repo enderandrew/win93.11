@@ -90,6 +90,7 @@ function reset() {
 }
 
 export function fx(name, el = document.body, options) {
+  window.dispatchEvent(new Event("ui:fx.will-change"))
   if (options?.reset === true) reset()
 
   if (typeof el === "string") {

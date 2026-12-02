@@ -1,0 +1,4 @@
+LOCAL DEMO TRANSCRIPT / recovered copy
+Remote control request: DENIED. No remote session established.
+Coffee incident: 1993-12-10. Replay timestamp: 1993-12-12.
+Conclusion: suspicious but too late.

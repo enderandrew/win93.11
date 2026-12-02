@@ -3,6 +3,7 @@
 
 // https://github.com/xtermjs/xtermjs.org/blob/master/js/demo.js#L111
 
+import { findProtocol, RESET_COMMAND } from "../../../api/os/protocol42.js"
 import { os } from "../../../api/os.js"
 import { keep } from "../../../api/keep.js"
 import { parseExec } from "../../../api/os/exec.js"
@@ -189,8 +190,8 @@ const builtins = {
     if (_.length > 0) {
       const undones = []
       for (const item of _) {
-        const path = joinPath(shell.cwd, item)
-        undones.push(os.fs.readText(path))
+        const path = resolvePath(shell.cwd, shell.expandVariables(item))
+        undones.push(os.fs.readText(path).then(data => { findProtocol()?.document(path); return data }))
       }
 
       try {
@@ -538,6 +539,19 @@ export class Shell {
 
     line = line.trim()
 
+    if (/^(?:sudo\s+)?hypervisor(?:\s|$)/i.test(line)) {
+      const story = findProtocol()
+      if (line === RESET_COMMAND && story?.snapshot().revealed && !story.snapshot().completedAt) {
+        this.stdout.writeln("SYS42 MAINTENANCE INTERFACE — fictional host reset. Confirm in the desktop dialog.")
+        try { this.status = await story.reset() ? SUCCESS : ERROR } catch (error) { this.stderr.writeln("Host maintenance simulation unavailable: " + error.message); this.status = ERROR }
+      } else {
+        this.stderr.writeln(story?.snapshot().completedAt ? "Host maintenance already completed." : "hypervisor: command not found")
+        this.status = COMMAND_NOT_FOUND
+      }
+      this.stdin.onData(data => this.handleData(data))
+      this.term.write(this.prompt()); this.position = 0; this.line = ""
+      return
+    }
     if (line) {
       this.history.unshift(line)
       this.history = [...new Set(this.history)]

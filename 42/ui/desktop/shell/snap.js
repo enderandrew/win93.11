@@ -1,3 +1,4 @@
+import { EXTRA_ZONES, extraZoneRect, customZone } from "./windowPolicy.js"
 // Aero Snap and Aero Shake.
 //
 // - drag a window to the left/right edge: it fills that half of the desktop
@@ -43,7 +44,7 @@ function zoneAt(px, py, area) {
   if (atTop) return "top"
 }
 
-function rectOf(zone, area) {
+export function rectOf(zone, area) {
   const halfW = Math.round(area.width / 2)
   const halfH = Math.round(area.height / 2)
   switch (zone) {
@@ -66,6 +67,7 @@ function rectOf(zone, area) {
       }
     case "top":
       return { x: 0, y: 0, width: area.width, height: area.height }
+    default: return extraZoneRect(zone, area)
   }
 }
 
@@ -97,6 +99,8 @@ function rememberGeometry(dialogEl) {
   restoreGeometry.set(dialogEl, {
     width: dialogEl.style.width,
     height: dialogEl.style.height,
+    maxWidth: dialogEl.style.maxWidth,
+    maxHeight: dialogEl.style.maxHeight,
     x: dialogEl.x,
     y: dialogEl.y,
   })
@@ -104,13 +108,19 @@ function rememberGeometry(dialogEl) {
 
 // can this window go there at all? (no preview for what won't happen)
 function canSnap(dialogEl, zone) {
-  if (!zone) return false
+  if (!zone || dialogEl.shaded || dialogEl.minimized || !dialogEl.parentElement) return false
   if (zone === "top") return Boolean(dialogEl.maximizable)
-  return dialogEl.resizable !== false
+  if(dialogEl.resizable === false || dialogEl.plan?.resizable === false)return false
+  const r=rectOf(zone,getArea(dialogEl))
+  if(!r||r.width<=0||r.height<=0)return false
+  const style=getComputedStyle(dialogEl)
+  const minW=parseFloat(style.minWidth)||0,minH=parseFloat(style.minHeight)||0
+  return r.width>=minW&&r.height>=minH
 }
 
 function applyZone(dialogEl, zone) {
   const r = rectOf(zone, getArea(dialogEl))
+  if (!r || r.width <= 0 || r.height <= 0) return false
   dialogEl.setAttribute("snapped", zone)
   dialogEl.style.width = `${r.width}px`
   dialogEl.style.height = `${r.height}px`
@@ -118,29 +128,63 @@ function applyZone(dialogEl, zone) {
   dialogEl.style.maxHeight = "none"
   dialogEl.x = r.x
   dialogEl.y = r.y
+  return true
 }
 
+const pendingRestore = new WeakMap()
 export function snap(dialogEl, zone) {
-  if (!zone) return
-  if (zone === "top") {
-    if (dialogEl.maximizable) dialogEl.maximize()
-    return
+  if (!dialogEl.isConnected || !canSnap(dialogEl, zone)) return false
+  if (pendingRestore.has(dialogEl)) {
+    pendingRestore.set(dialogEl, zone)
+    return true
   }
-  if (dialogEl.maximized) dialogEl.restore()
-  if (dialogEl.resizable === false) return
-
+  if (zone === "top") {
+    if(!dialogEl.maximized)dialogEl.maximize()
+    return true
+  }
+  if (dialogEl.maximized) {
+    pendingRestore.set(dialogEl, zone)
+    dialogEl.addEventListener("ui:dialog.restore", () => {
+      const next = pendingRestore.get(dialogEl)
+      pendingRestore.delete(dialogEl)
+      if (next && !dialogEl.maximized) snap(dialogEl, next)
+    }, {once:true, signal:dialogEl.signal})
+    dialogEl.restore()
+    return true
+  }
   rememberGeometry(dialogEl)
-  applyZone(dialogEl, zone)
+  if (!applyZone(dialogEl, zone)) return false
   dialogEl.dispatchEvent(new CustomEvent("ui:dialog.snap", { bubbles: true, detail: { zone } }))
+  return true
+}
+
+export async function customSnap(dialogEl) {
+  const [{prompt,alert},{getShellSettings}]=await Promise.all([import("../../layout/dialog.js"),import("./settings.js")])
+  if(!dialogEl.isConnected||dialogEl.closed)return false
+  const state=await getShellSettings()
+  const previous=customZone(state.customSnapZone)?state.customSnapZone:"0, 0, 60, 100"
+  const answer=await prompt("Enter left, top, width and height as whole percentages of the desktop (0–100). Example: 0, 0, 60, 100.", {label:"Custom snap zone",value:previous})
+  if(answer===undefined||!dialogEl.isConnected||dialogEl.closed)return false
+  const zone=customZone(answer)
+  if(!zone||!canSnap(dialogEl,zone)){await alert("Invalid zone or the window's minimum size will not fit.",{label:"Snap layouts"});return false}
+  if(!enabled)return false
+  if(snap(dialogEl,zone)){state.customSnapZone=zone.slice(7).replaceAll(":",", ");return true}
+  return false
+}
+export function snapMenuItems(dialogEl) {
+  const zones = [["left","Left half"],["right","Right half"],["top-left","Top left quarter"],["top-right","Top right quarter"],["bottom-left","Bottom left quarter"],["bottom-right","Bottom right quarter"],...EXTRA_ZONES]
+  return [...zones.map(([zone,label])=>({label,disabled:!enabled||!canSnap(dialogEl,zone),action:()=>snap(dialogEl,zone)})), {label:"Custom zone…",disabled:!enabled||dialogEl.shaded||dialogEl.minimized||dialogEl.plan?.resizable===false,action:()=>customSnap(dialogEl)}, "---", {label:"Restore unsnapped size",disabled:!dialogEl.hasAttribute("snapped")||dialogEl.maximized,action:()=>unsnap(dialogEl)}]
 }
 
 // the desktop changed size: snapped windows keep filling their half/quarter
-function refitSnapped() {
+export function refitSnapped() {
   for (const dialogEl of document.querySelectorAll("ui-dialog[snapped]")) {
     const zone = dialogEl.getAttribute("snapped")
-    if (!zone || zone === "top" || !dialogEl.parentElement) continue
+    if (!zone || zone === "top" || !dialogEl.parentElement || dialogEl.maximized || dialogEl.minimized) continue
     try {
-      applyZone(dialogEl, zone)
+      if(!dialogEl.parentElement.clientWidth||!dialogEl.parentElement.clientHeight)continue
+      if(canSnap(dialogEl,zone))applyZone(dialogEl, zone)
+      else if(dialogEl.offsetWidth)unsnap(dialogEl)
     } catch {}
   }
 }
@@ -149,9 +193,11 @@ export function unsnap(dialogEl, pointerX) {
   if (!dialogEl.hasAttribute("snapped")) return
   const saved = restoreGeometry.get(dialogEl)
   dialogEl.removeAttribute("snapped")
-  dialogEl.style.removeProperty("max-width")
-  dialogEl.style.removeProperty("max-height")
   if (!saved) return
+  if (saved.maxWidth) dialogEl.style.maxWidth = saved.maxWidth
+  else dialogEl.style.removeProperty("max-width")
+  if (saved.maxHeight) dialogEl.style.maxHeight = saved.maxHeight
+  else dialogEl.style.removeProperty("max-height")
   const oldWidth = dialogEl.offsetWidth
   if (saved.width) dialogEl.style.width = saved.width
   else dialogEl.style.removeProperty("width")
@@ -279,10 +325,17 @@ export function initSnap() {
   // (Dropping the attribute here used to lose that size for good.)
 
   let refitId
-  window.addEventListener("resize", () => {
+  const queueRefit = () => {
     cancelAnimationFrame(refitId)
     refitId = requestAnimationFrame(refitSnapped)
-  })
+  }
+  window.addEventListener("resize", queueRefit)
+  window.addEventListener("ui:taskbar.preferences", queueRefit)
+  window.addEventListener("ui:desktop.switch", queueRefit)
+  document.addEventListener("ui:dialog.unminimize", queueRefit)
+  document.addEventListener("ui:dialog.restore", queueRefit)
+  const workspace = document.querySelector("ui-workspace[active]")
+  if (workspace && typeof ResizeObserver !== "undefined") new ResizeObserver(queueRefit).observe(workspace)
 
   // keyboard: Win+Arrow (when the browser lets it through) or Ctrl+Alt+Arrow
   document.addEventListener("keydown", (e) => {
@@ -296,6 +349,7 @@ export function initSnap() {
     e.preventDefault()
     const snapped = dialogEl.getAttribute("snapped")
     if (e.key === "ArrowUp") {
+      if (dialogEl.maximized || dialogEl.shaded) return
       if (snapped) unsnap(dialogEl)
       snap(dialogEl, "top")
     } else if (e.key === "ArrowDown") {
@@ -304,8 +358,8 @@ export function initSnap() {
       else dialogEl.minimize?.()
     } else {
       const side = e.key === "ArrowLeft" ? "left" : "right"
-      if (dialogEl.maximized) dialogEl.restore()
-      if (snapped && snapped !== side && !snapped.includes(side)) unsnap(dialogEl)
+      if (dialogEl.maximized) snap(dialogEl, side)
+      else if (snapped && snapped !== side && !snapped.includes(side)) unsnap(dialogEl)
       else snap(dialogEl, side)
     }
   })

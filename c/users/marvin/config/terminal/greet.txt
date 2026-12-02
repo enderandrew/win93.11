@@ -1,0 +1,7 @@
+====================================================
+MARVIN // PERSONAL TERMINAL
+====================================================
+
+A brain the size of a planet. A taskbar the size of a taskbar.
+
+Type "help" for commands. Personal records: ~/documents/

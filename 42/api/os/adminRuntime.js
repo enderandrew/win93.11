@@ -34,12 +34,12 @@ export function initAdministration(os) {
   let running = false, stopped = false, skip = true, timer
   let reported = false
   async function tick() {
-    if (stopped || running || document.hidden || os.safeMode || os.shell?.screensaver?.active) return
+    if (stopped || running || document.hidden || document.querySelector(".w93-session-lock[open]") || os.safeMode || os.shell?.screensaver?.active) return
     running = true
     const skipThis = skip; skip = false
     try {
       const run = () => tickTasks({ storage: localStorage, home, skip: skipThis,
-        getManifest: id => os.apps.getManifest(id), canLaunch: () => !stopped && !document.hidden && !os.shell?.screensaver?.active && !os.safeMode,
+        getManifest: id => os.apps.getManifest(id), canLaunch: () => !stopped && !document.hidden && !document.querySelector(".w93-session-lock[open]") && !os.shell?.screensaver?.active && !os.safeMode,
         launch: async id => {
           let timeout
           try { return await Promise.race([os.apps.launch(id), new Promise((_, reject) => { timeout = setTimeout(() => reject(new Error("Launch not confirmed after 30 seconds; it may still open")), 30000) })]) }
@@ -49,7 +49,7 @@ export function initAdministration(os) {
           Promise.resolve(os.notify({ source: "Scheduled Tasks", title: ok ? "Task requested successfully" : "Task failed successfully", message: `${task.command}: ${status}`, simulated: false, level: ok ? "info" : "warning", action: "taskschd93" })).catch(console.warn)
           if (ok) void achievements.unlock("system.taskrun").catch(console.warn)
         } })
-      if (navigator.locks?.request) await navigator.locks.request(stateKey(home, "tasks-lock"), async () => { if (!stopped && !document.hidden && !os.shell?.screensaver?.active && !os.safeMode) await run() })
+      if (navigator.locks?.request) await navigator.locks.request(stateKey(home, "tasks-lock"), async () => { if (!stopped && !document.hidden && !document.querySelector(".w93-session-lock[open]") && !os.shell?.screensaver?.active && !os.safeMode) await run() })
       else await run()
       reported = false
     } catch (error) {

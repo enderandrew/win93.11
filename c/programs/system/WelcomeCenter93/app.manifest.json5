@@ -1,0 +1,20 @@
+{
+  "name": "Welcome Center",
+  "command": "welcome93",
+  "description": "Discover desktop features and utilities.",
+  "categories": [
+    "System",
+    "Utility"
+  ],
+  "solo": true,
+  "dialog": {
+    "width": 640,
+    "height": 460,
+    "resizable": true,
+    "maximizable": true,
+    "minimizable": true,
+    "pivot": "center"
+  },
+  "module": "./WelcomeCenter93.js",
+  "about": "./about.md"
+}

@@ -92,7 +92,7 @@ function osFixture(ready=Promise.resolve()) {
 }
 test('Start menu cancels pending opens, ignores stale work, and Enter launches only actual results', async()=>{
   const f=fixture(), gate=deferred(), {os,launches,commands}=osFixture(gate.promise)
-  const h=harness({'42/api/os.js':{os}},f.globals), m=await h.get(shell+'startMenu7.js');m.initStartMenu7()
+  const h=harness({'42/api/os.js':{os},[shell+'settings.js']:{getShellSettings:async()=>({recent:[]})}},f.globals), m=await h.get(shell+'startMenu7.js');m.initStartMenu7()
   const a=m.toggleStartMenu7();await m.toggleStartMenu7();gate.resolve();await a
   assert.equal(f.doc.querySelectorAll('.ui-start7').length,0)
   await m.toggleStartMenu7();assert.equal(f.doc.querySelectorAll('.ui-start7').length,1)
@@ -102,7 +102,7 @@ test('Start menu cancels pending opens, ignores stale work, and Enter launches o
   f.event(f.win,'keydown',{key:'Escape'});assert.equal(f.doc.querySelector('.ui-start7'),null)
 })
 test('Escape cancels Start menu while app catalog is still loading',async()=>{
-  const f=fixture(), gate=deferred(), {os}=osFixture(gate.promise), h=harness({'42/api/os.js':{os}},f.globals), m=await h.get(shell+'startMenu7.js')
+  const f=fixture(), gate=deferred(), {os}=osFixture(gate.promise), h=harness({'42/api/os.js':{os},[shell+'settings.js']:{getShellSettings:async()=>({recent:[]})}},f.globals), m=await h.get(shell+'startMenu7.js')
   const a=m.toggleStartMenu7();f.event(f.win,'keydown',{key:'Escape'});gate.resolve();await a;assert.equal(f.doc.querySelector('.ui-start7'),null)
 })
 test('visible intervals pause, refresh on return and dispose listeners',async()=>{

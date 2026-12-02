@@ -7,6 +7,8 @@
 @import url("./assets/pointy-volume.css");
 @import url("./macos6/cursors.css");
 
+
+
 @font-face {
   font-family: Tomo;
   src:
@@ -57,6 +59,8 @@
 .theme--macos6,
 :root:not(.themed) {
   --theme: "macos6";
+  
+  --icons: "/42/themes/tribute/macos6/icons/";
 
   --button-bdi-url: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8" fill="rgb(0 0 0)"><path d="M3 0h2v1h-2zM1 1h2v1h-2zM5 1h2v1h-2zM1 2h1v1h-1zM6 2h1v1h-1zM0 3h1v1h-1zM7 3h1v1h-1zM0 4h1v1h-1zM7 4h1v1h-1zM1 5h1v1h-1zM6 5h1v1h-1zM1 6h2v1h-2zM5 6h2v1h-2zM3 7h2v1h-2z"/></svg>');
   --button-close-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" fill="rgb(0 0 0)"><path d="M0 0h11v1h-11zM0 1h1v1h-1zM10 1h1v1h-1zM0 2h1v1h-1zM10 2h1v1h-1zM0 3h1v1h-1zM10 3h1v1h-1zM0 4h1v1h-1zM10 4h1v1h-1zM0 5h1v1h-1zM10 5h1v1h-1zM0 6h1v1h-1zM10 6h1v1h-1zM0 7h1v1h-1zM10 7h1v1h-1zM0 8h1v1h-1zM10 8h1v1h-1zM0 9h1v1h-1zM10 9h1v1h-1zM0 10h11v1h-11z"/></svg>');

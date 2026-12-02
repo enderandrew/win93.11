@@ -90,6 +90,13 @@ export function initDiagnostics(os) {
       if (!e.defaultPrevented) diagnostics.record({ source: "Applications", title: "Window close requested", message: e.target.label || e.target.title || e.target.app?.command || "Unnamed window" })
     })
   })
+  for(const [type,title] of [["ui:dialog.pin-change","Always on Top"],["ui:dialog.shade-change","WindowShade"]]) {
+    win.addEventListener(type, ({detail})=>diagnostics.record({source:"Window Manager",title,message:detail?.value?"Enabled":"Disabled"}))
+  }
+  win.addEventListener("ui:window-tools.action", ({detail})=>{
+    const titles={taskview:"Task View opened",move:"Window moved to another desktop",reopen:"Application relaunch requested"}
+    if(Object.hasOwn(titles,detail?.kind))diagnostics.record({source:"Window Manager",title:titles[detail.kind],message:detail.command??(detail.desktop?`Desktop ${detail.desktop}`:"")})
+  })
   win.addEventListener("ui:visual.effect", ({detail}) => {
     const titles = { incineration: "Window incinerated", crt: "CRT display enabled", meltdown: "Simulated GPU meltdown", solitaire: "Solitaire shutdown completed" }
     if (!Object.hasOwn(titles, detail?.id)) return

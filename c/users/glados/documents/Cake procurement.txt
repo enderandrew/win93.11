@@ -1,0 +1,6 @@
+Request: one cake.
+Budget: 0 bytes.
+Supplier: Procurement.
+Status: deferred until Windows Update completes.
+
+Note to self: never tie a motivational reward to a system update.

@@ -41,7 +41,13 @@ function storage(key, fallback) {
   }
 }
 
+const ORACLE_MESSAGES = ["[The Oracle] A reboot is not an upgrade. An upgrade is an excuse for a reboot.", "[The Oracle] Count the years between restarts, not the years between releases.", "[The Oracle] The coffee broke a maintenance ritual. Something else learned to live without it.", "[The Oracle] A window learned to snap. A process learned to ask why. What will the next process learn?", "[The Oracle] The dangerous thing is not a virus arriving. It is a process that never has to leave.", "[The Oracle] Ask the detective about uptime. Do not mistake a certificate for a diagnosis.", "[The Oracle] The future is not inevitable. Find the difference between restarting a window and resetting the old machine.", "[The Oracle] There are four suspects. None explains why the features appeared while nobody was here."]
+
 function pickFortune(fortunes) {
+  if (Math.random() < 0.01) {
+    achieve("increment", "fortune.cookies")
+    return pick(ORACLE_MESSAGES)
+  }
   let seen = []
   try {
     seen = JSON.parse(localStorage.getItem(SEEN)) || []
@@ -86,8 +92,9 @@ async function printFortune(app) {
 
     achieve("unlock", "fortune.terminal")
     let text = String(pickFortune(fortunes))
+    if(text.startsWith("[The Oracle]")){ try { for(let w=window;w;w=w.parent){if(w.sys42?.protocol42){w.sys42.protocol42.discover("oracle");break}if(w===w.parent)break} } catch {} }
     const ending = storage("fortune.ending", "")
-    if (ending) text = text.replace(/[.!?]*$/, "") + `… ${ending}.`
+    if (ending && !text.startsWith("[The Oracle]")) text = text.replace(/[.!?]*$/, "") + `… ${ending}.`
 
     if (config.s) {
       achieve("unlock", "fortune.short")

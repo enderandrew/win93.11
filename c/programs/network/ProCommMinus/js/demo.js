@@ -1,6 +1,7 @@
 // The Dolphin's Lair: a pretend BBS that lives inside ProComm Minus, so there's
 // always something to call, even with no proxy and no internet.
 
+import { findProtocol } from "/42/api/os/protocol42.js"
 import { toCP437 } from "./cp437.js"
 
 // Windows 93.11 achievements (the list is in 42/api/os/achievements/catalog.js)
@@ -557,8 +558,8 @@ export class WOPR {
     }
     unlock("strangegame")
     return this.type(
-      "\r\nA STRANGE GAME.\r\nTHE ONLY WINNING MOVE IS\r\nNOT TO PLAY.\r\n\r\nHOW ABOUT A NICE GAME OF CHESS?\r\n\r\n" + col(8) + "(Windows 93.11 has Chess960. Try that instead.)" + col(10) + "\r\n",
-      () => setTimeout(() => this.hangup(), 1500),
+      "\r\nA STRANGE GAME.\r\nTHE ONLY WINNING MOVE IS\r\nNOT TO PLAY.\r\n\r\nHOW ABOUT A NICE GAME OF CHESS?\r\n\r\n" + col(12) + "*** INCOMING REMOTE CONTROL REQUEST ***\r\n*** LOCAL ARCHIVE REPLAY: 1993-12-12 ***\r\n" + col(10) + "REQUEST DENIED. NO REMOTE SESSION ESTABLISHED.\r\nMAINTENANCE WATCHDOG: RESET MISSED.\r\n\r\n" + col(8) + "(Windows 93.11 has Chess960. Try that instead.)" + col(10) + "\r\n",
+      () => { findProtocol()?.discover("wopr"); setTimeout(() => this.hangup(), 1500) },
     )
   }
 }

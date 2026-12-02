@@ -1,0 +1,20 @@
+{
+  "name": "Help and Support",
+  "command": "help93",
+  "description": "Search Windows 93.11 desktop help.",
+  "categories": [
+    "System",
+    "Utility"
+  ],
+  "solo": true,
+  "dialog": {
+    "width": 640,
+    "height": 460,
+    "resizable": true,
+    "maximizable": true,
+    "minimizable": true,
+    "pivot": "center"
+  },
+  "module": "./HelpSupport93.js",
+  "about": "./about.md"
+}

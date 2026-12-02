@@ -164,7 +164,7 @@ export async function post(env, logError, signal) {
     )
 
     if (Math.random() < 1 / 11) {
-      const eggs = ["Checking conventional memory: unconventional memory detected.", "Searching for Disk 93 of 11... not found, proceeding anyway.", "Checking for a better timeline... current timeline retained."]
+      const eggs = ["Checking conventional memory: unconventional memory detected.", "Searching for Disk 93 of 11... not found, proceeding anyway.", "Checking for a better timeline... current timeline retained.", "Historical maintenance flag 0042: coffee is not a supported peripheral.", "Checking operator attendance... welcome overdue."]
       line(`\n${eggs[Math.floor(Math.random() * eggs.length)]}\n`, "b-grey")
     }
 

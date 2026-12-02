@@ -1,0 +1,20 @@
+{
+  "name": "Screenshot Utility",
+  "command": "snapshot93",
+  "description": "Export static window PNG thumbnails.",
+  "categories": [
+    "System",
+    "Utility"
+  ],
+  "solo": true,
+  "dialog": {
+    "width": 640,
+    "height": 460,
+    "resizable": true,
+    "maximizable": true,
+    "minimizable": true,
+    "pivot": "center"
+  },
+  "module": "./Screenshot93.js",
+  "about": "./about.md"
+}

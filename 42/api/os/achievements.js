@@ -343,6 +343,9 @@ export async function initAchievements() {
     }, 300)
   })
   on("ui:dialog.snap", () => local.unlock("system.snap"))
+  on("ui:dialog.pin-change", ({ detail }) => { if(detail?.value) local.unlock("system.topWindow") })
+  on("ui:dialog.shade-change", ({ detail }) => { if(detail?.value) local.unlock("system.windowShade") })
+  on("ui:window-tools.action", ({ detail }) => { if(detail?.kind === "taskview") local.unlock("system.taskView") })
   on("ui:dialog.maximize", () => local.unlock("system.maximize"))
   on("ui:desktop.switch", () => local.unlock("system.desktops"))
   on("ui:trash.empty", () => local.unlock("system.trash"))
@@ -386,6 +389,7 @@ export async function initAchievements() {
 
   // themes: the html element carries a theme--<name> class
   const noteTheme = () => {
+    if (document.documentElement.classList.contains("w93-crimewire-theme")) return
     for (const c of document.documentElement.classList) {
       if (c.startsWith("theme--")) local.collect("system.themes", c.slice(7))
     }

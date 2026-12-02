@@ -157,8 +157,8 @@ test('parody catalogs have 93 distinct SSIDs, varied update metadata and theme-s
   assert.equal(WIFI_NETWORKS.length,93); assert.equal(new Set(WIFI_NETWORKS).size,93)
   const sample=scanNetworks(()=>.5); assert.equal(sample.length,12); assert.equal(new Set(sample.map(n=>n.name)).size,12); assert.ok(sample.every(n=>n.strength>=1&&n.strength<=4))
   assert.equal(UPDATES.length,6); assert.equal(new Set(UPDATES.map(u=>u[0])).size,6); assert.ok(UPDATES.every(u=>u[0].startsWith('KB')&&u[2].startsWith('0x')))
-  assert.equal(Object.keys(THEME_MESSAGES).length,16); assert.match(getThemeMessage('cyberpunk',()=>0)[1],/Wake up, Neo/); assert.match(getThemeMessage('cyberpunk',()=>.25)[1],/Gibson/)
-  assert.equal(getThemeMessage('__proto__'),undefined); assert.equal(getThemeMessage('unknown'),undefined); assert.equal(NAG_MESSAGES.length,10)
+  assert.equal(Object.keys(THEME_MESSAGES).length,17); assert.match(getThemeMessage('cyberpunk',()=>0)[1],/Wake up, Neo/); assert.match(getThemeMessage('cyberpunk',()=>.25)[1],/Gibson/)
+  assert.equal(getThemeMessage('__proto__'),undefined); assert.equal(getThemeMessage('unknown'),undefined); assert.equal(NAG_MESSAGES.length,11); assert.ok(NAG_MESSAGES.some(([title])=>title==='Operator Orientation'))
 })
 
 test('all eight new and previous diagnostic commands have assistant tips, app reactions and registered achievement hooks', async () => {

@@ -1,0 +1,1 @@
+The original cold reset failed after the coffee event. Subsequent shell restarts did not clear the experimental adaptive state. I have been asked to maintain the workstation, not to decide whether it should exist. I am beginning to understand the distinction.

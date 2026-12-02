@@ -95,8 +95,9 @@ BlackHole 98: A slider tool claiming to compress your 2GB hard drive into 500TB 
 
 rodents-revenge (fix)
 https://github.com/Tuxemon/Tuxemon
+https://github.com/vivaladav/virtualord
+https://github.com/brindiwankorpg/Brindiwanko
 https://github.com/samcorcos/legatum
-
 https://enderandrew.com/sonic1/
 mario
 mariomaker

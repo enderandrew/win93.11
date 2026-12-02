@@ -2,7 +2,7 @@
 import { getDesktopRealm } from "../env/realm/getDesktopRealm.js"
 const KEY = Symbol.for("windows93.11.notifications.v1")
 const LIMIT = 150
-export const ACTION_COMMANDS = Object.freeze(["eventvwr", "devmangler", "perfmon", "winsat", "storageinspect", "actioncenter", "wifi93", "winupdate93", "achievements", "controlpanel93", "restore93", "regedit93", "taskschd93", "useraccounts93", "crashreport93", "psr93", "fx", "editions93"])
+export const ACTION_COMMANDS = Object.freeze(["eventvwr", "devmangler", "perfmon", "winsat", "storageinspect", "actioncenter", "wifi93", "winupdate93", "achievements", "controlpanel93", "restore93", "regedit93", "taskschd93", "useraccounts93", "crashreport93", "psr93", "fx", "editions93", "help93", "welcome93", "clipboard93", "snapshot93", "crimewire"])
 const validAction = (value) => ACTION_COMMANDS.includes(value) ? value : undefined
 const str = (v, n) => String(v ?? "").slice(0, n)
 export function createInbox(storage, key = "w93.notifications", limit = LIMIT) {

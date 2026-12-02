@@ -7,7 +7,8 @@ let os
 const getOs = async () => (os ??= (await import("../../../api/os.js")).os)
 
 const RECENT = "w93.start7.recent"
-const DEFAULT_PINNED = ["explorer", "terminal", "catexplorer", "jspaint", "minesweeper", "solitude", "appearance", "taskmgr"]
+import {cleanPins, DEFAULT_START_PINS, startPinItems, moveBefore} from "./taskbarPreferences.js"
+import {getShellSettings} from "./settings.js"
 const LOGO = "/c/users/windows93/pictures/logo/windows93.svg"
 
 const CSS = /* css */ `
@@ -187,7 +188,7 @@ const CSS = /* css */ `
 /** Is a Vista or 7 theme on? (theme--windowsVista, theme--windows7…) */
 export function isSevenTheme() {
   for (const cls of document.documentElement.classList) {
-    if (/^theme--.*(vista|seven|7|aero)/i.test(cls)) return true
+    if (cls === "theme--windows12" || /^theme--.*(vista|seven|7|aero)/i.test(cls)) return true
   }
   return false
 }
@@ -243,6 +244,7 @@ async function allApps() {
 ------------- */
 
 let menuEl
+let menuLifetime
 let opening = false
 let generation = 0
 let styled = false
@@ -250,6 +252,7 @@ let styled = false
 function close() {
   generation++
   opening = false
+  menuLifetime?.abort()
   menuEl?.remove()
   menuEl = undefined
   removeEventListener("pointerdown", outside, true)
@@ -285,7 +288,7 @@ function button(cls, content, action) {
   return b
 }
 
-function appButton(app, { small = false } = {}) {
+function appButton(app, { small = false, pinned = false } = {}) {
   const img = new Image()
   img.src = (small ? app.icon16 : app.icon32) ?? app.icon16 ?? ""
   img.alt = ""
@@ -293,6 +296,17 @@ function appButton(app, { small = false } = {}) {
   const label = document.createElement("span")
   label.textContent = app.name
   const b = button(`ui-start7__item${small ? " small" : ""}`, [img, label], () => app.launch())
+  b.addEventListener('contextmenu', async e => {
+    e.preventDefault(); e.stopPropagation()
+    try { const os=await getOs(); const {pinMenuItem}=await import('./taskbarPins.js'); const {menu}=await import('../../layout/menu.js'); const items=[...await startPinItems(os,app.command),await pinMenuItem(app.command,os)].filter(Boolean); if(b.isConnected && items.length) await menu(items,{of:e,opener:b}) }
+    catch (err) { console.warn('Taskbar pin menu unavailable:',err) }
+  })
+  b.draggable = true
+  b.addEventListener('dragstart', e => { e.dataTransfer.setData('application/x-w93-app',app.command); e.dataTransfer.effectAllowed='copyMove' })
+  if(pinned) {
+    b.addEventListener('dragover',e=>{if(e.dataTransfer.types.includes('application/x-w93-app')){e.preventDefault();e.dataTransfer.dropEffect='move'}})
+    b.addEventListener('drop',async e=>{if(!e.dataTransfer.types.includes('application/x-w93-app'))return;e.preventDefault();e.stopPropagation();const command=e.dataTransfer.getData('application/x-w93-app');const state=await getShellSettings();const os=await getOs();if(os.apps.getManifest(command)?.command!==command)return;const pins=cleanPins(state.startPins,DEFAULT_START_PINS);if(!pins.includes(command)&&pins.length>=64)return;if(!pins.includes(command)){const item=(await startPinItems(os,command))[0];item?.action?.()}state.startPins=moveBefore(cleanPins(state.startPins,DEFAULT_START_PINS),command,app.command);window.dispatchEvent(new Event('ui:start.pins'))})
+  }
   b.dataset.appResult = "true"
   b.title = app.name
   return b
@@ -309,7 +323,9 @@ export async function toggleStartMenu7() {
     const apps = await allApps()
     if (token !== generation) return
     if (!isSevenTheme() || document.hidden || document.querySelector(".ui-screensaver")) return close()
-    buildMenu(os, apps)
+    const state = await getShellSettings()
+    if (token !== generation) return
+    buildMenu(os, apps, state)
     opening = false
   } catch (err) {
     if (token === generation) close()
@@ -317,7 +333,7 @@ export async function toggleStartMenu7() {
   }
 }
 
-function buildMenu(os, apps) {
+function buildMenu(os, apps, state) {
   if (!styled) {
     const style = document.createElement("style")
     style.id = "ui-start7-style"
@@ -331,6 +347,7 @@ function buildMenu(os, apps) {
 
   menuEl = document.createElement("div")
   const owner = menuEl
+  menuLifetime = new AbortController()
   menuEl.className = "ui-start7"
   menuEl.role = "dialog"
   menuEl.ariaLabel = "Start menu"
@@ -352,16 +369,16 @@ function buildMenu(os, apps) {
       .sort((a, b) => b[1] - a[1])
       .map(([name]) => byName.get(name))
       .filter(Boolean)
-    const pinned = DEFAULT_PINNED.map((c) => byCommand.get(c) ?? byName.get(c)).filter(Boolean)
+    const pinned = cleanPins(state.startPins,DEFAULT_START_PINS).map((c) => byCommand.get(c) ?? byName.get(c)).filter(Boolean)
     const seen = new Set()
     const items = []
-    for (const app of [...used, ...pinned]) {
+    for (const app of [...pinned, ...used]) {
       if (seen.has(app.name)) continue
       seen.add(app.name)
       items.push(app)
-      if (items.length >= 9) break
+      if (items.length >= Math.max(9,pinned.length)) break
     }
-    list.replaceChildren(...items.map((a) => appButton(a)))
+    list.replaceChildren(...items.map((a) => appButton(a,{pinned:pinned.includes(a)})))
     allBtn.textContent = "All Programs"
     allBtn.classList.remove("back")
   }
@@ -493,6 +510,7 @@ function buildMenu(os, apps) {
     ...(os.apps?.getManifest?.("wifi93") ? [["", "Wireless Networks", () => os.exec("wifi93")]] : []),
 
     ["", "Help and Support", () => {
+      if (os.apps?.getManifest?.("help93")) return os.exec("help93")
       const a = os.shell?.assistant
       if (!a) return
       if (a.visible) a.tip()
@@ -578,10 +596,16 @@ function buildMenu(os, apps) {
   const start = document.querySelector("#start")
   const r = start?.getBoundingClientRect() ?? { left: 0, top: innerHeight - 30 }
   const m = menuEl.getBoundingClientRect()
-  menuEl.style.left = `${Math.max(0, Math.min(r.left, innerWidth - m.width))}px`
-  menuEl.style.top = `${Math.max(0, r.top - m.height - 2)}px`
+  const centered = document.documentElement.classList.contains("theme--windows12")
+  menuEl.style.left = `${Math.max(0, Math.min(centered ? (innerWidth - m.width) / 2 : r.left, innerWidth - m.width))}px`
+  const edge = start?.closest?.('#taskbar')?.dataset.w93Edge
+  if (edge === 'left' || edge === 'right') {
+    menuEl.style.left = `${Math.max(0,Math.min(innerWidth-m.width,edge==='left'?r.right+2:r.left-m.width-2))}px`
+    menuEl.style.top = `${Math.max(0,Math.min(innerHeight-m.height,r.top))}px`
+  } else menuEl.style.top = `${Math.max(0, Math.min(innerHeight-m.height, r.top < m.height && r.bottom != null ? r.bottom+2 : r.top-m.height-2))}px`
   start?.setAttribute("aria-expanded", "true")
 
+  window.addEventListener("ui:start.pins",()=>{if(owner.isConnected)showFrequent()},{signal: menuLifetime.signal})
   showFrequent()
   addEventListener("pointerdown", outside, true)
   addEventListener("keydown", onKey, true)

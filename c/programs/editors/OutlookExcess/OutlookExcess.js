@@ -234,7 +234,7 @@ export async function renderApp(app) {
 
   /* ---------------- the mailbox ---------------- */
 
-  let messages = G.generateMailbox({ user: state.user })
+  let messages = G.generateMailbox({ user: state.user, completedAt: globalThis.sys42?.protocol42?.snapshot().completedAt ?? 0 })
   let folder = "root" // root = the start page
   let selected = null
   let findQuery = ""
@@ -1215,7 +1215,7 @@ export async function renderApp(app) {
 
   function refreshMailbox() {
     const keep = messages.filter((m) => m.senderId === "you")
-    messages = [...G.generateMailbox({ user: state.user }).filter((m) => m.senderId !== "you"), ...keep]
+    messages = [...G.generateMailbox({ user: state.user, completedAt: globalThis.sys42?.protocol42?.snapshot().completedAt ?? 0 }).filter((m) => m.senderId !== "you"), ...keep]
     selected = null
     showFolder(folder === "find" ? "inbox" : folder)
     ding()

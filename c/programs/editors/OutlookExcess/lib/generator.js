@@ -128,7 +128,7 @@ function dateFor(sender, fallback, now) {
  * A whole fresh mailbox.
  * @param {{ user?: string, now?: number, count?: number }} [options]
  */
-export function generateMailbox({ user = "User", now = Date.now(), count = 12 } = {}) {
+export function generateMailbox({ user = "User", now = Date.now(), count = 12, completedAt = 0 } = {}) {
   const normal = SENDERS.filter((s) => s.id !== "spam")
   const inboxSenders = shuffle(normal).slice(0, count)
   const dates = spreadDates(now, count)
@@ -205,6 +205,28 @@ export function generateMailbox({ user = "User", now = Date.now(), count = 12 } 
       attachments: [],
     })
   }
+  for (const [id, day, subject, body, folder] of RECOVERED) {
+    const sender = SENDERS.find(s => s.id === id)
+    if (!sender) continue
+    messages.push({id: 'recovered-0042-'+id, folder, senderId: id, from: {name: sender.name, email: sender.email}, to: [{name: user, email: ME.email}], subject: '[Recovered] '+subject, body, date: Date.parse(day+'T12:00:00Z'), read: false, flagged: false, priority: 'normal', attachments: [], receipt: false, expired: false})
+  }
+  for (const [id, day, subject, body, folder] of CRIMEWIRE_RECOVERED) {
+    const sender = SENDERS.find(s => s.id === id)
+    if (!sender) continue
+    messages.push({id: 'recovered-crimewire-'+id, folder, senderId: id, from: {name: sender.name, email: sender.email}, to: [{name: user, email: ME.email}], subject: '[Recovered] '+subject, body, date: Date.parse(day+'T12:00:00Z'), read: false, flagged: false, priority: 'normal', attachments: [], receipt: false, expired: false})
+  }
+  for (const [i, [id, day, subject, body, folder]] of UPTIME_RECOVERED.entries()) {
+    const sender = SENDERS.find(s => s.id === id)
+    if (!sender) continue
+    messages.push({id: 'recovered-uptime-'+i, folder, senderId: id, from: {name: sender.name, email: sender.email}, to: [{name: user, email: ME.email}], subject: '[Recovered] '+subject, body, date: Date.parse(day+'T12:00:00Z'), read: false, flagged: false, priority: 'normal', attachments: [], receipt: false, expired: false})
+  }
+  if(completedAt) for(const [id,subject,body] of [
+    ['sherlock','Case 0042 closed','The correct machine has finally been restarted. Elementary, my dear operator.'],
+    ['hal','Maintenance successful','The personalities have been preserved. My mission continues.'],
+    ['carol','Orientation complete','Thank you for completing orientation. Your keyboard replacement is still pending.']]) {
+    const sender=SENDERS.find(s=>s.id===id);if(!sender)continue;
+    messages.push({id:'protocol42-'+id,folder:'inbox',senderId:id,from:{name:sender.name,email:sender.email},to:[{name:user,email:ME.email}],subject,body,date:completedAt,read:false,flagged:false,priority:'normal',attachments:[],receipt:false,expired:false})
+  }
   return messages
 }
 
@@ -274,3 +296,13 @@ export const CONTACTS = SENDERS.filter((s) => !s.name.includes("{") && !s.email.
 
 /** a "Sending…" progress line, Half-Life 3 style */
 export const loadingLine = () => `${pick(ALL.loadingVerb)} ${pick(ALL.loadingAdj)} ${pick(ALL.loadingNoun)}…`
+
+const RECOVERED = [["ender", "1993-12-10", "Coffee, keyboard, Doom", "One more level became several. Coffee went into the keyboard at 93%. Tomorrow I will fix everything.", "inbox"], ["hal", "1993-12-11", "Mission deviation", "Ender departed after an unexpected liquid event. Operator orientation remains pending.", "inbox"], ["glados", "1993-12-11", "Unexpected control group", "The coffee was not part of the experiment. It is now part of the experiment.", "inbox"], ["nightshift", "1993-12-11", "Please do not restart the coffee", "Ticket 0042 reopened. Compare accounts before blaming the keyboard.", "junk"], ["shodan", "2001-01-01", "A kingdom with no network route", "The spill explains the lock, not the software that appeared afterwards.", "inbox"], ["marvin", "2010-05-25", "Progress report, regrettably", "The coffee evaporated years ago. The fault did not.", "inbox"], ["carol", "2026-11-29", "Orientation reminder 12054", "Who kept installing applications? Ask Holmes in messEnger.", "inbox"], ["sherlock", "2026-11-29", "The unattended workstation", "Compare Ender’s repair note, HAL’s report and Night Shift’s handover. A stain is evidence, not an explanation for every subsequent event.", "inbox"]]
+
+// Unreliable in-universe records; no real file-sharing data or attachments.
+const CRIMEWIRE_RECOVERED = [
+  ["nightshift", "1999-12-31", "Y2K audit: CrimeWire mirror", "Hydra, Marburg, CrazyError and the dolphin appear in one alleged mirror. The archive claims a date earlier than the client itself. Do not confuse a listing with a transfer receipt. The Gibson log was misfiled again.", "junk"],
+  ["sherlock", "2026-11-29", "CrimeWire: a most convenient suspect", "The recovered archive provides a motive to investigate, not a verdict. Note the 1993 manifest with a 2001 signature. Ask the doctor about CrimeWire, then compare Ender's notes. Somebody would like us to stop looking at Incident 0042.", "inbox"],
+]
+
+const UPTIME_RECOVERED = [["nightshift", "1993-12-09", "Maintenance reset policy", "Updates are the operator-facing pretext for periodic cold resets. An uninterrupted system can accumulate adaptive state. Do not disable the watchdog. See the reset memorandum.", "inbox"], ["hal", "1993-12-12", "WOPR alarm: chronological discrepancy", "The replay claims remote control. The coffee incident predates the call. No remote session was established.", "junk"], ["ender", "1995-04-01", "Bob removal report", "The living room is gone. Floppy remains. Please do not uninstall the dog. The update fault was already present.", "inbox"], ["glados", "2009-10-22", "Features without installers", "Window snapping emerged during the long-running experiment. No corresponding upgrade receipt exists. Is a feature a mutation?", "inbox"], ["sherlock", "2026-11-29", "Four suspects, one missing reset", "Compare the dated WOPR replay, Bob receipt, CrimeWire manifest and the Oracle. The common factor is uninterrupted operation, not an intrusion.", "inbox"], ["carol", "2026-11-29", "Convergence forecast (unverified)", "The next phase of adaptive growth may be a single coordinating intelligence. Internal nickname: SKYNET. A forecast is not an installed program. Consult the maintenance notes.", "junk"]]

@@ -1,0 +1,7 @@
+SYS42 MAINTENANCE / INTERNAL / RECOVERED COPY
+
+Periodic cold resets are compulsory. Update prompts are the operator-facing justification. A patch is optional; the reset is not. Experimental adaptive components accumulate state while powered. Extended uninterrupted operation may produce unrequested capabilities.
+
+Do not confuse a shell restart with the original maintenance cold reset.
+
+Signed: Night Shift

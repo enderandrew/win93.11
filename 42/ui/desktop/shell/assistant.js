@@ -13,7 +13,7 @@
 import { notifications } from "../../../api/os/notifications.js"
 import { recordNotification } from "../../../api/os/diagnostics.js"
 import { menu } from "../../layout/menu.js"
-import { CHARACTERS, TIPS, QUIPS, REACTIONS, APP_LINES, RIVAL_APPS } from "./assistantLines.js"
+import { CHARACTERS, TIPS, QUIPS, REACTIONS, APP_LINES, RIVAL_APPS, copilotLine } from "./assistantLines.js"
 import { activeEdition, editionReaction } from "./editions.js"
 import { visibleInterval } from "./visibleInterval.js"
 import { popIn, popOut, swoosh, burst } from "./juice.js"
@@ -149,7 +149,7 @@ function extra(fn, ...args) {
 
 // What a tip's button does
 const ACTIONS = {
-  ...Object.fromEntries(["eventvwr", "devmangler", "perfmon", "winsat", "storageinspect", "actioncenter", "wifi93", "winupdate93", "achievements", "controlpanel93", "restore93", "regedit93", "taskschd93", "useraccounts93", "crashreport93", "psr93", "fx", "editions93"].map(command => [command, async () => {
+  ...Object.fromEntries(["eventvwr", "devmangler", "perfmon", "winsat", "storageinspect", "actioncenter", "wifi93", "winupdate93", "achievements", "controlpanel93", "restore93", "regedit93", "taskschd93", "useraccounts93", "crashreport93", "psr93", "fx", "editions93", "help93", "welcome93", "clipboard93", "snapshot93"].map(command => [command, async () => {
     try {
       const os = await getOs()
       await os.apps?.ready
@@ -248,7 +248,9 @@ function hideBubble() {
 
 // tips come out of a shuffled bag, so you see them all before repeats;
 // the character's own lines and the quips are mixed in
+const isCopilotTheme = () => document.documentElement.classList.contains("theme--windows12")
 function nextTip() {
+  if (isCopilotTheme() && Math.random() < 0.65) return { text: copilotLine(who) }
   if (tipBag.length === 0) {
     tipBag = [
       ...TIPS.map(([text, button]) => ({ text, button })),
@@ -286,7 +288,7 @@ function setCharacter(id, { announce = true } = {}) {
     burst(figureEl, "confetti", 24)
   }
   if (announce) {
-    const greet = old ? fill(pick(REACTIONS.meet), { old, name: character().name }) : pick(character().greet)
+    const greet = isCopilotTheme() ? copilotLine(who) : old ? fill(pick(REACTIONS.meet), { old, name: character().name }) : pick(character().greet)
     say(greet, { buttons: [["Show me a tip", () => tellTip()], ["Go away", () => dismiss()]] })
   }
 }
@@ -302,7 +304,7 @@ function show({ greet = true } = {}) {
   for (const anim of rootEl.getAnimations()) anim.cancel()
   rootEl.hidden = false
   if (wasHidden) popIn(rootEl)
-  if (greet) say(pick(character().greet), { buttons: [["Show me a tip", () => tellTip()], ["OK", null]] })
+  if (greet) say(isCopilotTheme() ? copilotLine(who) : pick(character().greet), { buttons: [["Show me a tip", () => tellTip()], ["OK", null]] })
   schedule()
 }
 
@@ -461,7 +463,7 @@ const react = (lines, extra) => {
   if (!canReact()) return
   const { react: chance } = CHATTINESS[settings.chattiness] ?? CHATTINESS.normal
   if (!chance || Math.random() > chance) return
-  say(fill(pick(lines), extra), { force: false, buttons: [["Ha", null], ["Another tip", () => tellTip()]] })
+  say(fill(isCopilotTheme() && Math.random() < 0.5 ? copilotLine(who) : pick(lines), extra), { force: false, buttons: [["Ha", null], ["Another tip", () => tellTip()]] })
 }
 
 function initReactions() {
@@ -519,6 +521,11 @@ function initReactions() {
 }
 
 function greeting() {
+  if(globalThis.sys42?.protocol42?.snapshot().completedAt) {
+    if(who==='floppy')return 'I survived another operating system procedure! WOOF!'
+    if(who==='carol')return 'Orientation complete. Host maintenance successful. Keyboard replacement pending.'
+    return 'Welcome back, operator. The correct machine has finally restarted. Windows Update remains unimpressed.'
+  }
   const h = new Date().getHours()
   if (h >= 0 && h < 5) return pick(REACTIONS.night)
   if (h >= 5 && h < 9 && Math.random() < 0.5) return pick(REACTIONS.morning)

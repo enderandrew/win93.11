@@ -9,6 +9,8 @@
 :root:not(.themed) {
   --theme: "kde3";
 
+  --icons: "/42/themes/tribute/kde3/icons/";
+
   --theme-light: true;
   --theme-dark: false;
 
@@ -71,7 +73,7 @@
 
   /* --- Window Chrome (Plastik Header & Action Buttons) --- */
   ui-dialog {
-    background: var(--kde-base);
+	background: var(--kde-base);
     border: 1px solid var(--kde-border);
     border-radius: 4px 4px 0 0;
     overflow: hidden;

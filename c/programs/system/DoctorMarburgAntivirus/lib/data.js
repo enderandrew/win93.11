@@ -21,6 +21,14 @@ export const SEVERITY = {
 
 export const KNOWN_VIRUSES = [
   {
+    id: "crimewire",
+    match: /crime\s*wire/i,
+    name: "CrimeWire",
+    family: "Peer.To.Probably",
+    reason: "Probably safe, who knows? All the files are imaginary, but the color scheme seems to disagree.",
+    note: "Prescription: one reboot, or Disconnect & disinfect. Avoid coffee near the Gibson.",
+  },
+  {
     id: "crazyerror",
     match: /crazy\s*error/i,
     name: "CrazyError",
@@ -147,6 +155,10 @@ export const SHIELD_SPECIFIC = {
 }
 
 export const SHIELD_GENERIC = [
+  (n) => `${n} appears sentient. That is a premium feature, not a virus.`,
+  (n) => `${n} has been running for decades. Our warranty expired first.`,
+  (n) => `${n} may be Skynet. No signature found. Certified probably safe.`,
+  (n) => `${n} was not detected by our detector. Excellent work, detector.`,
   (n) => `${n} tried to open a window. Allowed this once.`,
   (n) => `${n} is using memory. Memories are personal. Allowed.`,
   (n) => `${n} blinked. Logged.`,

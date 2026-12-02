@@ -252,3 +252,17 @@ test('application release reconciliation skips identical shortcuts and icon link
   files.set(shortcut,'stale');files.delete(iconDest);await appsManager.updateAll()
   assert.equal(writes,1);assert.equal(links,1);assert.equal(typesSaves,2)
 })
+
+test('game preview chooses a visible nested playfield rather than a hidden scratch canvas', async()=>{
+  const f=snapshotFixture(),{frameCanvasPreview,snapshot}=await f.h.get('42/ui/desktop/shell/snapshot.js')
+  const canvas=(width,height,w,h)=>({width,height,localName:'canvas',getBoundingClientRect:()=>({width:w,height:h})})
+  const scratch=canvas(4096,4096,0,0), hud=canvas(32,16,32,16), game=canvas(1920,1080,960,540)
+  const frame=(canvases,frames=[])=>({getBoundingClientRect:()=>({width:960,height:540}),contentDocument:{querySelectorAll:s=>s==='canvas'?canvases:frames,defaultView:{getComputedStyle:()=>({display:'block',visibility:'visible',opacity:'1'})}}})
+  const outer=frame([scratch,hud],[frame([game])]);assert.ok(frameCanvasPreview(outer).startsWith('data:image/png'))
+  assert.deepEqual(f.sizes,[[360,203]])
+  const d=f.dialog([],[],[outer]);const svg=decodeURIComponent(snapshot(d,'icon'));assert.match(svg,/width="960" height="540"/);assert.match(svg,/object-fit:contain/);assert.ok(!svg.includes('Preview unavailable'))
+})
+
+test('inaccessible game frame uses a labelled fallback without touching its contents',async()=>{
+  const f=snapshotFixture(),{frameCanvasPreview,snapshot}=await f.h.get('42/ui/desktop/shell/snapshot.js');const frame={get contentDocument(){throw Error('cross-origin')},getBoundingClientRect:()=>({width:640,height:480})};assert.equal(frameCanvasPreview(frame),'');assert.match(decodeURIComponent(snapshot(f.dialog([],[],[frame]),'icon')),/Preview unavailable/);assert.equal(f.captures,0)
+})

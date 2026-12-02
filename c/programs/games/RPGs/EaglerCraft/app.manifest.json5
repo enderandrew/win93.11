@@ -1,0 +1,11 @@
+{
+  name: "EaglerCraft",
+  command: "eaglercraft",
+  description: "Javascript port of a popular sandbox crafting game.",
+  categories: ["Game", "Sandbox", "Crafting", "Survival"],
+
+  width: 1440,
+  height: 810,
+  
+  document: "./index.html",
+}

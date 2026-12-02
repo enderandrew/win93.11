@@ -7,6 +7,7 @@ const definitions = {
   windows9x: ["Plug and Pray Edition", "Now with fewer conventional memories.", "Plug and Pray", "devmangler"],
   windowsXP: ["Blissfully Unaware Edition", "A hill worth rebooting for.", "Genuine Disadvantage", "winupdate93"],
   windowsVista: ["Permission to Ask Edition", "Would you like permission to read this slogan?", "Security Theater", "actioncenter"],
+  windows12: ["Copilot Everywhere Edition", "Every icon is intelligent. None is identifiable.", "Copilot Everywhere", "actioncenter"],
   windows7: ["Professional-ish Edition", "Everything you remember, plus more questionable decisions.", "Action Center", "actioncenter"],
   amiga: ["Guru Meditation Edition", "Powered by imaginary custom chips.", "Workbench", "devmangler"],
   gnome2: ["Panel Discussion Edition", "Two panels. Zero committee consensus.", "Desktop Committee", "controlpanel93"],

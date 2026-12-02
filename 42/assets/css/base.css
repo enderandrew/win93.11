@@ -4488,3 +4488,62 @@ ui-icon[app] {
 .audio-patch-param-inlet--anchored.connected {
   visibility: visible;
 }
+
+/* Theme-aware Explorer navigation and auxiliary panes. */
+/* Compact Explorer controls: never wrap the navigation strip. */
+.explorer-modern { display:flex; flex-wrap:nowrap; align-items:center; gap:3px; flex:none; min-width:0; color:var(--panel-fg); background:var(--panel-bg); padding:2px 0; position:relative; overflow-x:auto; }
+.explorer-modern-tabs { display:flex; flex:1 1 0; min-width:28px; gap:2px; flex-wrap:nowrap; overflow-x:auto; scrollbar-width:thin; align-items:center; }
+.explorer-modern-tabs button { flex:0 0 auto; max-width:110px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; padding-inline:5px; }
+.explorer-modern-tabs button[aria-pressed="true"] { color:var(--highlight-fg); background:var(--highlight-bg); }
+.explorer-modern-actions { display:flex; flex:0 0 auto; align-items:center; gap:1px; }
+.explorer-modern .explorer-modern-icon,.explorer-modern .explorer-modern-tab-action { box-sizing:border-box; width:23px; min-width:0; height:23px; min-height:0; padding:2px; display:inline-flex; align-items:center; justify-content:center; }
+.explorer-modern .explorer-modern-icon[hidden] { display:none; }
+.explorer-modern-icon svg { width:15px; height:15px; flex:none; }
+.explorer-modern-breadcrumbs { display:flex; flex-wrap:wrap; gap:2px; }
+.explorer-modern-status:empty { display:none; }
+.explorer-modern-status { flex:none; max-width:100%; padding:2px 5px; background:var(--panel-bg); color:var(--panel-fg); border:1px solid var(--main-bdc); overflow-wrap:anywhere; }
+.explorer-modern-panel input[type=search] { width:min(100%,20em); }
+.explorer-modern-panel { flex: 0 1 35%; min-height: 0; overflow: auto; padding: 5px; color: var(--panel-fg); background: var(--panel-bg); border-top: 1px solid currentColor; overflow-wrap: anywhere; }
+.explorer-modern-panel[hidden] { display: none; }
+.explorer-modern-result { display: block; max-width: 100%; text-align: start; white-space: normal; overflow-wrap: anywhere; }
+
+/* Opt-in shell accessibility and compact desktop gadgets. */
+:root.w93-large-text { --font-sans-fs:16px!important; --font-mono-fs:16px!important; }
+:root.w93-large-icons { --icon-size:48px!important; }
+:root.w93-high-contrast { --main-bg:#000!important; --main-fg:#fff!important; --panel-bg:#000!important; --panel-fg:#fff!important; --document-bg:#000!important; --document-fg:#fff!important; --button-bg:#000!important; --button-fg:#fff!important; --field-bg:#000!important; --field-fg:#fff!important; --main-bdc:#fff!important; --main-accent-bg:#ff0!important; --main-accent-fg:#000!important; }
+:root.w93-high-contrast :focus-visible { outline:2px solid #ff0!important; }
+:root.w93-reduced-motion :is(ui-dialog,ui-icon,ui-taskbar,.w93-gadgets), :root.w93-reduced-motion :is(ui-dialog,ui-icon,ui-taskbar,.w93-gadgets)::before, :root.w93-reduced-motion :is(ui-dialog,ui-icon,ui-taskbar,.w93-gadgets)::after { animation-duration:0.01ms!important; transition-duration:0.01ms!important; }
+.w93-gadgets { position:fixed; inset-block-start:52px; inset-inline-end:48px; width:min(200px,45vw); max-height:calc(100dvh - 110px); overflow:auto; padding:6px; background:var(--panel-bg); color:var(--panel-fg); border:1px solid var(--main-bdc); z-index:1; }
+.w93-gadgets[hidden] { display:none!important; }
+.w93-gadgets header { display:flex; align-items:center; justify-content:space-between; font-weight:bold; }
+.w93-gadgets section { margin-top:5px; padding:6px; border:1px solid var(--main-bdc); background:var(--document-bg); color:var(--document-fg); }
+.w93-gadgets h3 { font-size:1em; margin:0 0 4px; }
+.w93-gadgets p { margin:4px 0; }
+.w93-gadgets textarea,.w93-gadgets progress { width:100%; box-sizing:border-box; }
+.w93-gadgets .w93-fish { font-size:1.5em; text-align:center; }
+
+/* Windows 93.11 Welcome Center: original W93 artwork, native theme colors. */
+.w93-welcome > .w93diag-header { display:none; }
+.w93-welcome .w93-welcome-hero { display:flex; gap:14px; align-items:center; padding:12px 14px; color:var(--document-fg); background:var(--document-bg); border:1px solid var(--main-bdc); }
+.w93-welcome-hero img { width:104px; height:85px; object-fit:contain; flex:0 0 auto; image-rendering:auto; }
+.w93-welcome-hero img[hidden],.w93-welcome-link img[hidden] { display:none; }
+.w93-welcome .w93-welcome-brand { font-size:clamp(18px, 3.6vw, 29px); letter-spacing:-.035em; font-weight:700; margin:0; }
+.w93-welcome-hero p { font-size:1.1em; }
+.w93-welcome-stripe { height:4px; flex:0 0 4px; background:linear-gradient(90deg,#ff00c8 0 33.33%,#00dce9 33.33% 66.66%,#d5fc00 66.66%); }
+.w93-welcome-intro { display:grid; gap:7px; padding:9px 12px; background:var(--document-bg); color:var(--document-fg); border:1px solid var(--main-bdc); }
+.w93-welcome .w93-welcome-intro h3 { border:0; padding:0; margin:0; font-size:1.25em; }
+.w93-welcome-links { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr)); gap:5px; }
+.w93-welcome .w93-welcome-link { display:flex; gap:8px; align-items:center; justify-content:flex-start; text-align:left; height:auto; min-height:48px; padding:6px; white-space:normal; }
+.w93-welcome-link img { width:32px; height:32px; flex:none; image-rendering:pixelated; object-fit:contain; }
+.w93-welcome-link span { min-width:0; display:flex; flex-direction:column; gap:2px; white-space:normal; overflow-wrap:anywhere; }
+.w93-welcome-link small { font-size:.85em; font-weight:normal; }
+.w93-welcome .w93-help-results section { padding:5px 0; }
+
+/* Compact file properties fallback and registered help application shortcuts. */
+.explorer-preview-properties-header {display:flex;align-items:center;gap:8px;overflow-wrap:anywhere}
+.explorer-preview-properties-header img {width:32px;height:32px;flex:none;object-fit:contain;image-rendering:pixelated}
+.explorer-preview-properties {display:grid;grid-template-columns:max-content minmax(0,1fr);gap:3px 9px;margin:4px 0}
+.explorer-preview-properties dt {font-weight:bold}
+.explorer-preview-properties dd {margin:0;overflow-wrap:anywhere;white-space:normal}
+.w93diag .w93-help-app-link {display:inline-flex;align-items:center;gap:5px;text-align:left;margin-top:4px;min-height:24px;white-space:normal}
+.w93-help-app-link img {width:16px;height:16px;flex:none;object-fit:contain;image-rendering:pixelated}

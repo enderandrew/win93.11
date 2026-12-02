@@ -1,7 +1,7 @@
 // Bounded, inert visual overlays. Never clone a live application or iframe.
 export function displayAllowed() {
   return !document.hidden && !globalThis.sys42?.safeMode && !globalThis.os?.safeMode &&
-    !matchMedia('(prefers-reduced-motion: reduce)').matches
+    !matchMedia('(prefers-reduced-motion: reduce)').matches && !globalThis.document?.documentElement?.classList?.contains?.('w93-reduced-motion')
 }
 export const VISUAL_BUDGETS = Object.freeze({
   low: { dpr: 1, pixels: 2_073_600, particles: 160, density: .3 },
@@ -9,7 +9,7 @@ export const VISUAL_BUDGETS = Object.freeze({
   high: { dpr: 2, pixels: 8_294_400, particles: 900, density: 1 },
 })
 export function visualQuality(preference = "auto") {
-  if (globalThis.sys42?.safeMode || globalThis.os?.safeMode || matchMedia('(prefers-reduced-motion: reduce)').matches || preference === 'off') return 'off'
+  if (globalThis.sys42?.safeMode || globalThis.os?.safeMode || matchMedia('(prefers-reduced-motion: reduce)').matches || globalThis.document?.documentElement?.classList?.contains?.('w93-reduced-motion') || preference === 'off') return 'off'
   if (Object.hasOwn(VISUAL_BUDGETS, preference)) return preference
   if ((navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4) return 'low'
   return innerWidth * innerHeight * (devicePixelRatio || 1) ** 2 > 8_294_400 ? 'medium' : 'high'

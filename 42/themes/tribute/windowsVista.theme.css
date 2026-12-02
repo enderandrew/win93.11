@@ -732,7 +732,7 @@
   ui-dialog {
     --vista-glass-bg: #8b9aa6;
     --vista-glass-opacity: 0.34;
-    overflow: visible;
+	overflow: visible;
     background: transparent;
     backdrop-filter: blur(8px) saturate(0.9) brightness(1.02);
     -webkit-backdrop-filter: blur(8px) saturate(0.9) brightness(1.02);

@@ -9,6 +9,8 @@
 :root:not(.themed) {
   --theme: "gnome2";
 
+  --icons: "/42/themes/tribute/gnome2/icons/";
+
   --theme-light: true;
   --theme-dark: false;
 
@@ -72,7 +74,7 @@
 
   /* --- Window Chrome (Metacity Header) --- */
   ui-dialog {
-    background: var(--cl-bg);
+	background: var(--cl-bg);
     border: 1px solid #4a4843;
     border-radius: 5px 5px 0 0;
     overflow: hidden;

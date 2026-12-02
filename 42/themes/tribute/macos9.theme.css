@@ -4,6 +4,8 @@
  */
 
 @import url("./assets/pixel-font-fix.css");
+@import url("./assets/pointy-volume.css");
+@import url("./macos6/cursors.css");
 
 @font-face {
   font-family: Tomo;
@@ -32,6 +34,8 @@
 .theme--macos6,
 :root:not(.themed) {
   --theme: "macos9";
+  
+  --icons: "/42/themes/tribute/macos9/icons/";
 
   --theme-light: true;
   --theme-dark: false;
@@ -255,7 +259,7 @@
 
   /* --- Window Chrome (Platinum Pinstripes) --- */
   ui-dialog {
-    border-radius: 5px 5px 0 0;
+	border-radius: 5px 5px 0 0;
     overflow: hidden;
     background: var(--mac-platinum-base);
     border: 1px solid var(--mac-border-frame);

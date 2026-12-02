@@ -1,0 +1,2 @@
+Aero Snap appeared without an installation receipt. Later, window previews, assistants, and virtual desktops appeared. The adaptive shell seems to imitate useful behavior.
+HAL asks about his mission. GLaDOS asks about her experiment. These are not listed in the original specification.

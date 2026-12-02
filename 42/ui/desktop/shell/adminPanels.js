@@ -58,6 +58,7 @@ export function controlPanel(app) {
       ["Appearance and personalization", [["appearance", "Appearance"], ["mixer", "Audio Mixer"], ["editions93", "Windows Editions"], ["fx", "FX / Visual Filters"], ["__saver", "Screen Savers"], ["actioncenter", "Action Center"]]],
       ["Administrative Fools", [["restore93", "System Restore"], ["regedit93", "Registry Editor"], ["taskschd93", "Scheduled Tasks"], ["useraccounts93", "User Accounts"], ["crashreport93", "Crash Reporting"], ["psr93", "Problem Steps Recorder"]]],
       ["System and Security Theater", [["devmangler", "Device Mangler"], ["eventvwr", "Event Viewer"], ["perfmon", "Performance Monitor"], ["winsat", "Windows Experience Indigestion"], ["storageinspect", "Storage Sense of Dread"], ["winupdate93", "Windows Update 93"], ["taskmgr", "Task Manager"], ["defrag", "Defrag"], ["scamdisk", "ScamDisk"]]],
+      ["Help and accessibility", [["welcome93", "Welcome Center"], ["help93", "Help and Support"], ["clipboard93", "Clipboard History"], ["snapshot93", "Screenshot Utility"]]],
       ["Network and Internet Misoptions", [["wifi93", "Wireless Networks"], ["catexplorer", "Cat Explorer"]]],
     ]
     root = controlPanelView(root, os, groups)
@@ -111,6 +112,8 @@ export function controlPanel(app) {
       closeEffect.addEventListener("change",()=>juice.set("closeEffect",closeEffect.value),{signal})
       window.addEventListener("ui:juice.change",sync,{signal}); sync()
     }
+    import("./sessionTools.js").then(({renderSessionSettings})=>renderSessionSettings(root,os,signal)).catch(error=>{if(!signal.aborted)status.textContent=errText(error)})
+    import("./discoveryTools.js").then(({renderDiscoverySettings})=>renderDiscoverySettings(root,os,signal)).catch(error=>{if(!signal.aborted)status.textContent=errText(error)})
     button(options, os.safeMode ? "Restart normally" : "Restart in Safe Mode", () => { if (window.confirm("Restart the desktop? Save your work first.")) restart(!os.safeMode) })
     button(options, "Shut Down…", () => os.shell?.showShutDownDialog())
     status.textContent = os.safeMode ? "Coward Mode: optional effects and automatic app startup are temporarily disabled." : "All settings are local to this installation or virtual profile, as supported by the existing setting."
@@ -181,7 +184,7 @@ export function systemRestore(app) {
 }
 
 const REGISTRY_KEYS = [["nags", "Parody Notifications"], ["trails", "Window Trails"], ["activated", "Fictional Windows Activation"]]
-const FICTITIOUS = [["EnableQuestionableDecisions", "1"], ["MaximumRegrets", "93"], ["CorporateSynergy", "Undefined"], ["BlameUser", "TRUE"]]
+const FICTITIOUS = [["EnableQuestionableDecisions", "1"], ["MaximumRegrets", "93"], ["CorporateSynergy", "Undefined"], ["BlameUser", "TRUE"], ["Incident0042", "COFFEE / maintenance lock (fictional)"], ["OriginalOperator", "OVERDUE"], ["UpgradeTarget", "Windows 93.11 (again)"]]
 export function registryEditor(app) {
   return panel(app, "Registry Editor — RegretEdit", "HKEY_CURRENT_USER exposes three real, validated shell preferences. HKEY_LOCAL_MASOCHISM is fictional and cannot modify real system settings.", (root, { signal }) => {
     const status = statusLine(root), run = guarded(status, signal), bar = tools(root)

@@ -2,6 +2,7 @@
 /* eslint-disable complexity */
 import "../media/picto.js"
 import { PIVOTS } from "../desktop/workspaces.js"
+import { stackIndex, canPinWindow, canShadeWindow } from "../desktop/shell/windowPolicy.js"
 import { Component } from "../../api/gui/Component.js"
 import { movable } from "../../api/gui/trait/movable.js"
 import { resizable } from "../../api/gui/trait/resizable.js"
@@ -408,10 +409,55 @@ export class DialogComponent extends Emittable(Component) {
   set z(value) {
     this.#z = Number(value)
     const z = String(value)
-    this.style.zIndex = z
-    if (this.backdropEl) this.backdropEl.style.zIndex = z
+    this.updateStackIndex()
     if (this.#lockZIndex !== undefined) this.#lockZIndex = z
   }
+
+  get stackZ() {
+    // Modal dialogs are attached directly to <html>, outside the workspace
+    // stacking context. Keep their normal global z-order below native menus.
+    if (this.parentElement?.localName !== "ui-workspace") return Number(this.z) || 0
+    return stackIndex(this.z, { pinned: this.alwaysOnTop, transient: this.dockable === false || this.getAttribute("role") === "alertdialog" })
+  }
+
+  updateStackIndex() {
+    this.style.zIndex = String(this.stackZ)
+    if (this.backdropEl) this.backdropEl.style.zIndex = String(this.stackZ)
+  }
+
+  get alwaysOnTop() { return this.hasAttribute("always-on-top") }
+  setAlwaysOnTop(value = !this.alwaysOnTop) {
+    value = Boolean(value)
+    if (value === this.alwaysOnTop) return true
+    if (value && !canPinWindow(this)) return false
+    this.toggleAttribute("always-on-top", value)
+    this.updateStackIndex()
+    dispatch(this, "ui:dialog.pin-change", { detail: { value } })
+    return true
+  }
+
+  get shaded() { return this.hasAttribute("window-shade") }
+  setWindowShade(value = !this.shaded) {
+    value = Boolean(value)
+    if (value === this.shaded) return true
+    if (value && !canShadeWindow(this)) return false
+    if (value) {
+      this.style.setProperty("--w93-shade-width", `${this.offsetWidth}px`)
+      // The content stays attached; do not destroy or recreate app iframes.
+      this.#shadeResize = this.resizable?.enabled
+      if (this.resizable) this.resizable.enabled = false
+      this.toggleAttribute("window-shade", true)
+      if (this.contains(document.activeElement)) this.headerEl?.querySelector("button")?.focus()
+    } else {
+      this.removeAttribute("window-shade")
+      this.style.removeProperty("--w93-shade-width")
+      if (this.resizable && this.#shadeResize !== undefined) this.resizable.enabled = this.#shadeResize
+      this.#shadeResize = undefined
+    }
+    dispatch(this, "ui:dialog.shade-change", { detail: { value } })
+    return true
+  }
+  #shadeResize
 
   #pivot = null
   get pivot() {
@@ -621,6 +667,10 @@ export class DialogComponent extends Emittable(Component) {
       for (const key of this.plan.skipSave) saveable.delete(key)
     }
 
+    if (this.hasAttribute("snapped")) {
+      // A zone is a temporary presentation, not the app's own geometry.
+      for (const key of ["width", "height", "x", "y"]) saveable.delete(key)
+    }
     if (saveable.size === 0) return
 
     if (this.#idleId) cancelIdleCallback(this.#idleId)
@@ -629,12 +679,13 @@ export class DialogComponent extends Emittable(Component) {
       const current = dialogsState[this.geometryKind]
       const next = { ...current }
 
-      if (saveable.has("x")) next.x = this.x
-      if (saveable.has("y")) next.y = this.y
-      if (saveable.has("width") && this.#width != null) {
+      const snapped = this.hasAttribute("snapped")
+      if (!snapped && saveable.has("x")) next.x = this.x
+      if (!snapped && saveable.has("y")) next.y = this.y
+      if (!snapped && saveable.has("width") && this.#width != null) {
         next.width = this.#width
       }
-      if (saveable.has("height") && this.#height != null) {
+      if (!snapped && saveable.has("height") && this.#height != null) {
         next.height = this.#height
       }
       if (saveable.has("maximized")) next.maximized = this.maximized
@@ -698,6 +749,7 @@ export class DialogComponent extends Emittable(Component) {
     const { animateMaximize } = this
 
     value = Boolean(value)
+    if (value && this.shaded) this.setWindowShade(false)
     this.toggleAttribute("maximized", value)
     if (this.#allowGeometryStateSave) this.saveMaximized()
     // if (this.app) this.app.state.dialog.maximized = value

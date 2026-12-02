@@ -29,6 +29,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 10px;
+  flex-wrap: wrap;
   padding: 4px 6px;
   font-size: 11px;
 }
@@ -95,6 +96,12 @@
     { id: 'glados',   data: 'gladosdata.js',   location: 'Aperture Labs',            shortLoc: 'Aperture',        bot: 'GLaDOS',              label: 'GLaDOS',           user: 'Chell' },
     { id: 'jjj',      data: 'jjjdata.js',      location: 'Daily Bugle Office',       shortLoc: 'Daily Bugle',     bot: 'J. Jonah Jameson',    label: 'J. Jonah Jameson', user: 'Peter Parker' },
     { id: 'sherlock', data: 'sherlockdata.js',   location: '221B Baker Street', shortLoc: '221B Baker St',   bot: 'Sherlock Holmes',     label: 'Holmes',           user: 'Dr. Watson' },
+    {"id": "hal9000", "data": "hal9000data.js", "location": "Mission Control", "shortLoc": "Mission Control", "bot": "HAL 9000", "label": "HAL 9000", "user": "Operator"},
+    {"id": "shodan", "data": "shodandata.js", "location": "Local Node", "shortLoc": "Local Node", "bot": "SHODAN", "label": "SHODAN", "user": "Operator"},
+    {"id": "marvin", "data": "marvindata.js", "location": "Idle Process", "shortLoc": "Idle Process", "bot": "Marvin", "label": "Marvin", "user": "Operator"},
+    {"id": "nightshift", "data": "nightshiftdata.js", "location": "Maintenance Desk", "shortLoc": "Maintenance Desk", "bot": "Night Shift", "label": "Night Shift", "user": "Operator"},
+    {"id": "ender", "data": "enderdata.js", "location": "Doom Break Room", "shortLoc": "Doom Break Room", "bot": "EnderAndrew", "label": "EnderAndrew", "user": "Operator"},
+    {"id": "carol", "data": "caroldata.js", "location": "Operator Assistance", "shortLoc": "Operator Assistance", "bot": "C.A.R.O.L.", "label": "C.A.R.O.L.", "user": "Operator"},
     // { id: 'bigfoot', data: 'bigfootdata.js', location: 'Bigfoot',                  shortLoc: 'Bigfoot',         bot: 'Bigfoot',     label: 'Bigfoot',           user: 'Mothman' },
   ];
 
@@ -114,6 +121,7 @@
     ['glados', /\bcake\b/i, 'cake'],
     ['hannibal', /fava|chianti/i, 'chianti'],
     ['sherlock', /moriarty/i, 'moriarty'],
+    ['sherlock', /\b(?:0042|coffee|incident)\b/i, 'coffeeprotocol'],
     ['jjj', /spider-?man/i, 'menace'],
     ['cheshire', /\bmad\b/i, 'mad'],
   ];
@@ -178,7 +186,10 @@
     userImg.alt = userImg.title = p.user;
   }
 
+  var conversationEpoch = 0;
   function switchPersona(p) {
+    ++conversationEpoch;
+    eliza = null;
     if (currentScriptTag && currentScriptTag.parentNode) {
       currentScriptTag.parentNode.removeChild(currentScriptTag);
     }
@@ -199,6 +210,8 @@
     currentScriptTag = script;
 
     script.onload = function() {
+      if (currentScriptTag !== script) return;
+      ElizaBot.prototype._dataParsed = false;
       applyPersona(p);
       eliza = new ElizaBot();
       eliza.capitalizeFirstLetter = true;
@@ -206,6 +219,7 @@
     };
 
     script.onerror = function() {
+      if (currentScriptTag !== script) return;
       output.innerHTML = '<strong>System:</strong> Failed to load data file for ' + p.location + '.';
     };
 
@@ -246,32 +260,39 @@
     }
   };
 
+  function protocolReply(persona, input) {
+    try { for(var w=window;w;w=w.parent){if(w.sys42?.protocol42)return w.sys42.protocol42.reply(persona,input);if(w===w.parent)break} } catch(e) {}
+    return null;
+  }
   function elizaStep() {
     if (!eliza) return false;
     var userinput = f.e_input.value;
     if (userinput != '') {
       var usr = document.createElement('div');
       var rpl = document.createElement('div');
-      var formattedInput = (window.$io && $io.str && $io.str.autolink) ? $io.str.autolink(userinput) : userinput;
-      usr.innerHTML = '<strong>you:</strong>   ' + formattedInput;
+      usr.textContent = 'you: ' + userinput;
 
-      var rrepl = eliza.transform(userinput);
+      var caseReply = protocolReply(currentPersona.id,userinput);
+      var rrepl = caseReply ?? eliza.transform(userinput);
 
       achieve('unlock', 'first');
       achieve('increment', 'messages');
       achieve('unlock', currentPersona.id);
-      achieve('collect', 'everyone', currentPersona.id);
+      if (PERSONAS.slice(0,6).some(p => p.id === currentPersona.id)) achieve('collect', 'everyone', currentPersona.id);
+      else achieve('collect', 'longwait', currentPersona.id);
       if (userinput.length >= 280) achieve('unlock', 'walloftext');
       if (eliza.quit) achieve('unlock', 'goodbye');
       SECRETS.forEach(function (s) {
         if (currentPersona.id === s[0] && s[1].test(userinput)) achieve('unlock', s[2]);
       });
-      rpl.innerHTML = '<strong>' + currentPersona.label + ':</strong> ' + format(rrepl);
+      if(caseReply !== null){rpl.style.whiteSpace='pre-wrap';rpl.textContent=currentPersona.label+': '+caseReply;}else rpl.innerHTML = '<strong>' + currentPersona.label + ':</strong> ' + format(rrepl);
 
       output.appendChild(usr);
       output.scrollTop = output.scrollHeight;
 
+      var epoch = conversationEpoch;
       setTimeout(function() {
+        if (epoch !== conversationEpoch) return;
         output.appendChild(rpl);
         output.scrollTop = output.scrollHeight;
         playAlert();

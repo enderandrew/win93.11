@@ -668,7 +668,7 @@ TODO: check https://winhistory.de/more/win95.htm
     --dialog-pa: 2px;
     --dialog-gap: 2px;
     --activity-border: var(--InactiveBorder);
-    box-shadow:
+	box-shadow:
       inset 1px 1px 0 0 var(--activity-border),
       inset -1px -1px 0 0 var(--activity-border),
       var(--bsh);

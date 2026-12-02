@@ -1,0 +1,17 @@
+.theme--windowsXP,
+.theme--windowsXP,
+:root:not(.themed) {
+
+  /* MARK: cursors
+  ---------------- */
+
+  --cursor-help: url("/42/themes/tribute/windowsXP/cursors/default_helpsel.cur"), help;
+  --cursor-wait: url("/42/themes/tribute/windowsXP/cursors/default_wait.cur"), wait;
+  --cursor-crosshair: url("/42/themes/tribute/windowsXP/cursors/default_cross.cur"), crosshair;
+  --cursor-move: url("/42/themes/tribute/windowsXP/cursors/default_move.cur"), move;
+  --cursor-no-drop: url("/42/themes/tribute/windowsXP/cursors/default_no.cur"), no-drop;
+  --cursor-not-allowed: url("/42/themes/tribute/windowsXP/cursors/default_no.cur"), not-allowed;
+
+  /* aliases */
+
+}

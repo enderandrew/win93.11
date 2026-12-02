@@ -8,6 +8,8 @@
 .theme--amiga,
 :root:not(.themed) {
   --theme: "amiga";
+  
+  --icons: "/42/themes/tribute/amiga/icons/";
 
   --theme-light: true;
   --theme-dark: false;
@@ -68,7 +70,7 @@
 
   /* --- Window Chrome (Amiga Title Strip & Bevel Frame) --- */
   ui-dialog {
-    background: var(--ami-gray);
+	background: var(--ami-gray);
     border: 2px solid;
     border-color: var(--ami-white) var(--ami-black) var(--ami-black) var(--ami-white);
     box-shadow: 2px 2px 0 var(--ami-black);

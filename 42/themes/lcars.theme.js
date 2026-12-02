@@ -3,9 +3,9 @@ import { colorPlans } from "./colorPlans.js"
 /** @returns {any} */
 export function getThemePlans() {
   return colorPlans({
-    "--main-fg": "Primary Text",
+    "--main-fg": "Readout Text",
     "--main-bg": "Bulkhead Black",
-    "--lc-amber": "LCARS Amber",
-    "--lc-violet": "LCARS Violet",
+    "--lc-orange": "Cerritos Orange",
+    "--lc-ice": "Telemetry Ice",
   })
 }

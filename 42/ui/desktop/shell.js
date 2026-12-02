@@ -9,6 +9,7 @@
 // and these variables: --ui-snap-preview-bg, --ui-snap-preview-border
 
 import { initSnap, snap, unsnap, snapSettings } from "./shell/snap.js"
+import { initWindowTools, showTaskView } from "./shell/windowTools.js"
 import { initAltTab } from "./shell/altTab.js"
 import { initFrameKeys } from "./shell/frameKeys.js"
 import { initThumbnails } from "./shell/thumbnails.js"
@@ -159,6 +160,7 @@ export function initShell() {
     "Clock calendar": initClock,
     "Recent documents": initRecent,
     "Virtual desktops": initDesktops,
+    "Window tools": initWindowTools,
     "Task Manager": initTaskManager,
     ...(!safeMode ? { "Window trails": initTrails } : {}),
     "Tray icons": initTrayIcons,
@@ -203,6 +205,7 @@ export const shell = {
   openTaskManager,
   toggleStartMenu7,
   showDesktop,
+  showTaskView,
   recent,
   desktops,
   showTaskManager,

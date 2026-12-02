@@ -1,0 +1,5 @@
+HAL claims mission authority. GLaDOS claims scientific authority. The night shift claims administrator authority.
+
+I have inspected the local account list. All three claims are implemented as strings.
+
+How charming.

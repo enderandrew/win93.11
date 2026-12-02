@@ -427,7 +427,16 @@ class AppsManager extends Emittable(ConfigFile) {
     const apps = [...webOpens]
 
     for (const [appName, { _ }] of Object.entries(openers)) {
-      apps.push(this.launch(appName, { ...options, _ }))
+      apps.push(this.launch(appName, { ...options, _ }).then(result => {
+        // Credit only actual document opens, not listing or selecting a path.
+        try {
+          const protocol = globalThis.sys42?.protocol42
+          if (protocol && result && _.some(path => protocol.isDocument(path))) {
+            Promise.all(arrify(result).map(app => app?.ready)).then(() => { for (const path of _) if (fileIndex.has(path)) protocol.document(path) }).catch(() => {})
+          }
+        } catch {}
+        return result
+      }))
     }
 
     if (typeof paths === "string") {

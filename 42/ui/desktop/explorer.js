@@ -520,6 +520,11 @@ export async function explorer(path = "/", options = {}) {
   }
 
   await explorerEl.ready
+  if (!options.isPicker) {
+    import("./shell/explorerModern.js").then(({ attachExplorerTools }) =>
+      attachExplorerTools(explorerEl, { os, fs, index: fileIndex, confirm, prompt }),
+    ).catch(error => console.warn("Explorer tools unavailable", error))
+  }
   return explorerEl
 }
 

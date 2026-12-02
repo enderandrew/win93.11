@@ -11,6 +11,8 @@
 :root:not(.themed) {
   --theme: "bob";
 
+  --icons: "/42/themes/bob/icons/";
+
   --theme-light: true;
   --theme-dark: false;
 
@@ -90,7 +92,7 @@
     border: 3px solid var(--clippy-border);
     border-radius: 12px;
     box-shadow: var(--dialog-bsh);
-    overflow: hidden;
+	overflow: visible;
   }
 
   .ui-dialog__header {

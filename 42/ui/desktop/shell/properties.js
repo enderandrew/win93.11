@@ -119,6 +119,7 @@ export function verdictFor(path, infos, { size, count } = {}) {
   if (path === "/trash/" || path === "/trash") return "Things you gave up on."
   if (path.endsWith("/")) {
     if (count === 0) return "Empty. Like a folder with no files in it."
+    if (!Number.isFinite(count)) return "Contains things. Open Properties for a census."
     return `Contains ${count} item${count === 1 ? "" : "s"} and ${pick(
       ["1 existential dread", "a faint smell of 1997", "no regrets", "a hidden .DS_Store, probably", "several bad decisions"],
       seed,
@@ -209,19 +210,19 @@ function row(label, value) {
   ]
 }
 
-export async function showProperties(selection) {
+export async function getPropertiesData(selection, { preview = false } = {}) {
   const paths = [selection].flat().filter(Boolean)
   if (paths.length === 0) return
 
   const single = paths.length === 1 ? paths[0] : undefined
   const isFolder = single?.endsWith("/")
   const infos = single ? await getIconFromPath(single, "32x32").catch(() => undefined) : undefined
-  const stats = await measure(paths)
+  const stats = preview ? { bytes: undefined, files: undefined, folders: undefined, partial: false } : await measure(paths)
 
   // for a folder: how full the disk it lives on really is (the browser's
   // storage for this site, the only disk there is)
   let disk
-  if (isFolder) {
+  if (isFolder && !preview) {
     try {
       const { usage, quota } = await navigator.storage.estimate()
       if (usage !== undefined && quota) {
@@ -229,6 +230,11 @@ export async function showProperties(selection) {
         disk = `${bytesize(usage)} used of ${bytesize(quota)} (${percent}% full)`
       }
     } catch {}
+  }
+  // Stored local blobs and ordinary shortcuts can report their size without
+  // fetching arbitrary remote media or walking a folder tree.
+  if (preview && single && !isFolder && (Array.isArray(fileIndex.get(single)) || (isShortcutPath(single) && !fileIndex.isLink(single)))) {
+    try { stats.bytes = (await fs.open(single))?.size } catch {}
   }
   const t = single ? times(single) : undefined
 
@@ -263,6 +269,26 @@ export async function showProperties(selection) {
 
   const hidden = single ? getBasename(isFolder ? single.slice(0, -1) : single).startsWith(".") : false
 
+  return { paths, single, isFolder, infos, stats, disk, t, name, location, target, typeLabel, verdict, hidden }
+}
+
+// Passive previews do not enumerate directory trees or fetch entire files.
+export async function getPropertiesPreview(path) {
+  const data = await getPropertiesData(path, { preview: true })
+  if (!data) return
+  const {name, infos, typeLabel, location, target, t, verdict, hidden, isFolder, stats} = data
+  return { name, image: infos?.image, verdict, rows: [
+    ["Type", typeLabel], ["Location", location], ...(target ? [["Target", target]] : []),
+    [isFolder ? "Contents" : "Size", Number.isFinite(stats.bytes) ? size(stats.bytes) : "Open Properties to measure"],
+    ["Created", formatTime(t?.b)], ["Modified", formatTime(t?.m)],
+    ["Accessed", formatTime(t?.a, "Never. Nobody visits.")], ["Hidden", hidden ? "Yes" : "No"],
+  ] }
+}
+
+export async function showProperties(selection) {
+  const data = await getPropertiesData(selection)
+  if (!data) return
+  const { paths, single, isFolder, infos, stats, disk, t, name, location, target, typeLabel, verdict, hidden } = data
   const general = {
     tag: ".rows.gap.pa",
     content: [

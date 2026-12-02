@@ -283,6 +283,8 @@
     const pick = (list) => list[Math.floor(Math.random() * list.length)]
 
     // Pick a fortune you haven't seen yet; start over once you've seen them all
+    const ORACLE_MESSAGES = ["[The Oracle] A reboot is not an upgrade. An upgrade is an excuse for a reboot.", "[The Oracle] Count the years between restarts, not the years between releases.", "[The Oracle] The coffee broke a maintenance ritual. Something else learned to live without it.", "[The Oracle] A window learned to snap. A process learned to ask why. What will the next process learn?", "[The Oracle] The dangerous thing is not a virus arriving. It is a process that never has to leave.", "[The Oracle] Ask the detective about uptime. Do not mistake a certificate for a diagnosis.", "[The Oracle] The future is not inevitable. Find the difference between restarting a window and resetting the old machine.", "[The Oracle] There are four suspects. None explains why the features appeared while nobody was here."]
+
     function pickFortune() {
       let seen = []
       try {
@@ -295,7 +297,7 @@
       try {
         localStorage.setItem(SEEN, JSON.stringify(seen))
       } catch {}
-      return fortunes[i]
+      return Math.random() < 0.01 ? pick(ORACLE_MESSAGES) : fortunes[i]
     }
 
     /* The back of the slip: lucky numbers, and a word of Chinese */
@@ -348,7 +350,7 @@
 
     // Break a two-sentence fortune between its sentences
     function showFortune(text) {
-      if (ending) text = text.replace(/[.!?]*$/, "") + `… ${ending}.`
+      if (ending && !text.startsWith("[The Oracle]")) text = text.replace(/[.!?]*$/, "") + `… ${ending}.`
       const front = $("front")
       front.textContent = ""
       const at = text.indexOf(". ")
@@ -363,6 +365,7 @@
       slip.classList.remove("flipped")
       slip.classList.toggle("stale-slip", stale)
       slip.hidden = false
+      if(text.startsWith("[The Oracle]")){ try { for(let w=window;w;w=w.parent){if(w.sys42?.protocol42){w.sys42.protocol42.discover("oracle");break}if(w===w.parent)break} } catch {} }
     }
 
     slip.addEventListener("click", () => {

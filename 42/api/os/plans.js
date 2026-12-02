@@ -175,6 +175,20 @@ export async function makeFileContextMenu({ selection, includeApps = true }) {
   if (selection.length === 0 || selection[0] === "") return []
   const isInTrash = selection[0].startsWith("/trash/")
   const appItems = includeApps ? await makeAppContextMenu(selection) : []
+  let pinItem
+  let startItems = []
+  if (!isInTrash && includeApps && selection.length === 1 && /\.desktop$/i.test(selection[0])) {
+    try {
+      const infos = await getIconFromPath(selection[0], '16x16')
+      if (infos?.command && !infos.link && !infos.url) {
+        const {pinMenuItem} = await import('../../ui/desktop/shell/taskbarPins.js')
+        pinItem = await pinMenuItem(infos.command)
+        const {getOs} = await import("../../ui/desktop/shell/settings.js")
+        const {startPinItems} = await import("../../ui/desktop/shell/taskbarPreferences.js")
+        startItems = await startPinItems(await getOs(),infos.command)
+      }
+    } catch {} // optional desktop integration must never break file menus
+  }
   return [
     { ...actions.launchFile.meta, action: () => actions.launchFile(selection) },
     ...(await makeOpenedFileContextMenu({ selection })),
@@ -182,7 +196,9 @@ export async function makeFileContextMenu({ selection, includeApps = true }) {
     { ...actions.exportFile.meta, action: () => actions.exportFile(selection) },
     "---",
     ...appItems,
-    ...(appItems.length > 0 ? ["---"] : []),
+    ...(pinItem ? [pinItem] : []),
+    ...startItems,
+    ...(appItems.length > 0 || pinItem || startItems.length ? ["---"] : []),
     isInTrash
       ? {
           ...actions.deleteFile.meta,

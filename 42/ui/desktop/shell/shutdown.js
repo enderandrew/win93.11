@@ -108,6 +108,7 @@ async function run(choice, { forceUpdates = false } = {}) {
     case "shutdown": {
       if (restarting) return
       restarting = true
+      window.dispatchEvent(new Event("ui:desktop.shutdown"))
       await playSolitaireExit()
       document.querySelector("#desktop ui-folder")?.classList.add("invisible")
       await sleep(400)

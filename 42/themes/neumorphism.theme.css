@@ -128,6 +128,8 @@ TODO: glass ui https://codepen.io/Petr-Knoll/pen/QwWLZdx
     [type="reset"],
     [type="submit"]),
   button {
-    :not(.cols,.rows) > & { margin-inline-end: 0.2rem; }
+    :not(.cols, .rows) > :is(.button, button, input[type="button"], input[type="reset"], input[type="submit"]) {
+      margin-inline-end: 0.2rem;
+    }
   }
 }

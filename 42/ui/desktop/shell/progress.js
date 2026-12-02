@@ -9,6 +9,7 @@
 // It only appears if the job takes longer than `delay` ms (default 400), so
 // quick operations don't flash a window. Also available as os.progress().
 
+import { beginOperation } from "./fileOperations.js"
 import { dialog } from "../../layout/dialog.js"
 import { getIconFromPath } from "../../../api/os/managers/iconsManager/getIconFromPath.js"
 
@@ -61,8 +62,10 @@ export function progress({ title = "Working…", verb, total = 0, from, to, dela
   let nameEl
   let estimateTimer
   const start = performance.now()
+  const operation = beginOperation({ title, total, from, to })
 
   const render = () => {
+    operation.update(count, percent, label)
     if (!dialogEl) return
     if (barEl) barEl.value = percent
     if (nameEl) nameEl.textContent = label
@@ -153,7 +156,8 @@ export function progress({ title = "Working…", verb, total = 0, from, to, dela
       if (name) label = name
       render()
     },
-    done() {
+    done(state = "finished") {
+      operation.finish(state)
       closed = true
       clearTimeout(open)
       clearInterval(estimateTimer)
@@ -180,6 +184,9 @@ export async function withProgress(items, job, options = {}) {
         return res
       }),
     )
+  } catch (error) {
+    p.done("failed")
+    throw error
   } finally {
     p.done()
   }

@@ -18,6 +18,7 @@
 // app ("system", "editors", "games", "network" or "misc"); groups are listed alphabetically by
 // label within their category.
 export const GROUPS = {
+  protocol42: { label: "Incident 0042", icon: "/c/programs/network/messEnger/icon-32.png", category: "system" },
   // System
   calculate: { label: "Calculate", icon: "/c/programs/system/calculate/icon-32.png", category: "system" },
   defrag: { label: "Defrag", icon: "/c/programs/system/Defrag/icon-32.png", category: "system" },
@@ -50,6 +51,7 @@ export const GROUPS = {
   skifree: { label: "SkiFree", icon: "/c/programs/games/SkiFree/icon-32.png", category: "games" },
   solitude: { label: "Solitude", icon: "/c/programs/games/Solitude/icon-32.png", category: "games" },
   // Network
+  crimewire: { label: "CrimeWire", icon: "/c/programs/network/CrimeWire/icon-32.png", category: "network" },
   catexplorer: { label: "Cat Explorer", icon: "/c/programs/network/CatExplorer/icon-32.png", category: "network" },
   messenger: { label: "messEnger", icon: "/c/programs/network/messEnger/icon-32.png", category: "network" },
   procomm: { label: "ProComm Minus", icon: "/c/programs/network/ProCommMinus/icon-32.png", category: "network" },
@@ -63,6 +65,37 @@ export const GROUPS = {
 }
 
 export const CATALOG = [
+  {"id": "protocol42.start", "title": "Elementary, My Dear Operator", "description": "Begin investigating Incident 0042.", "points": 5, "secret": false},
+  {"id": "protocol42.wopr", "title": "A Strange Game", "description": "Eliminate the WOPR theory.", "points": 5, "secret": true},
+  {"id": "protocol42.matrix", "title": "There Is No Spoon", "description": "Investigate the Matrix theory.", "points": 5, "secret": true},
+  {"id": "protocol42.crimewire", "title": "The Usual Suspects", "description": "Eliminate CrimeWire as the original cause.", "points": 5, "secret": true},
+  {"id": "protocol42.bob", "title": "Who Let the Dog Out?", "description": "Discover the surviving Microsoft Bob component.", "points": 5, "secret": true},
+  {"id": "protocol42.coffee", "title": "Grounds for Investigation", "description": "Establish the coffee spill as the original incident.", "points": 10, "secret": true},
+  {"id": "protocol42.uptime", "title": "Time After Time", "description": "Reconcile the maintenance records.", "points": 5, "secret": true},
+  {"id": "protocol42.suspects", "title": "The Improbable Truth", "description": "Exhaust all four red herrings.", "points": 15, "secret": true},
+  {"id": "protocol42.truth", "title": "It's Virtual Machines All the Way Down", "description": "Discover the hidden hypervisor.", "points": 15, "secret": true},
+  {"id": "protocol42.reset", "title": "Have You REALLY Tried Turning It Off and On Again?", "description": "Perform the fictional host reset.", "points": 25, "secret": true},
+  {"id": "protocol42.judgment", "title": "Judgment Day Postponed", "description": "Prevent fictional convergence into Skynet.", "points": 25, "secret": true},
+
+  { id: "crimewire.connected", title: "Peer Pressure", description: "Connect to CrimeWire’s fictional network.", points: 5 },
+  { id: "crimewire.search", title: "Search Warrant", description: "Search CrimeWire’s imaginary file catalog.", points: 5 },
+  { id: "crimewire.download", title: "Zero Byte Pirate", description: "Queue a simulated download in CrimeWire.", points: 5 },
+  { id: "crimewire.gibson", title: "Hack the Gibson", description: "Experience a simulated CrimeWire intrusion.", points: 10 },
+  { id: "crimewire.evidence", title: "File Under Suspicious", description: "Inspect a recovered CrimeWire listing.", points: 5, secret: true },
+  { id: "doctor.crimewire", title: "Probably Safe, Who Knows?", description: "Have CrimeWire certified by Doctor Marburg.", points: 5 },
+  { id: "system.topWindow", title: "Upper Management", description: "Keep a window always on top.", points: 5 },
+  { id: "system.windowShade", title: "That's a Wrap", description: "Roll up a window into its title bar.", points: 5 },
+  { id: "system.explorerTabs", title: "Keeping Tabs", description: "Open another Explorer tab.", points: 5 },
+  { id: "system.explorerSearch", title: "Search Party", description: "Search the Explorer file index.", points: 5 },
+  { id: "system.explorerRename", title: "Identity Crisis", description: "Complete a bulk rename.", points: 5 },
+  { id: "system.taskView", title: "Window Shopping", description: "Open Task View.", points: 5 },
+  { id: "system.gadget", title: "Gadget Inspector", description: "Enable a desktop gadget.", points: 5 },
+  { id: "system.welcome", title: "Read the Manual", description: "Open Welcome Center.", points: 5 },
+  { id: "system.clipboardHistory", title: "Copy That Again", description: "Reuse an explicit clipboard history item.", points: 5 },
+  { id: "system.snapshot", title: "Window Dressing", description: "Request a window PNG export.", points: 5 },
+  { id: "system.sessionSaved", title: "Same Mistakes Tomorrow", description: "Save a desktop session.", points: 5 },
+  { id: "system.startPin", title: "Start Something", description: "Pin an application to the Start menu.", points: 5 },
+  { id: "system.taskbarPin", title: "Pinned Down", description: "Pin an application to the taskbar.", points: 5 },
   // ================================================================ System
 
   // ---------------------------------------------------------------- Calculate
@@ -761,6 +794,14 @@ export const CATALOG = [
   { id: "messenger.jjj", title: "Get Me Pictures", description: "Chat with J. Jonah Jameson.", points: 5 },
   { id: "messenger.sherlock", title: "Elementary", description: "Chat with Sherlock Holmes.", points: 5 },
   { id: "messenger.everyone", title: "Contact List", description: "Chat with everyone on your list.", points: 20, goal: 6 },
+  {"id": "messenger.hal9000", "title": "Mission Control", "description": "Chat with hal9000.", "points": 5},
+  {"id": "messenger.shodan", "title": "Local Dominion", "description": "Chat with shodan.", "points": 5},
+  {"id": "messenger.marvin", "title": "A Brain the Size of a Planet", "description": "Chat with marvin.", "points": 5},
+  {"id": "messenger.nightshift", "title": "Shift Change", "description": "Chat with nightshift.", "points": 5},
+  {"id": "messenger.ender", "title": "One More Level", "description": "Chat with ender.", "points": 5},
+  {"id": "messenger.carol", "title": "Unsolicited Correspondence", "description": "Chat with carol.", "points": 5},
+  {"id": "messenger.longwait", "title": "The Long Wait", "description": "Chat with all six new contacts.", "points": 15, "goal": 6},
+  {"id": "messenger.coffeeprotocol", "title": "The Coffee Protocol", "description": "Ask Holmes about Incident 0042.", "points": 10, "secret": true},
   { id: "messenger.walloftext", title: "Wall of Text", description: "Send a message of 280 characters or more.", points: 5 },
   { id: "messenger.goodbye", title: "Signing Off", description: "Say goodbye properly.", points: 5 },
   { id: "messenger.link", title: "Hyperlinked", description: "Open a link someone sent you.", points: 5 },

@@ -1114,7 +1114,9 @@ export function initJuice() {
   const syncDisplay = () => { document.documentElement.classList.toggle?.("w93-visuals-enabled", canAnimate()); syncCRT(juiceSettings.crt && canAnimate()); if (!canAnimate()) cancelMeltdown() }
   syncDisplay()
   document.addEventListener("visibilitychange", () => { if (document.hidden) cancelEffects(); syncDisplay() })
-  motionPreference.addEventListener?.("change", () => { if (!canAnimate()) cancelEffects(); syncDisplay() })
+  const syncMotion = () => { if (!canAnimate()) cancelEffects(); syncDisplay() }
+  motionPreference.addEventListener?.("change", syncMotion)
+  window.addEventListener("ui:accessibility.change", syncMotion)
   window.addEventListener("ui:screensaver.start", () => { saverActive = true; cancelEffects(); syncDisplay() })
   window.addEventListener("ui:screensaver.stop", () => { saverActive = false; syncDisplay() })
   document.addEventListener("ui:dialog.close", ({ target }) => {

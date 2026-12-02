@@ -1,10 +1,13 @@
 {
-  users: [
+  "users": [
     "windows93",
-	"ender",
-	"glados",
-	"hal9000"
+    "ender",
+    "glados",
+    "hal9000",
+    "shodan",
+    "marvin",
+    "nightshift"
   ],
-  loggedOut: "windows93",
-  activeUser: "windows93"
+  "loggedOut": "windows93",
+  "activeUser": "windows93"
 }

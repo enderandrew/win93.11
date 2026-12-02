@@ -1,7 +1,8 @@
 /**
- * Name: LCARS 2366 Tactical
+ * Name: LCARS 2380 Lower Decks
  * Parody OS Theme: Windows 93.11
- * Style: Library Computer Access and Retrieval System (Starfleet Edition)
+ * Style: USS Cerritos / Star Trek: Lower Decks LCARS 2380 Interface
+ * Reference: https://www.thelcars.com/themes/lower-decks.html
  */
 
 .theme--lcars,
@@ -10,22 +11,27 @@
   --theme-light: false;
   --theme-dark: true;
 
-  --lc-black: #030408;
-  --lc-panel: #090d16;
-  --lc-amber: #ff9900;
-  --lc-gold: #ffcc66;
-  --lc-peach: #ff9966;
-  --lc-salmon: #cc6666;
-  --lc-violet: #9999ff;
-  --lc-sky: #6699ff;
-  --lc-alert: #ff3333;
+  --icons: "/42/themes/lcars/icons/";
 
-  --main-fg: var(--lc-gold);
+  /* --- Lower Decks 2380 Color Palette --- */
+  --lc-black: #000000;
+  --lc-panel: #080a0f;
+  --lc-orange: #ff6600;
+  --lc-tangerine: #ff8822;
+  --lc-gold: #ffbb33;
+  --lc-tomato: #ee4433;
+  --lc-coral: #ff6655;
+  --lc-ice: #66ccff;
+  --lc-blue: #3388ff;
+  --lc-cream: #fff3d6;
+  --lc-alert: #ff2222;
+
+  --main-fg: var(--lc-cream);
   --main-bg: var(--lc-black);
-  --main-accent-bg: var(--lc-amber);
+  --main-accent-bg: var(--lc-orange);
 
-  --caret-color: var(--lc-amber);
-  --highlight-bg: var(--lc-amber);
+  --caret-color: var(--lc-gold);
+  --highlight-bg: var(--lc-orange);
   --highlight-fg: var(--lc-black);
 
   --panel-bg: var(--lc-panel);
@@ -41,44 +47,68 @@
 
   --font-sans: "Segoe UI", "Trebuchet MS", Arial, sans-serif;
   --font-sans-fs: 12px;
-  --heading-ff: "Arial Narrow", "Segoe UI", sans-serif;
-  --heading-lh: 1.1;
+  --heading-ff: "Arial Narrow", "Impact", "Segoe UI", sans-serif;
+  --heading-lh: 1.08;
   --button-ff: var(--heading-ff);
   --button-fs: 12px;
   --icon-fs: 10px;
-  --desktop__icon-bg: rgba(9, 13, 22, 0.85);
+  --desktop__icon-bg: rgba(0, 0, 0, 0.82);
 
   --disabled-opacity: 0.38;
-  --control-transition: all 0.14s ease-out;
+  --control-transition: all 0.12s ease-out;
   --control-focus-ol: none;
 
+  /* Segmented 2380 Telemetry Progress Bar */
   --progress__value-bg: repeating-linear-gradient(
     90deg,
-    var(--lc-amber) 0px,
-    var(--lc-amber) 14px,
-    transparent 14px,
-    transparent 18px
+    var(--lc-orange) 0px,
+    var(--lc-orange) 12px,
+    transparent 12px,
+    transparent 15px,
+    var(--lc-gold) 15px,
+    var(--lc-gold) 27px,
+    transparent 27px,
+    transparent 30px
   );
-  --range__track-inactive-bg: rgba(255, 153, 0, 0.2);
-  --range__thumb-bg: var(--lc-gold);
-  --range__thumb-bdc: var(--lc-amber);
-  --range__thumb-w: 18px;
+  --range__track-inactive-bg: rgba(255, 102, 0, 0.22);
+  --range__thumb-bg: var(--lc-ice);
+  --range__thumb-bdc: var(--lc-black);
+  --range__thumb-w: 20px;
   --range__thumb-h: 12px;
   --range__thumb-bdr: 999px;
 
+  /* Red Alert Override */
   .ui-dialog-alert--error,
   .ui-dialog--combat,
   .ui-dialog[data-alert="true"] {
-    --main-fg: #ffaaaa;
+    --main-fg: #ffcccc;
     --bdc: var(--lc-alert);
-    --fg: #ffaaaa;
+    --fg: #ffcccc;
     --button-fg: var(--lc-black);
     --button-bg: var(--lc-alert);
     --button-bdc: var(--lc-alert);
     --inset-shallow-bdc: var(--lc-alert);
-    filter: drop-shadow(0 0 12px rgba(255, 51, 51, 0.45));
+    border-color: var(--lc-alert);
+    box-shadow: 0 0 14px rgba(255, 34, 34, 0.55);
   }
 
+  /* Desktop Icons */
+  .ui-icon,
+  ui-icon {
+    color: var(--lc-cream);
+    text-shadow: 0 1px 2px #000000;
+
+    &:hover,
+    &:focus,
+    &.selected {
+      background: rgba(255, 102, 0, 0.22);
+      outline: 2px solid var(--lc-gold);
+      border-radius: 8px;
+      color: var(--lc-gold);
+    }
+  }
+
+  /* Inputs & Data Readout Boxes */
   select,
   textarea,
   meter,
@@ -96,54 +126,64 @@
     [type="submit"]),
   .field {
     background: var(--lc-black);
-    border: 2px solid var(--lc-violet);
-    border-radius: 12px;
+    border: 2px solid var(--lc-ice);
+    border-radius: 10px;
     color: var(--lc-gold);
     padding: 3px 10px;
+
+    &:focus {
+      border-color: var(--lc-orange);
+      color: var(--lc-cream);
+    }
   }
 
+  /* LCARS 2380 Pill Action Buttons */
   .button,
   input:is([type="button"], [type="reset"], [type="submit"]),
   button {
     border: none;
     border-radius: 999px;
-    background: var(--lc-amber);
+    background: var(--lc-orange);
     color: var(--lc-black);
     font-family: var(--button-ff);
     font-weight: 700;
-    letter-spacing: 0.8px;
+    letter-spacing: 0.9px;
     text-transform: uppercase;
-    padding: 4px 14px;
+    padding: 4px 15px;
     transition: var(--control-transition);
 
     &:hover {
       background: var(--lc-gold);
-      filter: brightness(1.08);
+      color: var(--lc-black);
     }
 
     &:active {
-      background: var(--lc-peach);
+      background: var(--lc-ice);
+      color: var(--lc-black);
       transform: scale(0.98);
     }
   }
 
+  /* Titlebar Window Control Pills */
   .ui-dialog__button {
     border-radius: 999px;
-    background: var(--lc-salmon);
+    background: var(--lc-tomato);
     color: var(--lc-black);
+    font-weight: 700;
     padding: 0 8px;
     min-width: 22px;
     height: 16px;
+    margin-left: 3px;
 
     &:hover {
-      background: var(--lc-gold) !important;
+      background: var(--lc-ice) !important;
       color: var(--lc-black) !important;
     }
   }
 
   input[type="checkbox"],
   input[type="radio"] {
-    accent-color: var(--lc-amber);
+    accent-color: var(--lc-orange);
     border-radius: 4px;
   }
 
@@ -151,47 +191,55 @@
     border-radius: 999px;
   }
 
+  /* Lower Decks Swept Left-Elbow Fieldsets */
   fieldset:not([role="none"]) {
-    border: 2px solid var(--lc-peach);
-    border-top-left-radius: 18px;
-    border-bottom-left-radius: 18px;
+    border: 2px solid var(--lc-tangerine);
+    border-left-width: 10px;
+    border-top-left-radius: 20px;
+    border-bottom-left-radius: 20px;
     border-right: none;
-    background: rgba(255, 153, 102, 0.04);
-    padding: 8px 10px 8px 16px;
+    background: rgba(255, 102, 0, 0.04);
+    padding: 8px 10px 8px 14px;
 
     legend {
-      background: var(--lc-peach);
+      background: var(--lc-gold);
       color: var(--lc-black);
       font-family: var(--heading-ff);
       font-weight: 700;
       text-transform: uppercase;
       border-radius: 999px;
       padding: 1px 10px;
-      letter-spacing: 0.8px;
+      letter-spacing: 0.9px;
     }
   }
 
-  --dialog-backdrop-bg: rgba(3, 4, 8, 0.72);
+  --dialog-backdrop-bg: rgba(0, 0, 0, 0.74);
 
+  /* Lower Decks 2380 Window Frame (Thick Left Spine + Segmented Top Bar) */
   ui-dialog {
     background: var(--lc-panel);
-    border: 2px solid var(--lc-amber);
-    border-top-left-radius: 22px;
-    border-bottom-left-radius: 14px;
-    border-top-right-radius: 6px;
-    border-bottom-right-radius: 6px;
-    box-shadow: 0 0 0 2px var(--lc-black), 0 8px 24px rgba(0, 0, 0, 0.75);
+    border: 2px solid var(--lc-orange);
+    border-left: 12px solid var(--lc-orange);
+    border-top-left-radius: 24px;
+    border-bottom-left-radius: 18px;
+    border-top-right-radius: 8px;
+    border-bottom-right-radius: 8px;
+    box-shadow: 0 0 0 2px var(--lc-black), 0 8px 24px rgba(0, 0, 0, 0.85);
 
     .ui-dialog__header {
       background: linear-gradient(
         90deg,
-        var(--lc-salmon) 0 18px,
-        transparent 18px 24px,
-        var(--lc-amber) 24px 72%,
-        var(--lc-violet) 72% 100%
+        var(--lc-tomato) 0 22px,
+        var(--lc-black) 22px 26px,
+        var(--lc-orange) 26px 66%,
+        var(--lc-black) 66% calc(66% + 4px),
+        var(--lc-ice) calc(66% + 4px) 86%,
+        var(--lc-black) 86% calc(86% + 4px),
+        var(--lc-gold) calc(86% + 4px) 100%
       );
+      border-bottom: 3px solid var(--lc-black);
       color: var(--lc-black);
-      padding: 3px 8px 3px 24px;
+      padding: 3px 8px 3px 10px;
       align-items: center;
     }
 
@@ -199,25 +247,36 @@
       font-family: var(--heading-ff);
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 1px;
-      color: var(--lc-black);
-      background: var(--lc-amber);
-      padding: 0 6px;
+      letter-spacing: 1.1px;
+      color: var(--lc-gold);
+      background: var(--lc-black);
+      padding: 1px 10px;
       border-radius: 999px;
     }
   }
 
+  /* Segmented Multi-Color 2380 Tabs */
   --tabs-gap: 4px;
 
   .ui-tabs__tab {
-    background: var(--lc-sky);
+    background: var(--lc-blue);
     color: var(--lc-black);
     border: none;
-    border-radius: 999px 999px 4px 4px;
+    border-radius: 999px 999px 3px 3px;
     font-family: var(--heading-ff);
     font-weight: 700;
     text-transform: uppercase;
-    padding: 4px 12px;
+    letter-spacing: 0.8px;
+    padding: 4px 13px;
+
+    &:nth-child(even) {
+      background: var(--lc-tangerine);
+    }
+
+    &:hover {
+      background: var(--lc-ice);
+      color: var(--lc-black);
+    }
 
     &[aria-selected="true"] {
       background: var(--lc-gold);
@@ -225,12 +284,29 @@
     }
   }
 
+  /* Menus */
+  ui-menu,
+  .ui-menu {
+    background: var(--lc-black);
+    border: 2px solid var(--lc-orange);
+    border-left-width: 8px;
+    border-radius: 12px 4px 4px 12px;
+
+    ui-menuitem:hover,
+    .ui-menu__item:hover {
+      background: var(--lc-gold);
+      color: var(--lc-black);
+      font-weight: 700;
+    }
+  }
+
+  /* Lower Decks Segmented Bottom Bar */
   #taskbar,
   #notificationArea,
   ui-command-palette {
     background: var(--lc-black);
-    border-top: 3px solid var(--lc-amber);
-    color: var(--lc-gold);
+    border-top: 4px solid var(--lc-orange);
+    color: var(--lc-cream);
   }
 
   #clock {
@@ -239,29 +315,32 @@
     font-weight: 700;
     letter-spacing: 1px;
     color: var(--lc-black);
-    background: var(--lc-gold);
+    background: var(--lc-ice);
     border-radius: 999px;
-    padding: 1px 10px;
+    padding: 1px 11px;
     margin-left: 6px !important;
 
     &::before {
-      content: "SD ";
-      opacity: 0.75;
+      content: "LCARS 2380 // ";
+      opacity: 0.8;
     }
   }
 
   .rubberband {
-    stroke: var(--lc-amber);
-    fill: rgba(255, 153, 0, 0.14);
+    stroke: var(--lc-ice);
+    fill: rgba(102, 204, 255, 0.14);
     stroke-width: 1.5px;
   }
 
-  --desktop-bg:
-    radial-gradient(circle at 80% 20%, rgba(102, 153, 255, 0.12), transparent 45%),
-    radial-gradient(circle at 20% 80%, rgba(255, 153, 0, 0.1), transparent 50%),
-    linear-gradient(180deg, #050811 0%, #030408 100%);
+  --desktop-bg: var(--Background) url("/42/themes/lcars/lcars.png") center / cover no-repeat;
+  --desktop-fg: var(--lc-cream);
 
-  --balloon-bg: var(--lc-panel);
+  #wallpaper {
+    position: fixed;
+    inset: 0;
+  }
+
+  --balloon-bg: var(--lc-black);
   --balloon-fg: var(--lc-gold);
-  --balloon-bdc: var(--lc-violet);
+  --balloon-bdc: var(--lc-ice);
 }

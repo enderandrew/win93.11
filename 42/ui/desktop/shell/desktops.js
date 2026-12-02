@@ -48,7 +48,7 @@ function topDialog(n) {
   let top
   for (const el of document.querySelectorAll(`ui-dialog[data-vdesk="${n}"]`)) {
     if (el.minimized) continue
-    if (!top || (Number(el.z) || 0) > (Number(top.z) || 0)) top = el
+    if (!top || (Number(el.stackZ ?? el.z) || 0) > (Number(top.stackZ ?? top.z) || 0)) top = el
   }
   return top
 }
@@ -75,6 +75,7 @@ export function moveDialog(dialogEl, n) {
   dialogEl.dataset.vdesk = String(n)
   tagButtons()
   updatePager()
+  window.dispatchEvent(new Event("ui:desktop.move"))
 }
 
 export const desktops = {
@@ -82,6 +83,8 @@ export const desktops = {
     return current
   },
   count: DESKTOP_COUNT,
+  name(n) { return NAMES[n-1] ?? `Desktop ${n}` },
+  setNames(names) { for(let i=0;i<DESKTOP_COUNT;i++) NAMES[i]=names[i]; for(const b of pagerEl?.children ?? []) b.title=`${NAMES[Number(b.dataset.desktop)-1]} (Ctrl+Alt+${b.dataset.desktop})` },
   switchTo,
   moveDialog,
   /** "Move to" entries for a window's menu. */

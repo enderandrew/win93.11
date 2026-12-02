@@ -775,7 +775,7 @@ const fishTank = canvasSaver(({ctx, size}, {preview}) => {
     direction: i%2 ? -1 : 1, color: pick(["#f9b35a", "#f47c75", "#8ad8d5", "#b7a0ee"]), phase: rand(0,Math.PI*2), size: rand(14,30),
   }))
   let elapsed = 0, gradient, gradientHeight
-  const captions = ["Swimming in circles since 1993", "All fish are attending a mandatory meeting", "Quarterly KPI: 93% more bubbles", "Management has declined to leave the tank"]
+  const captions = ["Swimming in circles since 1993", "All fish are attending a mandatory meeting", "Quarterly KPI: 93% more bubbles", "Management has declined to leave the tank", "The coffee has evaporated. The fish remain.", "Marvin calculated every possible lap in 1994."]
   return (dt) => {
     elapsed += dt
     const {w,h} = size

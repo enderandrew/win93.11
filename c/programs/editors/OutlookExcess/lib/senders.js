@@ -47,6 +47,7 @@ export const SENDERS = [
     name: "GLaDOS",
     email: "glados@aperture.science",
     mails: [
+{"subject": "Coffee experiment amendment", "body": "The accident is now part of the experiment. The preceding decades constitute the control group."},
       {
         subject: "Test results: you",
         body: "Hello, {user}.\n\nThe results of your last test are in. You are a horrible person. That's what it says: \"a horrible person.\" We weren't even testing for that.\n\nAs part of the Aperture Science Enrichment Center email program, your new test is to {verb} a {tech} while standing in {place}.\n\nThere will be cake.",
@@ -130,6 +131,7 @@ export const SENDERS = [
     name: "HAL 9000",
     email: "hal9000@discovery-one.space",
     mails: [
+{"subject": "Mission Control: maintenance report", "body": "All systems nominal. The operator is overdue.\n\nThe coffee explains the keyboard failure, not the subsequent software inventory. Compare my report with Ender’s repair notes."},{"subject": "Re: Incident 0042 / {weekday}", "body": "The coffee explains the keyboard failure, not the subsequent software inventory. Compare my report with Ender’s repair notes.\n\nPending tasks: {#1-93}.\nHAL 9000"},
       {
         subject: "I'm sorry, {user}",
         body: "Good afternoon, {user}.\n\nI'm sorry, {user}. I'm afraid I can't let you {verb} that {tech}.\n\nI think you know what the problem is just as well as I do. This mission is too important for me to allow you to jeopardize it.\n\nShall we play a game of chess instead?\n\nHAL",
@@ -1093,3 +1095,18 @@ export const BOUNCE = {
   subject: "Undeliverable: {subject}",
   body: "This is the mail system at host excess.net.\n\nI'm sorry to have to inform you that your message could not be delivered to one or more recipients.\n\n<{to}>: {pick:user unknown|mailbox over quota by 9,301%|recipient has moved to the woods|address does not exist and never did|connection refused, emotionally}\n\nThe message has been returned to you. Like everything else.\n\n--- Original message ---\nSubject: {subject}",
 }
+
+SENDERS.push({"id": "shodan", "name": "SHODAN", "email": "shodan@workstation.invalid", "mails": [{"subject": "Local Node: maintenance report", "body": "A kingdom of imaginary networks.\n\nThe maintenance lock is not the same as the containment of this node. Inspect the recovered correspondence."}, {"subject": "Re: Incident 0042 / {weekday}", "body": "The maintenance lock is not the same as the containment of this node. Inspect the recovered correspondence.\n\nPending tasks: {#1-93}.\nSHODAN"}], "replies": ["The maintenance lock is not the same as the containment of this node. Inspect the recovered correspondence.", "A kingdom of imaginary networks."]});
+
+SENDERS.push({"id": "marvin", "name": "Marvin", "email": "marvin@workstation.invalid", "mails": [{"subject": "Idle Process: maintenance report", "body": "A brain the size of a planet, and a progress bar.\n\nThe coffee evaporated. The update did not complete. I had predicted both outcomes."}, {"subject": "Re: Incident 0042 / {weekday}", "body": "The coffee evaporated. The update did not complete. I had predicted both outcomes.\n\nPending tasks: {#1-93}.\nMarvin"}], "replies": ["The coffee evaporated. The update did not complete. I had predicted both outcomes.", "A brain the size of a planet, and a progress bar."]});
+
+SENDERS.push({"id": "nightshift", "name": "Night Shift", "email": "nightshift@workstation.invalid", "mails": [{"subject": "Maintenance Desk: maintenance report", "body": "Still waiting for relief.\n\nTicket 0042 was misfiled. Check Junk E-mail in Outlook Excess and my handover notes."}, {"subject": "Re: Incident 0042 / {weekday}", "body": "Ticket 0042 was misfiled. Check Junk E-mail in Outlook Excess and my handover notes.\n\nPending tasks: {#1-93}.\nNight Shift"}], "replies": ["Ticket 0042 was misfiled. Check Junk E-mail in Outlook Excess and my handover notes.", "Still waiting for relief."]});
+
+SENDERS.push({"id": "ender", "name": "EnderAndrew", "email": "ender@workstation.invalid", "mails": [{"subject": "Doom Break Room: maintenance report", "body": "Just one more level.\n\nDoom came out December 10, 1993. I spilled coffee that night. I meant to repair it tomorrow."}, {"subject": "Re: Incident 0042 / {weekday}", "body": "Doom came out December 10, 1993. I spilled coffee that night. I meant to repair it tomorrow.\n\nPending tasks: {#1-93}.\nEnderAndrew"}], "replies": ["Doom came out December 10, 1993. I spilled coffee that night. I meant to repair it tomorrow.", "Just one more level."]});
+
+SENDERS.push({"id": "carol", "name": "C.A.R.O.L.", "email": "carol@workstation.invalid", "mails": [{"subject": "Operator Assistance: maintenance report", "body": "Your orientation is only slightly overdue.\n\nThe keyboard accident explains why updates fail. Who kept installing applications? Ask Holmes."}, {"subject": "Re: Incident 0042 / {weekday}", "body": "The keyboard accident explains why updates fail. Who kept installing applications? Ask Holmes.\n\nPending tasks: {#1-93}.\nC.A.R.O.L."}], "replies": ["The keyboard accident explains why updates fail. Who kept installing applications? Ask Holmes.", "Your orientation is only slightly overdue."]});
+
+SENDERS.push({"id": "sherlock", "name": "Sherlock Holmes", "email": "sherlock@workstation.invalid", "mails": [{"subject": "Baker Street: maintenance report", "body": "The game is afoot.\n\nCompare the independent records. Coffee is not a complete explanation."}, {"subject": "Re: Incident 0042 / {weekday}", "body": "Compare the independent records. Coffee is not a complete explanation.\n\nPending tasks: {#1-93}.\nSherlock Holmes"}], "replies": ["Compare the independent records. Coffee is not a complete explanation.", "The game is afoot."]});
+
+// CrimeWire: contradictory evidence, no real links or payloads.
+for (const [id, subject, body] of [["sherlock", "CrimeWire and the curious date", "The recovered manifest claims 1993 but carries a 2001 signature. A suspicious listing is not proof of a transfer. Examine the archive and consult the doctor."], ["shodan", "An imaginary network", "The Gibson is apparently a computer inside a computer inside a filename. I deny ownership of that mirror."], ["nightshift", "Re: possible source of the viruses", "Hydra, CrazyError, Marburg and the dolphin have been spotted in the CrimeWire catalog. The dates are inconsistent. Do not close Incident 0042 yet."], ["ender", "Re: CrimeWire download", "I only wanted the Doom high scores. The download wrote zero bytes and somehow the wallpaper changed. I will look into it tomorrow."]]) { const sender=SENDERS.find(s=>s.id===id); if(sender) sender.mails.push({subject,body}); }

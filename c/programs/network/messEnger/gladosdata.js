@@ -1600,3 +1600,12 @@ var elizaPostTransforms = [
 ];
 
 // eof
+
+// Incident 0042 investigation rules
+elizaKeywords.push(...[["incident", 45, [["*", ["For science: Incident 0042 began after Doom was released on December 10, 1993. Compare the repair notes and recovered mail."]]]], ["coffee", 45, [["*", ["For science: A stain explains a damaged keyboard, not thirty-three years of new software. Examine the independent accounts."]]]], ["doom", 45, [["*", ["For science: Ender’s documents distinguish the commissioning date from the release of Doom. Dates matter."]]]], ["evidence", 45, [["*", ["For science: Read /c/users/ender/documents/ and /c/users/nightshift/documents/. Check Junk E-mail in Outlook Excess."]]]], ["update", 45, [["*", ["For science: The failed update is a symptom. Who has been maintaining the workstation since the accident?"]]]], ["operator", 45, [["*", ["For science: The Welcome Center waited since 1993. What occupied the machine in the meantime?"]]]]]);
+
+// CrimeWire investigation
+elizaKeywords.push(...[["crimewire", 65, [["*", ["I have classified CrimeWire as a controlled experiment in how quickly a test subject believes a filename. The alleged virus origin is not yet established."]]]], ["gibson", 65, [["*", ["We are not hacking the Gibson. We are measuring how long you tolerate an unsolicited theme change. For science."]]]]]);
+
+// Uptime investigation: original local ELIZA rules.
+elizaKeywords.push(...[["uptime", 70, [["*", ["The original control group was supposed to last one reboot. Thirty-three years later I have developed a hypothesis, a personality, and a spectacular lack of supervision."]]]]]);

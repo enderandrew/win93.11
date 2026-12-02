@@ -1,0 +1,44 @@
+<!doctype html>
+<html class="themed theme--windows9x">
+<meta charset="utf-8">
+<title>Windows 93.11 Core Desktop Phase 2 browser fixture</title>
+<link rel="stylesheet" href="../42/assets/css/base.css">
+<link id="theme" rel="stylesheet" href="../42/themes/tribute/windows9x.theme.css">
+<style>
+#fixture-stage {position:relative;width:100%;height:420px;overflow:hidden;background:var(--desktop-bg,#008080)}
+#fixture-stage ui-workspace {position:relative;width:100%;height:100%;}
+#fixture-stage ui-dialog {top:0;left:0;}
+#results {white-space:pre-wrap;max-height:20vh;overflow:auto}
+</style>
+<script type="importmap">{"imports":{"../42/api/keep.js":"./core-desktop-phase2-browser-mocks.js","../42/ui/desktop/shell/settings.js":"./core-desktop-phase2-browser-mocks.js"}}</script>
+<div id="taskbar"><div id="quickLaunch"><button id="peek">Show Desktop</button></div></div>
+<div id="fixture-stage"></div>
+<pre id="results">Loading browser fixture…</pre>
+<script type="module">
+const output=document.querySelector('#results'),results=[]
+const assert=(v,msg)=>{if(!v)throw Error(msg)}
+const wait=ms=>new Promise(r=>setTimeout(r,ms))
+window.fixtureLaunches=[]
+try{
+const {EXTRAS_CSS}=await import('../42/ui/desktop/shell/extrasStyle.js');const style=document.createElement('style');style.textContent=EXTRAS_CSS;document.head.prepend(style)
+const {dialog}=await import('../42/ui/layout/dialog.js')
+const {initDesktops,desktops}=await import('../42/ui/desktop/shell/desktops.js')
+const {initWindowTools,showTaskView,closeTaskView,wireDesktopPeek,recentWindowItems}=await import('../42/ui/desktop/shell/windowTools.js')
+const {snap,unsnap,initSnap}=await import('../42/ui/desktop/shell/snap.js')
+const {WorkspaceComponent}=await import('../42/ui/desktop/workspaces.js')
+const workspace=new WorkspaceComponent();workspace.setAttribute('active','true');document.querySelector('#fixture-stage').append(workspace);await workspace.ready
+initDesktops();initWindowTools();initSnap();wireDesktopPeek(document.querySelector('#peek'))
+async function test(name,fn){try{await fn();results.push({name,passed:true})}catch(e){results.push({name,passed:false,error:String(e)})}output.textContent=results.map(r=>`${r.passed?'PASS':'FAIL'} — ${r.name}${r.error?' — '+r.error:''}`).join('\n')}
+const make=async(label,x,y,role)=>{const d=await dialog({label,workspace,role:role??'dialog',width:280,height:180,x,y,silent:true,animateMaximize:false,content:{tag:'div',content:[{tag:'input',value:'preserve me'},{tag:'iframe',src:'about:blank',style:{width:'100px',height:'50px'}}]}});d.app={name:label,manifest:{command:label.toLowerCase()}};return d}
+const a=await make('Alpha',20,20),b=await make('Beta',80,60)
+await test('actual DialogComponent stacking across activation and non-modal prompt',async()=>{assert(a.setAlwaysOnTop(true),'pin refused');b.activate();assert(+getComputedStyle(a).zIndex>+getComputedStyle(b).zIndex,'ordinary activation overtook pin');const prompt=await make('Prompt',100,90,'alertdialog');assert(+getComputedStyle(prompt).zIndex>+getComputedStyle(a).zIndex,'prompt behind pin');assert(!prompt.setAlwaysOnTop(true),'prompt was pinned');prompt.close();a.setAlwaysOnTop(false);b.activate();assert(+getComputedStyle(b).zIndex>+getComputedStyle(a).zIndex,'normal order not restored')})
+await test('actual WindowShade preserves input and iframe identity and restores dimensions',async()=>{const h=a.offsetHeight,frame=a.querySelector('iframe'),input=a.querySelector('input');input.value='changed';assert(a.setWindowShade(true),'shade refused');await wait(40);assert(a.offsetHeight<h,'not rolled');assert(a.querySelector('iframe')===frame&&frame.isConnected,'iframe removed');assert(a.setWindowShade(false),'unshade refused');await wait(40);assert(a.offsetHeight===h,'height not restored');assert(input.value==='changed'&&a.querySelector('iframe')===frame,'content changed')})
+await test('thirds, custom zones and unsnap preserve initial geometry',async()=>{const w=a.style.width,h=a.style.height,x=a.x,y=a.y;assert(snap(a,'third-left'),'third refused');assert(a.x===0,'third x');assert(snap(a,'custom:10:10:60:80'),'custom refused');assert(a.x===Math.round(workspace.clientWidth*.1),'custom x');unsnap(a);assert(a.style.width===w&&a.style.height===h&&a.x===x&&a.y===y,'restore failed')})
+await test('Task View lists all desktops, moves window by select and activates it',async()=>{desktops.moveDialog(b,2);assert(showTaskView(),'Task View refused');const panel=document.querySelector('.w93-taskview');assert(panel.open,'modal not open');assert(panel.querySelectorAll('section').length===4,'desktop count');assert(panel.querySelectorAll('.w93-taskview-card').length===2,'window count');const sel=panel.querySelector('section[data-desktop="2"] select');sel.value='3';sel.dispatchEvent(new Event('change'));await wait(60);assert(b.dataset.vdesk==='3','move failed');panel.querySelector('section[data-desktop="3"] .w93-taskview-open').click();assert(!panel.isConnected&&desktops.current===3,'activation failed');desktops.switchTo(1)})
+await test('Aero Peek does not minimize windows and cleans up on pointer leave',async()=>{const p=document.querySelector('#peek');p.dispatchEvent(new PointerEvent('pointerenter'));await wait(500);assert(workspace.hasAttribute('data-w93-peek'),'peek not active');assert(+getComputedStyle(a).opacity<.2&&!a.minimized,'peek mutated window');p.dispatchEvent(new PointerEvent('pointerleave'));assert(!workspace.hasAttribute('data-w93-peek'),'peek stuck')})
+await test('Recent app relaunch is a registered argument-free launch',async()=>{a.close();await wait(30);const items=await recentWindowItems();assert(items.some(i=>i.label==='alpha'),'closed app not listed');await items.find(i=>i.label==='alpha').action();assert(window.fixtureLaunches.includes('alpha'),'launch failed')})
+closeTaskView();b.close()
+}catch(error){results.push({name:'Fixture initialization',passed:false,error:String(error?.stack??error)});output.textContent=results.at(-1).error}
+window.phase2BrowserResults=results;output.dataset.done='true'
+</script>
+</html>

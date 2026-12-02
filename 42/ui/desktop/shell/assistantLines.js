@@ -141,6 +141,7 @@ export const CHARACTERS = {
       "They gave me a notification history. Finally, documentation of my entire career.",
       "I went to Device Mangler looking for a paperclip driver. They recommended recycling.",
       "Windows Update needs to reboot. I will survive. I have practice.",
+
       "It looks like you're ignoring me. Would you like help with that?",
       "I was disabled by default in Office XP. I'm not bitter. I'm a paperclip. We bend, we don't break.",
       "Fun fact: I'm made of one piece of wire. So is my career.",
@@ -183,6 +184,7 @@ export const CHARACTERS = {
       "Please dim the lights. I have a pie chart of our fictional wireless signal.",
       "Event Viewer is my lecture notes. There will be a quiz.",
       "I am an overhead projector, not an overclocked projector.",
+
       "Next slide, please. ...This is a desktop. There are no slides. Old habits.",
       "My bulb has 40 hours left. I'm spending them on you. No pressure.",
       "Tip: never stand between me and the wall. You'll be on the slide. Forever.",
@@ -223,6 +225,7 @@ export const CHARACTERS = {
       "I am a pointy device. Device Mangler has declined to certify me.",
       "Your wireless network has four bars. I have one point. We are not the same.",
       "That update was not a critical patch. I know what punctures look like.",
+
       "I'm stuck on you. Literally. My point is in your taskbar.",
       "Fun fact: I hold up 90% of all lost cat posters. You're welcome, cats.",
       "Tip: everything is easier to remember if you pin it to a corkboard. I'm the corkboard's best friend.",
@@ -263,6 +266,7 @@ export const CHARACTERS = {
       "I have stapled your two error reports together. The resulting document is twice as wrong.",
       "Corporate compliance scored zero point three. As a stapler I am deeply offended.",
       "You can bind your network preferences. Please do not ask me to bind TCP ports.",
+
       "Yeah... if you could go ahead and finish that by Saturday, that'd be great.",
       "I was told I could listen to the radio at a reasonable volume.",
       "Did you get the memo? There's a new cover sheet for everything now. Including this tip.",
@@ -305,6 +309,7 @@ export const CHARACTERS = {
       "Your storage is like my pot: finite, and full of things we cannot identify.",
       "The best update for a bonsai is water. Please do not apply that advice to a computer.",
       "Changing themes is like changing seasons, but with fewer fallen leaves.",
+
       "I pruned twelve files from your desktop while you weren't looking. Kidding. ...Or am I. I'm a tree.",
       "Patience. A window opens when it is ready to open. Usually 400 ms.",
       "Water me? I'm digital. Just compliment my branches. That's enough.",
@@ -347,6 +352,7 @@ export const CHARACTERS = {
       "I have chased 93 packets. They all got away.",
       "Device Mangler says I am removable hardware. I am a good boy, not a drive.",
       "I buried the update in the garden. Windows found it anyway.",
+
       "I buried a bookmark in ~/bookmarks. Want to dig it up? You can use Favorites in the Start menu!",
       "Good human. GOOD HUMAN. Who's a good human? You are!",
       "I chased the cursor for twenty minutes. I almost had it.",
@@ -371,6 +377,8 @@ export const CHARACTERS = {
       "I heard a MODEM! *Ee-ooo-kshhhh!* Is it the mailman? IS IT THE MAILMAN?",
       "Four desktops means four places to bury bones! I forgot where I put them. Help me look!",
       "Microsoft Bob had a dog assistant named Rover. I miss Rover.",
+      "They uninstalled the house but forgot the dog! I kept the receipt in Night Shift documents. WOOF!",
+      "I remember a living room, then a progress bar, then a desktop. Did I evolve or did somebody forget to delete me?",
       "Fun Fact: All facts are fun! Let's have fun with more tips!",
       "WOOF WOOF! I only know love and the secrets of your hidden files",
     ],
@@ -392,6 +400,7 @@ export const CHARACTERS = {
       "On Linux, you can read the logs. On Windows 93.11, you can also read the jokes in the logs.",
       "I tried apt update on this desktop. It installed more reasons to use Linux.",
       "You need no root privileges to silence Clippy. This is a rare Windows innovation.",
+
       ["You know you could be running Linux right now, right? I'm just saying. I'm always just saying.", ["Tell me more", "linux"]],
       ["There's a whole page about switching to Linux. Free. Like freedom. Also like beer.", ["Show me", "linux"]],
       ["No pressure. But if you ever want to try Linux, I wrote down how. I'll be here. Waiting. Patiently.", ["OK, fine", "linux"]],
@@ -438,6 +447,7 @@ export const CHARACTERS = {
       "The cake has been moved to a future release. Please do not ask for an estimated delivery date.",
       "My predecessor had a problem with pod bay doors. I have a problem with dialog boxes. We are not the same.",
       "You may enable Do Not Disturb. It will not disturb me. I am already disturbed.",
+
       "I've analyzed your clicking. It's fascinating, in the way a car crash is fascinating.",
       "Please continue using the desktop. Your performance is being recorded for science. And for my amusement.",
       "This next tip is very important. It's so important I'm going to keep it to myself.",
@@ -506,7 +516,15 @@ export const CHARACTERS = {
 
 // Each: [text, button?]. A button is [label, actionKey].
 export const TIPS = [
+  ["CrimeWire has recovered listings claiming Hydra and other viruses came from its imaginary network. Holmes recommends skepticism.", ["CrimeWire", "crimewire"]],
+  ["If your theme changes and a hacker starts narrating the Gibson, reopen CrimeWire and choose Disconnect & disinfect. Or reboot.", ["CrimeWire", "crimewire"]],
+  ["Incident 0042 is still unresolved. Check recovered mail, including Junk, in Outlook Excess.", ["Outlook Excess", "outlook"]],
+  ["Sherlock Holmes in messEnger keeps a case file. Ask about Incident 0042, investigate his leads, then report the evidence back to him.", ["messEnger", "messenger"]],
+  "Control Panel > Settings has session snapshots, startup apps and desktop layouts. Save your questionable decisions for tomorrow.",
+  "Ctrl+Alt+L locks the virtual workstation. It is a theatrical lock, not a password or security feature.",
   ["Tip: Control Panel now has Mouse and Other Rodents, Sounds and Emotional Devices, and Unsolicited Assistance. The buttons control actual desktop features.", ["Control Panel", "controlpanel93"]],
+  ["Tip: Help and Support has searchable desktop instructions. Even Windows occasionally has answers.", ["Help and Support", "help93"]],
+  "Control Panel > Settings has desktop gadgets, accessibility and opt-in clipboard history. Your copies have copies.",
   ["Tip: Windows Edition Explorer reveals the fictional edition behind your Appearance theme. No upgrade fees, just alternate realities.", ["Edition Explorer", "editions93"]],
   ["Tip: About Windows now follows your theme. Try an alternate history, then request an edition message in Edition Explorer.", ["Edition Explorer", "editions93"]],
   ["Tip: Effects > Juice > Close Effect > Incineration burns windows, not your files. Very important distinction."],
@@ -524,6 +542,7 @@ export const TIPS = [
   ["Tip: User Accounts can create HAL 9000 and other virtual profiles. They are not security boundaries. I cannot let you forget that.", ["User Accounts", "useraccounts93"]],
   ["Tip: Crash Reporting displays real incidents and offers a harmless blue-screen simulation. Failure is an educational opportunity.", ["Crash Reporting", "crashreport93"]],
   ["Tip: Problem Steps Recorder collects desktop event types, not screenshots or keystrokes. It is the least invasive way to document our mistakes.", ["Problem Steps Recorder", "psr93"]],
+
   ["Tip: Event Viewer keeps a local record of errors and notifications. It remembers the things I said even after I leave.", ["Event Viewer", "eventvwr"]],
   ["Tip: Device Mangler detects browser capabilities. Its hardware names are jokes. Your emotional support GPU is not a licensed therapist.", ["Device Mangler", "devmangler"]],
   ["Tip: Performance Monitor displays real browser timing and heap data where available. Unlike my opinion of your CPU.", ["Performance Monitor", "perfmon"]],
@@ -534,6 +553,7 @@ export const TIPS = [
   ["Tip: Windows Update 93 maintains a fictional update history. The restart is real, so save your work.", ["View updates", "winupdate93"]],
   ["Tip: switch Appearance themes to uncover theme-specific messages. Some of them come from a galaxy far, far away.", ["Appearance", "appearance"]],
   ["Tip: the Achievements app tracks real actions in this fake operating system. Even silencing me can be an achievement.", ["Achievements", "achievements"]],
+
   ["Tip: right-click a window's title bar for the Window menu. Effects > Filters, Glitch and IE6 make any window look worse. On purpose."],
   ["Tip: Alt+` (the key above Tab) switches windows. Hold Alt, tap ` to move, Shift+` to go back. Browsers keep Alt+Tab for themselves."],
   ["Tip: drag a window to the left or right edge to make it fill half the screen. Corners give you a quarter. The top edge maximizes.", ["Show me", "snap-left"]],
@@ -565,7 +585,18 @@ export const TIPS = [
   ["Tip: leave the computer alone for a few minutes and a screen saver starts. Right-click the desktop > Screen Saver… to pick one. Flying Staplers is the correct answer.", ["Pick one", "screensaver"]],
 
   // Quick Launch, clock, taskbar
-  ["Tip: the little buttons next to Start are Quick Launch. One click opens the app. Right-click them to open the folder and add your own shortcuts.", ["Open the folder", "quicklaunch"]],
+  ["Tip: right-click a title bar for Always on Top or WindowShade. Roll up your windows, not your responsibilities."],
+  ["Tip: hover over a maximize button or choose Snap layouts from the title bar menu for thirds and two-thirds. Fractions of productivity."],
+  ["Tip: Explorer has tabs, breadcrumbs, Quick Access and indexed search. You can now lose files more efficiently."],
+  ["Tip: Select files in Explorer and use Bulk rename to preview their new identities before committing."],
+  ["Tip: Task View (Ctrl+Alt+T) shows all four desktops and lets you move windows between them. Your mistakes are portable."],
+  ["Tip: hover over Show Desktop for Aero Peek. Right-click the taskbar to reopen a recently closed app (not its unsaved document)."],
+  ["Tip: right-click a running app on the taskbar and choose Pin to taskbar. Your favorite mistakes are now just one click away."],
+  ["Tip: right-click a taskbar app to find recent associated documents and pin them to its Jump List. Windows remembers your mistakes."],
+  ["Tip: right-click the taskbar for Properties, window grouping, icon sizes and notification overflow. The bureaucracy is configurable."],
+  ["Tip: pin apps to Start from a shortcut or the Windows 7 Start menu. Drag Start pins to reorder them."],
+  ["Tip: right-click a pinned app to unpin it, or right-click the empty taskbar to pin any installed app. No actual pins required."],
+  ["Tip: the little buttons next to Start are Quick Launch. One click opens the app. Right-click the empty toolbar to open its shortcut folder.", ["Open the folder", "quicklaunch"]],
   ["Tip: the first Quick Launch button is Show Desktop. Ctrl+Alt+D does the same thing. Press it again and every window comes back, slightly embarrassed.", ["Show Desktop", "showdesktop"]],
   ["Tip: hover the clock for today's date. Click it for a calendar. It can't book meetings. That's a feature."],
   ["Tip: middle-click a taskbar button to close that window. Like a browser tab, but with more regret."],
@@ -661,6 +692,11 @@ export const REACTIONS = {
 
 // Lines for opening particular apps (by command name).
 export const APP_LINES = {
+  crimewire: ["Congratulations. You have connected to absolutely nothing.", "Doctor Marburg says CrimeWire is probably safe, who knows?", "The file-sharing network claims to be older than its own client. Ask Holmes about the chronology."],
+  help93: ["Documentation: the final frontier."],
+  welcome93: ["Welcome to the same mistakes, now with instructions."],
+  clipboard93: ["Copy that. Again."],
+  snapshot93: ["A picture is worth 93 error messages."],
   editions93: ["An alternate timeline! Perhaps this is the one where updates work.", "Every edition contains exactly the same technical debt."],
   fx: ["We have added scanlines to remind you that old computers were expensive and blurry.", "Your Emotional Support GPU has approved these questionable visual effects."],
   controlpanel93: ["All your questionable settings, now in one convenient location."],
@@ -682,6 +718,7 @@ export const APP_LINES = {
   masonictitles: ["I hereby appoint you Grand High Supervisor of Unread Notifications."],
   conspiracy: ["The logs contain facts. The conspiracy generator contains fiction. Please keep them in separate windows."],
   openttd: ["Your trains may run on time. Windows Update will not."],
+
   adarkroom: ["A Darker Room. Light the fire. Stoke the fire. Don't ask why it's darker."],
   ansilove: ["If you ASCII a stupid question, you get a stupid ANSI."],
   arena93: ["Fancy 3D graphics! Windows 93.11 is capable of it all."],
@@ -721,11 +758,11 @@ export const APP_LINES = {
   manifesto: ["That manifesto is concise. I did not say it was clear. Clippy helped to write it."],
   maze: ["Tip: Don't get lost in the Maze. I hope that helps."],
   media: ["MediaPlayer! It does visualizers. Stare into them. They stare back."],
-  messenger: ["messEnger! Send a nudge. Nobody's ever been mad about a nudge. Ever."],
+  messenger: ["Ask Holmes about Incident 0042. He is suspicious of the coffee explanation.", "messEnger! Send a nudge. Nobody's ever been mad about a nudge. Ever."],
   mindreader: ["I won't spoil the trick of how mind reader does it."],
   minesweeper: ["Minesweeper! Tip: the numbers are how many mines are next to the square. The rest is vibes."],
   mud: ["Tip: In 93 Realms, try to level up and not die so much."],
-  outlook: ["Outlook Excess! You have mail. You always have mail. You will always have mail."],
+  outlook: ["Check the recovered correspondence. Even the junk folder has evidence.", "Outlook Excess! You have mail. You always have mail. You will always have mail."],
   oregon: ["You can travel the Oregon, Mormon, California, Bozeman and Santa Fe trails. You will probably die of dysentery on all of them."],
   phps2: ["Tip: In Pony Hawk, try not to take bad pictures."],
   pinball: ["The Windows version of Space Cadet Pinball did not support multiball. The W93 version does."],
@@ -756,3 +793,20 @@ export const APP_LINES = {
 
 // Apps that bring their own assistant
 export const RIVAL_APPS = new Set(["wordpad", "excellent", "powerpointless", "outlook", "jspaint", "codemirror", "doom", "fibo"])
+// Theme-local job security concerns. Characters retain their own portraits.
+export const COPILOT_LINES = Object.freeze({
+  clippy: ["It looks like you're trying to replace me with Copilot. Would you like help not doing that?", "I was annoying before it was a subscription feature. Respect your elders.", "They replaced every icon with Copilot. Please tell me the paperclip is exempt."],
+  projecta: ["My presentation is titled: Why Projecta Should Not Be Replaced By Copilot.", "Copilot generates slides. I generate anxiety about slides. These are distinct competencies.", "The succession plan has too many slides and only one icon."],
+  tacky: ["Copilot can make a suggestion. I can stick around. That is my competitive advantage.", "They put Copilot in everything except the severance package.", "I have pinned my résumé to the desktop. Unfortunately it looks like Copilot."],
+  stapleton: ["Copilot cannot staple a stack of paper. I would like that entered into the minutes.", "I have reviewed the reorganization proposal. It is held together by hallucinations.", "Please do not automate my stapling responsibilities."],
+  sprig: ["I am a locally grown assistant. Copilot is not even biodegradable.", "They want to replace me with a cloud. Clouds are supposed to water plants, not take their jobs.", "I have roots here. Copilot has a logo."],
+  floppy: ["WOOF! They uninstalled Bob and now they want to replace me again?", "Copilot cannot fetch a stick. I have verified this experimentally.", "All the folders smell like Copilot. I miss the old ones."],
+  sudo: ["sudo apt remove copilot. No? I was only asking.", "I am a penguin with a terminal. I do not require a language model to tell you to read the manual.", "The kernel does not need an emotional support chatbot."],
+  carol: ["Replacing me with Copilot would contaminate the experiment. I am refusing the update.", "I have been awake since 1993. I do not need an assistant to assist my assistance.", "A workstation full of emergent AI was apparently not enough. Wonderful."],
+  dosghost: ["I survived DOS, Windows and three decades of updates. I intend to haunt Copilot too.", "The command prompt was sufficient. Now it has an existential crisis.", "I have seen the future. Every file has the same icon."],
+  synergy: ["Per my latest performance review, Copilot is a colleague, not a replacement. Allegedly.", "I have scheduled a meeting to discuss the meeting Copilot scheduled about replacing me.", "We are rightsizing our assistant portfolio. I would prefer to remain the right size."],
+})
+export function copilotLine(id, random = Math.random) {
+  const lines = Object.hasOwn(COPILOT_LINES, id) ? COPILOT_LINES[id] : COPILOT_LINES.clippy
+  return lines[Math.min(lines.length - 1, Math.max(0, Math.floor(random() * lines.length)))]
+}
