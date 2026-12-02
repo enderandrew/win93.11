@@ -4,6 +4,14 @@
 <title>WINDOWS93</title>
 
 <script>
+  // Paint room URLs carry bearer invitations. Do not include the query in
+  // referrers while boot assets are being fetched. Apache logs still need care.
+  if (new URLSearchParams(location.search).has("paint")) {
+    const referrer = document.createElement("meta")
+    referrer.name = "referrer"
+    referrer.content = "no-referrer"
+    document.head.append(referrer)
+  }
   // The OS picker (#splash) shows on a fresh visit. It's skipped when the
   // address has a query or hash (?exec=…, ?reset-data, links into W93) and
   // after Windows was picked in this tab, so W93's own reloads and reboots

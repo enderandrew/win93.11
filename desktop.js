@@ -1488,7 +1488,7 @@ if (chessInvite && !exec && !safeMode) {
 // or truncated; reject anything outside the exact shared wire format.
 const paintInvite = params.get("paint")
 if (paintInvite && !exec && !safeMode && !chessInvite) {
-  if (/^p_[0-9a-f]{32}$/.test(paintInvite)) {
+  if (paintInvite.length === 34 && /^p_[0-9a-f]{32}$/.test(paintInvite)) {
     const bootEl = /** @type {HTMLElement} */ (document.querySelector("#boot"))
     if (bootEl) {
       const { untilDisconnected } = await import(
