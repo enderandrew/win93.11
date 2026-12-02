@@ -840,6 +840,11 @@ export class App extends Emitter {
     }
   }
 
+  /** Optional confirmation/flush hook called before a normal dialog close. @type {(() => Promise<boolean> | boolean) | undefined} */
+  beforeClose
+  /** Optional bounded best-effort preparation for desktop restart/shutdown. @type {(() => Promise<void> | void) | undefined} */
+  prepareForDesktopExit
+
   #destroyed = false
   #destroy
   get destroy() {

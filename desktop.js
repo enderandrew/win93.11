@@ -1482,6 +1482,33 @@ if (chessInvite && !exec && !safeMode) {
   }
 }
 
+// MARK: Paint collaboration invites
+// -------------------------------
+// Keep Chess960 unchanged. A Paint bearer token is deliberately not normalized
+// or truncated; reject anything outside the exact shared wire format.
+const paintInvite = params.get("paint")
+if (paintInvite && !exec && !safeMode && !chessInvite) {
+  if (/^p_[0-9a-f]{32}$/.test(paintInvite)) {
+    const bootEl = /** @type {HTMLElement} */ (document.querySelector("#boot"))
+    if (bootEl) {
+      const { untilDisconnected } = await import(
+        "./42/lib/type/element/untilDisconnected.js"
+      )
+      await untilDisconnected(bootEl)
+    }
+    const url = new URL(location.href)
+    url.searchParams.delete("paint")
+    history.replaceState(history.state, "", url)
+    try {
+      await os.exec(`jspaint --join=${paintInvite}`)
+    } catch {
+      os.toast({ label: "Paint", message: "Could not open the Paint invitation." })
+    }
+  } else {
+    console.warn("Invalid Paint invitation")
+  }
+}
+
 // MARK: gbdxu promo
 // -----------------
 

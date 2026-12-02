@@ -933,7 +933,25 @@ export class DialogComponent extends Emittable(Component) {
   -------------- */
 
   closed = false
+  #hostClosePending = false
+  #hostCloseApproved = false
   close(ok = false) {
+    // An app can ask about unsaved work before the normal close event and
+    // shell animations run. Apps without a hook retain the original path.
+    if (this.isConnected && !this.dataset.willDisconnect &&
+        !this.#hostCloseApproved && !this.app?.signal?.aborted &&
+        typeof this.app?.beforeClose === "function") {
+      if (this.#hostClosePending) return
+      this.#hostClosePending = true
+      Promise.resolve().then(() => this.app.beforeClose()).then(allowed => {
+        if (allowed !== true || !this.isConnected) return
+        this.#hostCloseApproved = true
+        try { this.close(ok) }
+        finally { this.#hostCloseApproved = false }
+      }).catch(error => console.warn("App close preparation failed", error))
+        .finally(() => { this.#hostClosePending = false })
+      return
+    }
     this.closed = true
     if (!this.isConnected || this.dataset.willDisconnect) return
 

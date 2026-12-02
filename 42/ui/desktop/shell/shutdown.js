@@ -103,12 +103,31 @@ export async function playSolitaireExit() {
   } catch (error) { console.warn("Optional shutdown animation skipped", error) }
 }
 
+// Give apps a bounded chance to persist their work before the desktop
+// disappears. No app can block shutdown indefinitely.
+async function prepareAppsForExit() {
+  const apps = globalThis.sys42?.apps?.launched
+  if (!apps) return
+  const pending = [...apps.values()]
+    .filter(app => typeof app.prepareForDesktopExit === "function")
+    .map(app => Promise.resolve().then(() => app.prepareForDesktopExit()))
+  if (!pending.length) return
+  let timer
+  try {
+    await Promise.race([
+      Promise.allSettled(pending),
+      new Promise(resolve => { timer = setTimeout(resolve, 4000) }),
+    ])
+  } finally { clearTimeout(timer) }
+}
+
 let restarting = false
 async function run(choice, { forceUpdates = false } = {}) {
   switch (choice) {
     case "shutdown": {
       if (restarting) return
       restarting = true
+      await prepareAppsForExit()
       window.dispatchEvent(new Event("ui:desktop.shutdown"))
       await playSolitaireExit()
       document.querySelector("#desktop ui-folder")?.classList.add("invisible")
@@ -120,6 +139,7 @@ async function run(choice, { forceUpdates = false } = {}) {
       if (restarting) return
       if (!await askConfirm("Restart in Coward Mode? Save your work. Optional effects and automatic apps will be disabled for this boot.")) return
       restarting = true
+      await prepareAppsForExit()
       await playSolitaireExit()
       reboot(true, true)
       break
@@ -129,6 +149,7 @@ async function run(choice, { forceUpdates = false } = {}) {
       restarting = true
       // one restart in three finds updates to install first
       try {
+        await prepareAppsForExit()
         await playSolitaireExit()
         if (forceUpdates || (!globalThis.sys42?.safeMode && Math.random() < 1 / 3)) await updateScreen()
         reboot(false, true)
