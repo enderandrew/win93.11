@@ -1,0 +1,49 @@
+name: JSPaint integration validation
+on:
+  workflow_dispatch:
+  push:
+    branches: [jspaint-phase5-integration]
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: windows93
+      - uses: actions/checkout@v7
+        with:
+          repository: enderandrew/jspaint
+          ref: 17e41baafa533a5e09ff1135edcff9672a8a4f27
+          path: jspaint
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - name: Desktop invitation policy tests
+        working-directory: windows93
+        run: node --test tests/jspaint-integration.test.mjs
+      - name: Build matching optimized Paint
+        working-directory: jspaint
+        run: |
+          npm ci
+          npm run setup:bundler
+          npm run build-w93:optimized
+      - name: Synchronize staging checkout
+        run: |
+          target=windows93/c/programs/editors/JSPaint
+          test -f jspaint/w93-dist/jspaint-w93.js
+          grep -q 'name="jspaint-multiplayer" content="websocket"' jspaint/w93-dist/index.html
+          rsync -a --delete --exclude=/.jspaint-build-output jspaint/w93-dist/ "$target/"
+          printf '%s\n' '17e41baafa533a5e09ff1135edcff9672a8a4f27' > "$target/jspaint-source-revision.txt"
+          git -C windows93 diff --stat
+      - name: Package optimized application for review
+        run: |
+          tar -C windows93/c/programs/editors -czf "$RUNNER_TEMP/JSPaint-w93.tar.gz" JSPaint
+      - uses: actions/upload-artifact@v7
+        with:
+          name: jspaint-w93-validated-build
+          path: ${{ runner.temp }}/JSPaint-w93.tar.gz
