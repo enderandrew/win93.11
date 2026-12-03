@@ -1,6 +1,11 @@
 name: JSPaint integration validation
 on:
   workflow_dispatch:
+    inputs:
+      commit_assets:
+        description: Commit the validated application to the integration branch
+        type: boolean
+        default: false
   push:
     branches: [jspaint-phase5-integration]
 permissions:
@@ -47,3 +52,33 @@ jobs:
         with:
           name: jspaint-w93-validated-build
           path: ${{ runner.temp }}/JSPaint-w93.tar.gz
+
+  commit-assets:
+    needs: integration
+    if: github.event_name == 'workflow_dispatch' && inputs.commit_assets && github.ref == 'refs/heads/jspaint-phase5-integration'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/download-artifact@v7
+        with:
+          name: jspaint-w93-validated-build
+          path: ${{ runner.temp }}/paint-release
+      - name: Commit matching application assets
+        run: |
+          set -euo pipefail
+          stage="$(mktemp -d)"
+          tar -xzf "$RUNNER_TEMP/paint-release/JSPaint-w93.tar.gz" -C "$stage"
+          target=c/programs/editors/JSPaint
+          test -f "$stage/JSPaint/jspaint-source-revision.txt"
+          grep -Fx '17e41baafa533a5e09ff1135edcff9672a8a4f27' "$stage/JSPaint/jspaint-source-revision.txt"
+          rsync -a --delete "$stage/JSPaint/" "$target/"
+          git add -A -- "$target"
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Phase 8.5: synchronize validated optimized JSPaint distribution"
+          git push origin HEAD:refs/heads/jspaint-phase5-integration

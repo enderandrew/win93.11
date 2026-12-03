@@ -88,6 +88,15 @@ assuming a fork is fine from a license standpoint.
 - Zkype (`zkype`) — brought back from v2 and updated with more faces
 - ZZT (`zzt`) — This and MegaZeux were the original platforms for people to make their own games.
 
+## JSPaint and Paint93 collaboration
+
+- Optimized JSPaint build with improved backup reliability, canvas memory use, and parody features.
+- Native collaborative bitmap drawing with shareable Paint room invitations, participant presence, reconnect and explicit conflict recovery.
+- Desktop invitation routing via `?paint=`; strict validation, one-time consumption and existing Chess960 launch precedence.
+- Native file picker integration and application close and desktop exit backup hooks.
+- Paint93 requires the matching Node.js WebSocket daemon and Apache reverse proxy. The optimized app and invitation policy have passed automated validation; full desktop and deployment acceptance remain required.
+- See [release staging instructions](docs/jspaint-phase8-release.md).
+
 ## Updated Apps
 
 - Appearance (persistent CRT mode, new themes and integration with desktop personalization)

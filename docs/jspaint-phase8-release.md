@@ -3,8 +3,9 @@
 The integration workflow pins JSPaint to the successful CI commit
 `17e41baafa533a5e09ff1135edcff9672a8a4f27` (JSPaint CI run 47038033839).
 It builds the optimized Windows 93 profile, replaces the embedded application
-in a disposable checkout, and publishes a compressed artifact. It does not
-push generated assets, deploy the site, or merge branches.
+in a disposable checkout, and publishes a compressed artifact. Normal push runs do not commit generated assets. A manual workflow dispatch with
+commit_assets enabled can publish the validated directory to the integration
+branch only. Neither mode deploys the site or merges branches.
 
 ## Release steps
 
@@ -30,5 +31,18 @@ push generated assets, deploy the site, or merge branches.
 
 The automated invitation tests execute the same routing helper used by the
 desktop. Full desktop boot and real virtual filesystem integration are still
-release gates; a passing helper test alone does not prove them. The build
-artifact is staged, not yet committed into this repository.
+release gates; a passing helper test alone does not prove them. The build artifact is staged until the explicit asset synchronization job succeeds.
+
+## Automated asset synchronization
+
+Open Actions > JSPaint integration validation > Run workflow. Select
+jspaint-phase5-integration and enable commit_assets. The workflow builds and
+validates first, then makes a separate fast-forward commit restricted to the
+embedded JSPaint directory. Review that commit. This does not regenerate the
+system archive or catalogs; those remain separate release steps.
+
+Validated artifact from the first staging run:
+https://github.com/enderandrew/win93.11/actions/runs/47041250795/artifacts/15687378740
+
+Daemon deployment guide:
+https://github.com/enderandrew/jspaint/blob/phase1-reliability/docs/paint93-release.md
